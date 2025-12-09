@@ -1,0 +1,106 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../../bbs/login.php');  
+  include_once("_db_info.php");
+  
+  $page_title="매출"; 
+  $chart="chart";  
+  include_once("index_header_no.html"); 
+  
+  $od=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  ");
+  $odba=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  and mb_id = '$srch_id' ");
+  $mys=sql_fetch("select sum(mb_mysum) as sm from $_Member where mb_chu = '$srch_id' ");
+  $chu=sql_fetch("select count(mb_chu) as ct from $_Member where mb_chu = '$srch_id' ");
+  $mleg=sql_fetch("select * from $_Member where mb_id = '$srch_id' ");
+  
+?>
+	<div class="container-fluid">
+	<!-- ============================================================== -->
+	<!-- Container fluid  -->
+	<!-- ============================================================== -->
+	<!-- File export -->
+		
+			<div class="col-12">
+				<div class="card">
+					<div class="card-body">
+						<h3 class="card-title" align=center><?=$page_title?> 신청</h4>
+						<!--<h6 class="card-subtitle">Exporting : You can refer full documentation from here  <a href="https://datatables.net/">Datatables</a></h6>-->
+						<div class="table-responsive">
+                                    <table id="file_export" class="table table-striped table-bordered display">
+										<thead>
+                                            <tr>
+                                                <th> No </th> 
+												<th width=80> 가입일자 </th>
+
+												<th> ID</th>
+												<th> Name </th>
+												<th> Pack</th>
+												<th> Type</th>
+												
+												<!--<th  width=100> TXID</th>
+												<th>Image</th>-->
+												
+												<th> 정보 </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+									   <?php
+											$sql = sql_query("select * from $_Order where od_ok = '' and mb_id <> '' order by mb_id, od_no");
+											$no_num = 0;
+											for ($i=0; $data=sql_fetch_array($sql); $i++) {
+												$no_num = $no_num + 1;
+												$pg_num = $no_num + $from_record;
+											
+												$mb=sql_fetch("select * from $_Member where mb_id = '$data[mb_id]'");
+												$chu=sql_fetch("select * from $_Member where mb_id = '$mb[mb_chu]'");
+												$spn=sql_fetch("select * from $_Member where mb_id = '$mb[mb_tree]'");
+												
+												$ord=sql_fetch("select count(mb_id) as od_cnt from $ORDER where mb_id = '$data[mb_id]'");
+												
+												if(!$data[mb_tree]) $data[mb_tree] = $tid;
+												if(!$data[mb_tree_check]) $data[mb_tree_check] = $tno;
+												if($mb[mb_tree_check] == 1) $leg="[좌]"; 
+												if($mb[mb_tree_check] == 2) $leg="[우]";
+										?>
+										
+                                            <tr>
+												<td  align=center><?=$pg_num?></td>
+												<td  align=center><?=substr($data[od_datetime],2,8)?></td>
+
+												<td align=center ><?=$data[mb_id]?></td>
+												<td  align=center><font color=#137eff><?=$mb[mb_name]?></font></td>
+												
+												<!--<td  align=center><a href='mb_search.html?srch_id=<?=$mb[mb_tree]?>'><?=$mb[mb_tree]?> <?=$spn[mb_name]?></a></td>-->
+												<td  align=center><?=number_format($data[od_pack])?></td>
+												<td  align=center><?=$data[od_type]?></td>
+												
+												<!--<td ><?=$data[od_txid]?></td>
+												<td ><?php if($data[od_pic1]) { ?><a href='/<?=$img_ulink?>/<?=$data[od_pic1]?>' target='_blank'> <img src='/<?=$img_ulink?>/<?=$data[od_pic1]?>' width=25 height=25></a><? } ?></td>-->
+
+												
+												<td align=center>
+													<a href='mb_list_sub.html?srch_id=<?=$data[mb_id]?>' target='frm_sub'>보기</a> 	
+													<!--<input type="button" class="btn btn- btn-info" value="수정" onclick="window.open('../_member_modify.php?mb_id=<?=$data[mb_id]?>', '팝업창 이름', 'width=650, height=800')">-->
+												</td>
+												</tr>
+											<? } ?>	
+                                            
+                                        </tbody>
+                                        
+                                    </table>
+                                </div>
+					</div>
+				</div>
+			</div>
+			
+			
+			
+		
+		<!-- ============================================================== -->
+		<!-- End PAge Content -->
+		<!-- ============================================================== -->
+
+	
+	
+	</div>	
+	<?php include_once("index_footer_new.html"); ?>

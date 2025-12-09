@@ -1,0 +1,347 @@
+ <?php
+	include_once('./_common.php');
+	include_once('./index_header_no.html');
+	include_once('./_db_info.php');
+
+	if ($_POST[mode] == "input") {
+
+		$mb_id = $mb_id;
+		$chuid = $_POST[chuid];
+		$in_name = $_POST[in_name];
+		$mb_name = $_POST[mb_name];
+		$now_datetime = date("Y-m-d H:i:s", time());
+		//$mb_hp = $_POST[mb_hp];
+
+		$in_ct_id = $_POST[ct_id];
+		$mb_3 = $_POST[mb_3];
+		$mb_4 = $_POST[mb_4];
+		$mb_5 = $_POST[mb_5];
+		$mb_inpack = $_POST[mb_inpack];
+		$mb_certify = $_POST[mb_certify];
+		$mb_wallet = $_POST[mb_wallet];
+		$mb_email = $_POST[mb_email];
+		$mb_datetime = $_POST[mb_datetime];
+		$mb_uid = $_POST[mb_uid];
+
+		$mb_hp = str_replace("-", "", $_POST[mb_hp]);
+
+		$nowDate = date("Y-m-d H:i:s", time());
+		/**/
+
+		if ($mb_password) {
+
+			$sqls = " update $_Member
+					set 
+						mb_name	 	= '$mb_name',
+						mb_password = '" . get_encrypt_string($mb_password) . "',
+						mb_hp 		= '$mb_hp',
+						mb_email 	= '$mb_email',
+						mb_level 	= '$mb_level',
+						mb_memo 	= '$mb_memo',
+						mb_nation 	= '$mb_nation',
+						mb_1 	= '$mb_1',
+						mb_2 	= '$mb_2',
+						mb_3 	= '$mb_3',
+						mb_4 	= '$mb_4',
+						mb_5 	= '$mb_5',
+						mb_6 	= '$mb_6'
+
+					where mb_id = '$mb_id' ";
+			sql_query($sqls);
+		} else {
+
+			$sqls = " update $_Member
+					set 
+						mb_name	 	= '$mb_name',
+						mb_hp 		= '$mb_hp',
+						mb_email 	= '$mb_email',
+						mb_level 	= '$mb_level',
+						mb_memo 	= '$mb_memo',
+						mb_nation 	= '$mb_nation',
+						mb_1 	= '$mb_1',
+						mb_2 	= '$mb_2',
+						mb_3 	= '$mb_3',
+						mb_4 	= '$mb_4',
+						mb_5 	= '$mb_5',
+						mb_6 	= '$mb_6'
+						
+					where mb_id = '$mb_id' ";
+			sql_query($sqls);
+		}
+
+		echo (" 
+				<script>
+					alert('회원정보를 수정하였습니다. 창을 닫습니다.');
+					window.open('','_self').close();
+					//window.close();
+				</script>
+			");
+	} else {
+
+		//$now_datetime = date("Y-m-d H:i:s", time());
+		$now_datetime = date("Y-m-d H:i:s", time());
+
+		$MB = sql_fetch("select * from $_Member where mb_id = '$mb_id'");
+		$CNT = sql_fetch("select * from app_center where cnt_no = '$cnt_no'");
+
+		if ($MB[mb_id]) {
+			$userid = $MB[mb_id];
+			$mb_name = $MB[mb_name];
+		}
+		if ($CHU[mb_id]) {
+			$chuid = $CHU[mb_id];
+			$chu_name = $CHU[mb_name];
+		}
+
+	?>
+
+ 	<!-- Content Header (Page header) -->
+ 	<section class="content-header">
+ 		<div class="container-fluid">
+ 			<div class="row mb-2">
+ 				<div class="col-sm-10">
+ 					<!--<h1>구매내역 수정</h1>-->
+ 				</div>
+ 				<div class="col-sm-10">
+ 					<ol class="breadcrumb float-sm-right">
+
+ 					</ol>
+ 				</div>
+ 			</div>
+ 		</div><!-- /.container-fluid -->
+ 	</section>
+
+ 	<!-- Main content -->
+ 	<section class="content">
+ 		<div class="container-fluid">
+ 			<div class="row">
+ 				<div class="col-12">
+ 					<!-- general form elements -->
+ 					<div class="card card-primary">
+ 						<div class="card-header">
+ 							<h3 class="card-title">센터정보 수정</h3>
+ 						</div>
+ 						<!-- /.card-header -->
+ 						<!-- form start -->
+
+ 						<!--
+			<form method=post action='#' class="form-horizontal r-separator">		
+					<div class="form-group row p-b-15">
+						<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">FirstName</label>
+						<div class="col-sm-9">
+							<input type="text" class="form-control" id="inputEmail3" placeholder="First Name Here">
+						</div>
+					</div> 
+					
+					-->
+
+
+ 						<form method=post action='#' class="form-horizontal r-separator">
+ 							<input type=hidden name=mode value=input>
+ 							<input type="hidden" name="mb_id" value="<?= $mb_id ?>">
+
+ 							<div class="card-body">
+
+								<!--
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">
+ 										<font color=red>직급 구분</font>
+ 									</label>
+ 									<div class="col-sm-9">
+ 										<select name="mb_global" class="form-select form-control" id="exampleSelectBorder">
+ 											<option value="" <? if ($MB[mb_global] == '') echo "selected"; ?>>권한 선택하세요.</option>
+ 											<option value="" <? if ($MB[mb_global] == '') echo "selected"; ?>>일반회원</option>
+ 											<option value="ok" <? if ($MB[mb_global] == 'ok') echo "selected"; ?>>Global 회원</option>
+ 										</select>
+ 									</div>
+ 								</div>-->
+
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">센터 아이디</label>
+ 									<div class="col-sm-9">
+ 										<input name="mb_name" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $CNT[cnt_id] ?>'>
+ 									</div>
+ 								</div>
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">센터오너 아이디</label>
+ 									<div class="col-sm-9">
+ 										<input name="mb_hp" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $CNT[cnt_own_id] ?>'>
+ 									</div>
+ 								</div>
+								
+								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">센터추천 아이디</label>
+ 									<div class="col-sm-9">
+ 										<input name="mb_hp" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $CNT[cnt_chu_id] ?>'>
+ 									</div>
+ 								</div>
+
+ 								<!--<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">우편번호</label>
+ 									<div class="col-sm-9">
+ 										<input name="mb_addr3" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $CNT[mb_addr3] ?>'>
+ 									</div>
+ 								</div>
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">주소1</label>
+ 									<div class="col-sm-9">
+ 										<input name="mb_addr1" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $CNT[mb_addr1] ?>'>
+ 									</div>
+ 								</div>
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">주소2</label>
+ 									<div class="col-sm-9">
+ 										<input name="mb_addr2" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $CNT[mb_addr2] ?>'>
+ 									</div>
+ 								</div>- ->
+
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">이메일</label>
+ 									<div class="col-sm-9">
+ 										<input name="mb_email" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $MB[mb_email] ?>'>
+ 									</div>
+ 								</div>
+
+ 								<!--<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">
+ 										<font color=red>국적</font>
+ 									</label>
+ 									<div class="col-sm-9">
+ 										<select name="mb_nation" class="form-select form-control" id="exampleSelectBorder">
+ 											<option value="">국적 선택</option>
+ 											<option value="SouthKorea" <? if ($MB[mb_nation] == 'SouthKorea') 	echo 'selected'; ?>>대한민국</option>
+ 											<option value="USA" <? if ($MB[mb_nation] == 'USA') 		echo 'selected'; ?>>USA</option>
+ 											<option value="Philippines" <? if ($MB[mb_nation] == 'Philippines') echo 'selected'; ?>>Philippines</option>
+ 											<option value="Canada" <? if ($MB[mb_nation] == 'Canada') 		echo 'selected'; ?>>Canada</option>
+ 											<option value="China" <? if ($MB[mb_nation] == 'China') 		echo 'selected'; ?>>China</option>
+ 											<option value="Japan" <? if ($MB[mb_nation] == 'Japan') 		echo 'selected'; ?>>Japan</option>
+ 											<option value="Indonesia" <? if ($MB[mb_nation] == 'Indonesia') 	echo 'selected'; ?>>Indonesia</option>
+ 											<option value="Vietnam" <? if ($MB[mb_nation] == 'Vietnam') 	echo 'selected'; ?>>Vietnam</option>
+ 											<option value="Malaysia" <? if ($MB[mb_nation] == 'Malaysia') 	echo 'selected'; ?>>Malaysia</option>
+ 										</select>
+ 									</div>
+ 								</div>
+
+
+ 								<div class="form-group">
+                    <label for="exampleInputEmail1">추천 아이디</label>
+                    <input name="mb_chu"   type="text" class="form-control" id="exampleInputEmail1" placeholder="" value="<?= $MB[mb_chu] ?>">
+                  </div>
+				   
+				  <div class="form-group">
+                    <label for="exampleInputEmail1">후원 아이디 </label>
+                    <input name="mb_tree"   type="text" class="form-control" id="exampleInputEmail1" placeholder="" value="<?= $MB[mb_tree] ?>">
+                  </div>
+				  
+				  <div class="form-group">
+                    <label for="exampleInputEmail1">좌우레그</label>
+					<select name="mb_tree_check"  class="form-select form-control" id="exampleSelectBorder">
+						<option value="" <? if ($MB[mb_tree_check] == '') echo "selected"; ?>>레그선택</option>
+						<option value="1" <? if ($MB[mb_tree_check] == 1) echo "selected"; ?>>Left</option>
+						<option value="2" <? if ($MB[mb_tree_check] == 2) echo "selected"; ?>>Right  </option>
+		
+                  </select>                    
+                  </div>
+				  
+				  <div class="form-group">
+                    <label for="exampleInputEmail1">Depth (<?= $MB[mb_depth] ?>)</label>
+                    <input name="mb_depth"   type="text" class="form-control" id="exampleInputEmail1" placeholder="" value="<?= $MB[mb_depth] ?>">
+                  </div>
+				 
+                 <div class="form-group">
+                    <label for="exampleInputEmail1">직급</label>
+					<select name="mb_grd"  class="form-select form-control" id="exampleSelectBorder">
+						<option value="" <? if ($MB[mb_grd] == '') echo "selected"; ?>>직급선택</option>
+						<option value="1" <? if ($MB[mb_grd] == 1) echo "selected"; ?>>M1</option>
+						<option value="2" <? if ($MB[mb_grd] == 2) echo "selected"; ?>>M2  </option>
+						<option value="3" <? if ($MB[mb_grd] == 3) echo "selected"; ?>>M3  </option>
+						<option value="4" <? if ($MB[mb_grd] == 4) echo "selected"; ?>>M4  </option>
+						<option value="5" <? if ($MB[mb_grd] == 5) echo "selected"; ?>>M5  </option>
+						<option value="6" <? if ($MB[mb_grd] == 6) echo "selected"; ?>>M6  </option>
+                  </select>                    
+                  </div>- ->
+
+
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">은행명</label>
+ 									<div class="col-sm-9">
+ 										<input name="mb_4" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $MB[mb_4] ?>'>
+ 									</div>
+ 								</div>
+
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">입금계좌</label>
+ 									<div class="col-sm-9">
+ 										<input name="mb_5" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $MB[mb_5] ?>'>
+ 									</div>
+ 								</div>
+
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">예금주</label>
+ 									<div class="col-sm-9">
+ 										<input name="mb_6" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $MB[mb_6] ?>'>
+ 									</div>
+ 								</div>
+
+
+ 								<!--
+								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">주민등록번호</label>
+ 									<div class="col-sm-9">
+ 										<input name="mb_2" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $MB[mb_2] ?>'>
+ 									</div>
+ 								</div>
+
+								<?php
+								// MB 배열에서 mb_uid 값을 가져오고, 0이면 경고 메시지로 치환
+								$uid_value = ($MB['mb_uid'] == '0' || empty($MB['mb_uid'])) ? '⚠️ UID 미입력 시 수당 지급 불가' : $MB['mb_uid'];
+								?>
+
+								<div class="form-group row p-b-15">
+									<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">UID</label>
+									<div class="col-sm-9">
+										<input name="mb_uid" type="text" class="form-control" id="inputEmail3" 
+											value='<?= ($MB['mb_uid'] != '0' && !empty($MB['mb_uid'])) ? $MB['mb_uid'] : '' ?>'
+											placeholder="<?= ($MB['mb_uid'] == '0' || empty($MB['mb_uid'])) ? 'UID 미입력 시 수당 지급 불가' : '' ?>">
+									</div>
+								</div>
+ 								<!--<div class="form-group row p-b-15">
+						<label for="inputEmail3" class="col-sm-3 text-right control-label col-form-label">주민번호2</label>
+						<div class="col-sm-9">
+							<input name="mb_3"  type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $MB[mb_3] ?>'>
+						</div>
+					</div> -->
+
+
+
+
+
+ 							</div>
+ 							<!-- /.card-body -->
+
+ 							<div class="card-footer">
+ 								<button type="submit" class="btn btn-info btn-block">센터정보 변경</button>
+ 							</div>
+ 						</form>
+							<div class="card-footer">
+ 								<a href='index_menu_910_delete.html?cnt_no=<?=$CNT[cnt_no]?>'><button type="button" class="btn btn-outline-secondary btn-block">센터정보 삭제</button></a>
+ 							</div>
+ 					</div>
+ 					<!-- /.card -->
+
+ 				</div>
+ 			</div>
+ 		</div><!-- /.container-fluid -->
+ 	</section>
+ 	<!-- /.content -->
+
+ <? } ?>
+ <?php include_once('./index_footer_no.html'); ?>

@@ -1,0 +1,486 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+ // include_once("_db_info.php"); 
+  
+  $page_title="회원 리스트"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  
+ if($_POST[mode]=="input"){		//회원가입	시작
+	
+		$mb_id = strtolower($mb_id);
+
+	
+	//유니레벨 뎁스
+	$mbu=sql_fetch("select mb_id, mb_depth from g5_member where mb_id='$mb_chu'");
+	//유니레벨 뎁스
+	//$chu=sql_fetch("select mb_id from g5_member where mb_id='$mb_chu'");
+	//if(!$chu[mb_id]) alert('추천인 아이디를 바르게 입력하세요.');
+
+	//회원등록
+	$mb_depth = $mbu[mb_depth] + 1;
+	$mb_datetime = date("Y-m-d H:i:s", time());
+	//$mb_chu = $member[mb_id];	
+	//$mb_name='';
+	$mb_id = preg_replace("/\s+/", "", $mb_id);
+	$mb_id = strtolower($mb_id);
+	
+	//$od=sql_fetch("select mb_id from aleonet_order where od_no = '$od_no'");
+	
+	if ($chkd2=='checked') { $mb_chk2=1; } else { $mb_chk2=0; } 
+	
+	 if ($mb_pass2n <> '' && $mb_pass2 != $mb_pass2n) {
+
+        $sqls = " update g5_member
+					set 
+						mb_password = '" . get_encrypt_string($mb_pass2n) . "',
+						mb_pass2		= '{$mb_pass2n}'
+						
+					where mb_id = '$mb_id' ";
+        sql_query($sqls);
+    } else {
+       
+			$sqls = " update g5_member
+				set 
+					mb_chk1   	= '$mb_chk1',
+					mb_chk2   	= '$mb_chk2',
+					mb_chk3   	= '$mb_chk3',
+					mb_chk4   	= '$mb_chk4',
+					mb_chk5   	= '$mb_chk5',
+					mb_name		= '$mb_name',	
+					mb_hp		= '$mb_hp',
+					mb_wallet_coin	= '$mb_wallet_coin',
+					mb_jumin1	= '$mb_jumin1',
+					mb_jumin2	= '$mb_jumin2',
+					mb_chu		= '$mb_chu',
+					mb_chu_sil	= '$mb_chu_sil',
+					mb_zip1		= '$mb_zip1',
+					mb_addr1	= '$mb_addr1',
+					mb_addr2	= '$mb_addr2',
+					mb_addr3	= '$mb_addr3',
+					mb_center	= '$mb_center',
+					mb_1		= '$mb_1',
+					mb_2		= '$mb_2',
+					mb_3		= '$mb_3'
+				where mb_id = '$mb_id' ";              
+			sql_query($sqls);
+    }
+	
+
+	//if(!$mb_id || !$mb_password || !$mb_chu || !$mb_name ) alert('필수 입력항목을 확인하세요.');
+	
+	/*
+	if($mb_id && !$trid[mb_id]){		
+		$key="mb_id,       mb_password,                            mb_datetime,    mb_chu,    mb_chu_sil,    mb_depth,     mb_hp,    mb_email,    mb_name,   mb_1,    mb_2,    mb_3,   mb_chk1,     mb_chk2,     mb_chk3,     mb_chk4,     mb_chk5,  mb_level,   mb_pass2      "; 
+		$value="'$mb_id', '".get_encrypt_string($mb_password)."', '$mb_datetime', '$mb_chu', '$mb_chu_sil', '$mb_depth', '$mb_hp', '$mb_email', '$mb_name', '$mb_1', '$mb_2', '$mb_3', '$mb_chk1',  '$mb_chk2',  '$mb_chk3',  '$mb_chk4',  '$mb_chk5',    '$mb_password' ";
+		$query="insert into g5_member ($key) values ($value)";
+		$result=sql_query($query,false);
+	}
+	*/	
+	
+
+	
+	alert('회원정보가 수정되었습니다.', 'index_menu_10.html?page='.$page); // 회원등록 실패
+
+} else {
+  
+?>
+
+<script type="text/javascript">
+		function openCheckId(){
+		var mb_chu=document.all.mb_chu.value;
+		if(mb_chu){
+		url="./_join_idcheck_reg.php?mb_chu="+mb_chu;
+		window.open(url,"chkid","width=640,height=480,menubar=no,toolbar=no");
+		}else{
+		alert(<?php echo $LANB[pg5_014];?>"추천인 아이디를 입력하세요!");
+		}
+		}
+		function chkForm(){
+		var mb_chu=document.all.mb_chu.value;
+		if(mb_chu==0){
+		alert("ID Check Duplication!");
+		return false;
+		}
+		return true;
+		}
+	</script>
+
+	<script type="text/javascript">
+		function openCheckIds(){
+		var mb_chu_sil=document.all.mb_chu_sil.value;
+		if(mb_chu_sil){
+		url="./_join_idcheck_regs.php?mb_chu_sil="+mb_chu_sil;
+		window.open(url,"chkid","width=640,height=480,menubar=no,toolbar=no");
+		}else{
+		alert(<?php echo $LANB[pg5_014];?>"실추천인 아이디를 입력하세요!");
+		}
+		}
+		function chkForm(){
+		var mb_chu_sil=document.all.mb_chu_sil.value;
+		if(mb_chu_sil==0){
+		alert("ID Check Duplication!");
+		return false;
+		}
+		return true;
+		}
+	</script>
+	
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script>
+    function sample6_execDaumPostcode() {
+        new daum.Postcode({
+            oncomplete: function(data) {
+                // 팝업에서 검색결과 항목을 클릭했을때 실행할 코드를 작성하는 부분.
+
+                // 각 주소의 노출 규칙에 따라 주소를 조합한다.
+                // 내려오는 변수가 값이 없는 경우엔 공백('')값을 가지므로, 이를 참고하여 분기 한다.
+                var addr = ''; // 주소 변수
+                var extraAddr = ''; // 참고항목 변수
+
+                //사용자가 선택한 주소 타입에 따라 해당 주소 값을 가져온다.
+                if (data.userSelectedType === 'R') { // 사용자가 도로명 주소를 선택했을 경우
+                    addr = data.roadAddress;
+                } else { // 사용자가 지번 주소를 선택했을 경우(J)
+                    addr = data.jibunAddress;
+                }
+
+                // 사용자가 선택한 주소가 도로명 타입일때 참고항목을 조합한다.
+                if(data.userSelectedType === 'R'){
+                    // 법정동명이 있을 경우 추가한다. (법정리는 제외)
+                    // 법정동의 경우 마지막 문자가 "동/로/가"로 끝난다.
+                    if(data.bname !== '' && /[동|로|가]$/g.test(data.bname)){
+                        extraAddr += data.bname;
+                    }
+                    // 건물명이 있고, 공동주택일 경우 추가한다.
+                    if(data.buildingName !== '' && data.apartment === 'Y'){
+                        extraAddr += (extraAddr !== '' ? ', ' + data.buildingName : data.buildingName);
+                    }
+                    // 표시할 참고항목이 있을 경우, 괄호까지 추가한 최종 문자열을 만든다.
+                    if(extraAddr !== ''){
+                        extraAddr = ' (' + extraAddr + ')';
+                    }
+                    // 조합된 참고항목을 해당 필드에 넣는다.
+                    document.getElementById("sample6_extraAddress").value = extraAddr;
+                
+                } else {
+                    document.getElementById("sample6_extraAddress").value = '';
+                }
+
+                // 우편번호와 주소 정보를 해당 필드에 넣는다.
+                document.getElementById('sample6_postcode').value = data.zonecode;
+                document.getElementById("sample6_address").value = addr;
+                // 커서를 상세주소 필드로 이동한다.
+                document.getElementById("sample6_detailAddress").focus();
+            }
+        }).open();
+    }
+</script>
+	<?php // include_once('index_header.html'); ?>
+ 	<!-- Main content -->
+ 	<section class="content p-1">
+ 		<div class="container-fluid">
+ 			<div class="row">
+ 				<div class="col-12">
+ 					<!-- general form elements -->
+ 					<div class="card card-primary">
+ 						<div class="card-header">
+ 							<h3 class="card-title">회원 정보 수정하기</h3>
+ 						</div>
+						
+						<?php
+							
+							$row=sql_fetch("select * from g5_member where mb_id='$mb_id'");
+							if($row[mb_chk1]==1) { $chkd1 = 'checked'; } else { $chkd1 = ''; }
+							if($row[mb_chk2]==1) { $chkd2 = 'checked'; } else { $chkd2 = ''; }
+							if($row[mb_chk3]==1) { $chkd3 = 'checked'; } else { $chkd3 = ''; }
+							if($row[mb_chk4]==1) { $chkd4 = 'checked'; } else { $chkd4 = ''; }
+							if($row[mb_chk5]==1) { $chkd5 = 'checked'; } else { $chkd5 = ''; }
+							
+							if($row[mb_chul_pass]=='On') { $chul_free = 'checked'; } else { $chul_free = ''; }
+							
+							$jik = $row[mb_my_jik];
+							if($row[mb_my_jik]==1) { $chkd_j1 = 'checked'; } else { $chkd_j1 = ''; }
+							if($row[mb_my_jik]==2) { $chkd_j2 = 'checked'; } else { $chkd_j2 = ''; }
+						?>
+
+
+ 						<form name=mailinglist method=post action='#' >
+ 							<input type=hidden name=mode value=input>
+							<input type=hidden name=mb_id value='<?=$mb_id?>'>
+
+ 							<div class="card-body">
+
+								<table>
+
+									
+									<tr height=50>
+										<td width=100>회원 구분 <?=$mb_id?></td>
+										<td>
+											<input type="checkbox" name="mb_chk1" 	value="1" <?=$chkd1?> ><a href='index_menu_12_mod_set1.php?mb_id=<?=$mb_id?>&mb_chk1=<?=$row[mb_chk1]?>'>인정구좌</a> &nbsp;      
+											<input type="checkbox" name="mb_chk2" 	value="1" <?=$chkd2?> ><a href='index_menu_12_mod_set2.php?mb_id=<?=$mb_id?>&mb_chk2=<?=$row[mb_chk2]?>'>수당지급중지</a> &nbsp;
+											<input type="checkbox" name="mb_chk3" 	value="1" <?=$chkd3?> ><a href='index_menu_12_mod_set3.php?mb_id=<?=$mb_id?>&mb_chk3=<?=$row[mb_chk3]?>'>데일리중지</a> &nbsp;      
+											<input type="checkbox" name="mb_chk4" 	value="1" <?=$chkd4?> ><a href='index_menu_12_mod_set4.php?mb_id=<?=$mb_id?>&mb_chk4=<?=$row[mb_chk4]?>'>롤업중지</a> &nbsp;
+											<input type="checkbox" name="mb_chk5" 	value="1" <?=$chkd5?> ><a href='index_menu_12_mod_set5.php?mb_id=<?=$mb_id?>&mb_chk5=<?=$row[mb_chk5]?>'>출금중지</a> &nbsp; 
+												
+										</td>
+									</tr>
+									<tr height=50>
+										<td>직급 구분</td>
+										<td>
+	
+											<input type="radio" name="my_jik" value="<?=$row[my_jik]?>" <?=$chkd_j1?>><a href='index_menu_12_mod_jik1.php?mb_id=<?=$mb_id?>&my_jik=1'>일반회원</a> &nbsp;
+											<input type="radio" name="my_jik" value="<?=$row[my_jik]?>" <?=$chkd_j2?>><a href='index_menu_12_mod_jik2.php?mb_id=<?=$mb_id?>&my_jik=2'>정회원</a> <!--&nbsp;&nbsp; | 
+											&nbsp; 출금 권한 : 
+											<input type="checkbox" name="mb_chul_pass" 	value="1" <?=$chul_free?> >
+											<?php if($row[mb_chul_pass]=='On') { ?>	
+												<a href='index_menu_12_mod_set_chul_xx.php?mb_id=<?=$mb_id?>&mb_chk5=<?=$row[mb_chk5]?>'><font color=red>긴급출금 상태</font></a> &nbsp; 
+											<?php } else { ?>													
+												<a href='index_menu_12_mod_set_chul.php?mb_id=<?=$mb_id?>&mb_chk5=<?=$row[mb_chk5]?>'>정상적인 상태</a> &nbsp; 
+											<?php } ?>		
+											-->
+										</td>
+									</tr>
+									<tr height=50>
+										<td>아이디</td>
+										<td>
+											<input name="mb_id" type="text" readonly class="form-control" id="inputEmail3" placeholder="" value="<?=$mb_id?>" >											
+										</td>
+										<td></td>
+									</tr>
+									<tr height=50>
+										<td>이름</td>
+										<td>
+											<input name="mb_name" type="text" class="form-control" id="inputEmail3" placeholder=" " value="<?=$row[mb_name]?>">											
+										</td>
+									</tr>
+									<!--<tr height=50>
+										<td>패스워드</td>
+										<td>
+											<input name="mb_pass2" type="text" class="form-control" id="inputEmail3" placeholder=" " value="<?=$row[mb_pass2]?>">											
+										</td>
+									</tr>-->
+									<tr height=50>
+										<td>연락처</td>
+										<td>
+											<input name="mb_hp" type="text" class="form-control" id="inputEmail3" placeholder=" " value="<?=$row[mb_hp]?>">											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>코인주소</td>
+										<td>
+											<input name="mb_wallet_coin" type="text" class="form-control" id="inputEmail3" placeholder=" " value="<?=$row[mb_wallet_coin]?>">											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>주민번호</td>
+										<td>
+											<table><tr>
+												<td><input name="mb_jumin1" type="text" class="form-control" id="" placeholder="000000" style="width:100px;" value="<?=$row[mb_jumin1]?>"></td>
+												<td>-</td>
+												<td><input name="mb_jumin2" type="text" class="form-control" id="" placeholder="0000000" style="width:100px;" value="<?=$row[mb_jumin2]?>"></td>
+											</tr></table>									
+										</td>
+									</tr>
+									
+									
+									
+									<tr height=50>
+										<td>추천인</td>
+										<td>
+											<table width=100%><tr>
+												<td width=50%><input name="mb_chu" type="text" class="form-control" value="<?=$row[mb_chu]?>"></td>
+											<td width=50%><button type="button" class="btn btn-secondary btn-block" onClick="openCheckId();">아이디 확인</button></td>
+											</tr></table>
+										</td>
+									</tr>
+									<tr height=50>
+										<td>실추천인</td>
+										<td>
+											<table width=100%><tr>
+												<td width=50%><input name="mb_chu_sil" type="text" class="form-control" value="<?=$row[mb_chu_sil]?>"></td>
+												<td width=50%><button type="button" class="btn btn-secondary btn-block" onClick="openCheckIds();">아이디 확인</button></td>
+											</tr></table>							
+										</td>
+									</tr>
+				
+									
+									
+									<tr height=50>
+										<td>주소</td>
+										<td>
+											<table width=100%><tr>
+												<td width=50%><input type="text" id="sample6_postcode" placeholder="우편번호" name="mb_zip1" class="form-control" value="<?=$row[mb_zip1]?>"></td>
+												<td width=50%><input type="button" class="btn btn-secondary btn-block" name="mb_zip1" onclick="sample6_execDaumPostcode()" value="우편번호 찾기"></td>
+											</tr>
+											<tr>
+												<td width=100% colspan=2><input type="text" id="sample6_address" placeholder="주소"  name="mb_addr1" class="form-control" value="<?=$row[mb_addr1]?>"></td>
+											</tr>
+											<tr>												
+												<td><input type="text" id="sample6_extraAddress" placeholder=""  class="form-control" name="mb_addr2" value="<?=$row[mb_addr2]?>"></td>
+												<td><input type="text" id="sample6_detailAddress" placeholder="상세주소"  class="form-control" name="mb_addr3" value="<?=$row[mb_addr3]?>"></td>
+											</tr>
+											
+											</table>	
+										</td>
+									</tr>
+	
+									
+									<tr height=50>
+										<td>은행명</td>
+										<td>
+											<select  class="form-control" name="mb_1"  style="font-size:12px;">
+															 <option value="">은행을 선택하세요 </option>
+															 <option value="국민은행" 		<? if ($row[mb_1]=='국민은행' ) echo 'selected'; ?>>국민은행 </option>
+															 <option value="기업은행" 		<? if ($row[mb_1]=='기업은행' ) echo 'selected'; ?>>기업은행 </option>
+															 <option value="농협"    		<? if ($row[mb_1]=='농협'    ) echo 'selected'; ?>>농협 </option>
+															 <option value="산림조합" 		<? if ($row[mb_1]=='산림조합' ) echo 'selected'; ?>>산림조합 </option>
+															 <option value="신한은행" 		<? if ($row[mb_1]=='신한은행' ) echo 'selected'; ?>>신한은행 </option>
+															 <option value="외환은행" 		<? if ($row[mb_1]=='외환은행' ) echo 'selected'; ?>>외환은행 </option>
+															 <option value="우리은행" 		<? if ($row[mb_1]=='우리은행' ) echo 'selected'; ?>>우리은행 </option>
+															 <option value="우체국"   		<? if ($row[mb_1]=='우체국' ) echo 'selected'; ?>>우체국 </option>
+															 <option value="카카오뱅크" 		<? if ($row[mb_1]=='카카오뱅크' ) echo 'selected'; ?>>카카오뱅크 </option>
+                                                             <option value="케이뱅크" 		<? if ($row[mb_1]=='케이뱅크' ) echo 'selected'; ?>>케이뱅크 </option>
+															 <option value="유안타증권" 		<? if ($row[mb_1]=='유안타증권' ) echo 'selected'; ?>>유안타증권 </option>
+                                                              <option value="HMC증권" 		<? if ($row[mb_1]=='HMC증권' ) echo 'selected'; ?>>HMC증권 </option>
+                                                             <option value="HSBC" 			<? if ($row[mb_1]=='HSBC' ) echo 'selected'; ?>>HSBC </option>
+                                                             <option value="LIG증권" 		<? if ($row[mb_1]=='LIG증권' ) echo 'selected'; ?>>LIG증권 </option>
+                                                             <option value="NH증권" 			<? if ($row[mb_1]=='NH증권' ) echo 'selected'; ?>>NH증권 </option>
+                                                             <option value="SC제일은행" 		<? if ($row[mb_1]=='SC제일은행' ) echo 'selected'; ?>>SC제일은행 </option>
+                                                             <option value="SK증권" 			<? if ($row[mb_1]=='SK증권' ) echo 'selected'; ?>>SK증권 </option>
+                                                             <option value="경남은행"			<? if ($row[mb_1]=='경남은행' ) echo 'selected'; ?>>경남은행 </option>
+                                                             <option value="광주은행"			<? if ($row[mb_1]=='광주은행' ) echo 'selected'; ?>>광주은행 </option>
+                                                             <option value="교보증권"			<? if ($row[mb_1]=='교보증권' ) echo 'selected'; ?>>교보증권 </option>                                                             
+                                                             <option value="굿모닝신한"		<? if ($row[mb_1]=='굿모닝신한' ) echo 'selected'; ?>>굿모닝신한 </option>                                                           
+                                                             <option value="농협회원조합"		<? if ($row[mb_1]=='농협회원조합' ) echo 'selected'; ?>>농협회원조합 </option>
+                                                             <option value="대구은행"			<? if ($row[mb_1]=='대구은행' ) echo 'selected'; ?>>대구은행 </option>
+                                                             <option value="대신증권"			<? if ($row[mb_1]=='대신증권' ) echo 'selected'; ?>>대신증권 </option>
+                                                             <option value="대우증권"			<? if ($row[mb_1]=='대우증권' ) echo 'selected'; ?>>대우증권 </option>
+                                                             <option value="도이치은행"		<? if ($row[mb_1]=='도이치은행' ) echo 'selected'; ?>>도이치은행 </option>
+                                                             <option value="동부증권"			<? if ($row[mb_1]=='동부증권' ) echo 'selected'; ?>>동부증권 </option>
+                                                             <option value="동양증권"			<? if ($row[mb_1]=='동양증권' ) echo 'selected'; ?>>동양증권 </option>
+                                                             <option value="메리츠증권"		<? if ($row[mb_1]=='메리츠증권' ) echo 'selected'; ?>>메리츠증권 </option>
+                                                             <option value="미래에셋"			<? if ($row[mb_1]=='미래에셋' ) echo 'selected'; ?>>미래에셋 </option>
+                                                             <option value="뱅크오브아메리카"	<? if ($row[mb_1]=='뱅크오브아메리카' ) echo 'selected'; ?>>뱅크오브아메리카 </option>
+                                                             <option value="부국증권"			<? if ($row[mb_1]=='부국증권' ) echo 'selected'; ?>>부국증권 </option>
+                                                             <option value="부산은행"			<? if ($row[mb_1]=='부산은행' ) echo 'selected'; ?>>부산은행 </option>
+                                                             <option value="산업은행"			<? if ($row[mb_1]=='산업은행' ) echo 'selected'; ?>>산업은행 </option>
+                                                             <option value="삼성증권"			<? if ($row[mb_1]=='삼성증권' ) echo 'selected'; ?>>삼성증권 </option>
+                                                             <option value="상호저축은행"		<? if ($row[mb_1]=='상호저축은행' ) echo 'selected'; ?>>상호저축은행 </option>
+                                                             <option value="새마을금고연합회"	<? if ($row[mb_1]=='새마을금고연합회' ) echo 'selected'; ?>>새마을금고연합회 </option>
+                                                             <option value="솔로몬증권"		<? if ($row[mb_1]=='솔로몬증권' ) echo 'selected'; ?>>솔로몬증권 </option>
+                                                             <option value="수협"			<? if ($row[mb_1]=='수협' ) echo 'selected'; ?>>수협 </option>
+                                                             <option value="신영증권"			<? if ($row[mb_1]=='신영증권' ) echo 'selected'; ?>>신영증권 </option>
+                                                             <option value="신협중앙회"		<? if ($row[mb_1]=='신협중앙회' ) echo 'selected'; ?>>신협중앙회 </option>                                                             
+                                                             <option value="우리투자"			<? if ($row[mb_1]=='우리투자' ) echo 'selected'; ?>>우리투자 </option>                                                             
+                                                             <option value="유진증권"			<? if ($row[mb_1]=='유진증권' ) echo 'selected'; ?>>유진증권 </option>
+                                                             <option value="이트레이드"		<? if ($row[mb_1]=='이트레이드' ) echo 'selected'; ?>>이트레이드 </option>
+                                                             <option value="전북은행"			<? if ($row[mb_1]=='전북은행' ) echo 'selected'; ?>>전북은행 </option>
+                                                             <option value="제이피모건체이스"	<? if ($row[mb_1]=='제이피모건체이스' ) echo 'selected'; ?>>제이피모건체이스 </option>
+                                                             <option value="제주은행"			<? if ($row[mb_1]=='제주은행' ) echo 'selected'; ?>>제주은행 </option>                                                             
+                                                             <option value="키움증권"			<? if ($row[mb_1]=='키움증권' ) echo 'selected'; ?>>키움증권 </option>
+                                                             <option value="하나대투"			<? if ($row[mb_1]=='하나대투' ) echo 'selected'; ?>>하나대투 </option>
+                                                             <option value="하나은행"			<? if ($row[mb_1]=='하나은행' ) echo 'selected'; ?>>하나은행 </option>
+                                                             <option value="하이증권"			<? if ($row[mb_1]=='하이증권' ) echo 'selected'; ?>>하이증권 </option>
+                                                             <option value="한국씨티은행"		<? if ($row[mb_1]=='한국씨티은행' ) echo 'selected'; ?>>한국씨티은행 </option>
+                                                             <option value="한국투자"			<? if ($row[mb_1]=='한국투자' ) echo 'selected'; ?>>한국투자 </option>
+                                                             <option value="한화증권"			<? if ($row[mb_1]=='한화증권' ) echo 'selected'; ?>>한화증권 </option>
+                                                             <option value="현대증권"			<? if ($row[mb_1]=='현대증권' ) echo 'selected'; ?>>현대증권 </option>
+												</select>											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>계좌번호</td>
+										<td>
+											<input name="mb_2" type="text" class="form-control" id="inputEmail3" placeholder="" value="<?=$row[mb_2]?>">											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>예금주</td>
+										<td>
+											<input name="mb_3" type="text" class="form-control" id="inputEmail3" placeholder="" value="<?=$row[mb_3]?>">											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>소속 센터</td>
+										<td>
+											<select name="mb_center" class="form-control"  style="font-size:12px;" 	><!-- onchange="location.href='<?=$_SERVER[PHP_SELF]?>?>&mb_center='+this.value"-->									
+												<option value="">센터를 선택하세요.</option>																								
+												<?php
+													$sql = sql_query("select cnt_id, cnt_name from app_center order by cnt_name");
+													for ($i=0; $data=sql_fetch_array($sql); $i++) {
+												?>
+													<option value="<?php echo("$data[cnt_id]");?>" <? if($row[mb_center] == $data[cnt_id]) echo "selected"; ?>><?php echo("$data[cnt_name]");?>  </option>
+												<? 	}	?>
+											</select>											
+										</td>
+									</tr>
+									<tr height=50>
+										<td colspan=2>
+											<button type="submit" class="btn btn-info btn-lg btn-block">회원정보 수정하기</button>
+										</td>
+									</tr>
+								
+									
+									
+									<tr height=20>
+										<td colspan=2>
+											
+										</td>
+									</tr>
+									
+									<tr height=50>
+										<td colspan=2>
+											<a href='index_menu_12_deletedd.html?mb_id=<?=$row[mb_id]?>'>
+												<button type="button" class="btn btn-outline-info btn-sm btn-block">비밀번호 변경하기</button>
+											</a>	
+										</td>
+									</tr>
+									
+									<tr height=50>
+										<td>기존 비밀번호</td>
+										<td>
+											<input name="mb_pass2" type="text" class="form-control" id="inputEmail3" placeholder=" " value="<?=$row[mb_pass2]?>">											
+										</td>
+									</tr>
+									
+									<tr height=50>
+										<td>신규 비밀번호</td>
+										<td>
+											<input name="mb_pass2n" type="text" class="form-control" id="inputEmail3" placeholder=" " value="">											
+										</td>
+									</tr>
+									
+									<tr height=50>
+										<td colspan=2>
+											
+												<button type="submit" class="btn btn-info btn-lg btn-block">비밀번호 변경하기</button>
+											
+										</td>
+									</tr>
+									<tr height=50>
+										<td colspan=2>
+											<a href='index_menu_12_delete.html?mb_id=<?=$row[mb_id]?>'  onclick="return confirm('삭제 할까요?');">
+												<button type="button" class="btn btn-outline-secondary btn-sm btn-block">회원정보 삭제하기</button>
+											</a>	
+										</td>
+									</tr>
+								</table>		
+ 							</div>
+ 							<!-- /.card-body -->
+
+ 						</form>	
+ 					</div>
+ 					<!-- /.card -->
+
+ 				</div>
+ 			</div>
+ 		</div><!-- /.container-fluid -->
+ 	</section>
+ 	<!-- /.content -->
+
+	</div>	
+<?php } ?>	
+<?php include_once("index_footer_new.html"); ?>

@@ -1,0 +1,31 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+ // include_once("_db_info.php"); 
+  
+  $page_title="회원 리스트"; 
+  $chart="chart";  
+  include_once("index_header_no.html"); 
+  
+ ?>
+ 	<section class="content p-1">
+ 		<div class="container-fluid">
+ 			<div class="row">
+ 				<div class="col-12">
+ 					<!-- general form elements -->
+ 					<br><br><br>
+						<a href='./tree_u_update.php' ><button type="button" class="btn btn-info btn-lg btn-block">매출 업데이트</button></a><br><br><br>
+ 							
+ 					
+						
+ 				
+ 					<!-- /.card -->
+
+ 				</div>
+ 			</div>
+ 		</div><!-- /.container-fluid -->
+ 	</section>
+ 	<!-- /.content -->
+
+	</div>	
+<?php include_once("index_footer_new.html"); ?>

@@ -1,0 +1,107 @@
+<?php include_once('_common.php'); 
+if(!$member[mb_id]) goto_url('/bbs/login.php');
+	if($member[mb_level]==10 ) {
+		if($srch_id) {
+			$member[mb_id] = $srch_id;
+		} else {
+			$goto_url ('/Admin');
+		}	
+	}
+
+$page_title='INCOME';
+include_once('./_header_no.html');
+?>
+<?php include_once('_balance_mb.php'); ?>
+	<!-- App Capsule -->
+    <div id="appCapsule">
+
+        <!--<div class="listview-title mt-2"></div>
+		<ul class="listview simple-listview inset">
+            <li>공지사항</li>
+        </ul>-->
+        <div class="section mb-5 p-2">
+			
+		 <div class="row"><br>
+                <div class="col">
+					<a href='#'>
+						<button type="button" class="btn btn-primary btn-lg me-1 mb-1  btn-block">
+							<ion-icon name="add-circle-outline"></ion-icon>
+							INCOME
+						</button>
+					</a>
+                </div>
+                <div class="col">
+					<?php if($member[mb_level]==10 && $srch_id) { ?>
+						<a href='_dw_cash_out.html?srch_id=<?=$srch_id?>'>
+					<?php } else { ?>
+						<a href='_dw_cash_out.html'>
+					<?php } ?>
+						<button type="button" class="btn btn-secondary btn-lg me-1 mb-1  btn-block">
+							<ion-icon name="remove-circle-outline"></ion-icon>
+							WITHDRAW
+						</button>
+					</a>
+                </div>
+            </div>
+		
+		<div class="card">
+	
+		</div>
+		<br>
+			<div class="card">
+				<div class="card-body">
+					
+					 <div class="table-responsive">
+						<table class="table">
+							<thead>
+								<tr>
+									<th scope="col">Date</th>
+									<th scope="col">SUM : <?=number_format($CAIN[dd],2)?></th>
+								</tr>
+							</thead>
+							<?
+								$s_tag = "asc";
+								$sort_cont = 'cs_datetime';
+								$rows = 10; // 페이징 수 설정
+								
+								$total_count = sql_fetch("select count(mb_id) as cnt from dmc_cashop_in where mb_id = '$member[mb_id]'  order by $sort_cont $s_tag");
+
+								$total_page  = ceil($total_count[cnt] / $rows);  // 전체 페이지 계산
+								if (!$page) { $page = 1; } // 페이지가 없으면 첫 페이지 (1 페이지)
+								$from_record = ($page - 1) * $rows; // 시작 열을 구함	
+								
+								$sql = sql_query("select * from dmc_cashop_in where mb_id = '$member[mb_id]' order by cs_datetime desc limit $from_record, $rows");
+								
+							for ($i=0; $datan=sql_fetch_array($sql); $i++) { 
+							
+							?>
+							<!--begin::Table body-->
+							<tbody>
+								<tr>
+									<td ><?=$datan[cs_datetime]?></td>
+									<td align=right><?=number_format($datan[cs_cash_in],2)?></td>
+								</tr>
+								
+								
+							<?  } ?>
+							<tr height=35>
+								<td align=center colspan=2>
+								<p align=center>
+									<? echo get_paging($config[cf_write_pages], $page, $total_page, "./_dw_cash.html?from_record=".$from_record."&sort_cont=".$sort_cont."&s_tag=".$s_tag."&sfl=".$sfl."&stx=".$stx."&page="); ?>
+								</p>
+								</td>
+							</tr>
+							
+							</tbody>
+						</table>
+								
+				</div>
+			</div>
+		</div>
+		
+    </div>
+	
+	
+    <!-- * App Capsule -->            
+               
+<?php include_once('./_footer_no.html'); ?>

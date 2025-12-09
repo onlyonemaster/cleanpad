@@ -1,0 +1,236 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+  include_once("_db_info.php"); 
+  
+  $page_title="출금 리스트"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  $od=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  ");
+  $odba=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  and mb_id = '$srch_id' ");
+  $mys=sql_fetch("select sum(mb_mysum) as sm from $_Member where mb_chu = '$srch_id' ");
+  $chu=sql_fetch("select count(mb_chu) as ct from $_Member where mb_chu = '$srch_id' ");
+  $mleg=sql_fetch("select * from $_Member where mb_id = '$srch_id' ");
+  
+?>
+<br>
+	<div class="container-fluid p-0">
+		<div class="row">
+		
+			<div class="col-12">
+				<!-- Column -->
+				<div class="card">
+					<div class="card-body">	
+			
+					<h3 class="card-title" align=><?=$page_title?> &nbsp; 
+					<!--<?php if(!$excel) { ?>	
+						<a href='./index_menu_10.html?mb_menu=menu_10&srch_id=<?=$srch_id?>&b_tag1=b_tag1&to_year=<?=$to_year?>&to_month=<?=$to_month?>&to_date=<?=$to_date?>&excel=excel'><font size=3>[EXCEL]</font></a>
+					<?php } else { ?>
+						<a href='./index_menu_10.html?mb_menu=menu_10&srch_id=<?=$srch_id?>&b_tag1=b_tag1&to_year=<?=$to_year?>&to_month=<?=$to_month?>&to_date=<?=$to_date?>&excel='><font size=3>[초기화]</font></a>
+					<?php } ?>-->
+					</h3>
+					
+					<form action="#">
+                                   
+						<div class="row">
+						   
+							<div class="col-md-2">
+								<div class="form-group">
+									<select class="select2 form-control custom-select" name="sela"  style="width: 100%; height:36px; font-size:16px;">
+									   <!-- <option>Select</option>
+										<optgroup label="Alaskan/Hawaiian Time Zone">-->
+											<option value="mb_id">아이디</option>
+											<!--<option value="mb_name">이름</option>
+											<option value="mb_chu">추천</option>-->
+											<option value="wt_no">일련번호</option>
+										<!--</optgroup>-->
+										
+									</select>
+								</div>
+							</div>
+							<div class="col-md-2">
+								<div class="form-group">
+									<input type="text" name="search" value="<?=$search?>"  class="form-control" placeholder="검색어를 입력하세요">
+								</div>
+							</div>
+							
+							
+							<div class="col-md-1">
+								<button type="submit" class="btn btn-block btn-danger">검색하기</button>
+							</div>
+							
+							<div class="col-md-1">
+								<a href='index_menu_40.html'><button type="button" class="btn btn-block btn-outline-secondary">현재 리스트</button></a>
+							</div>
+							<div class="col-md-1">
+								<a href='index_menu_40.html?list=all'><button type="button" class="btn btn-block btn-outline-secondary">전체 리스트</button></a>
+							</div>
+							<div class="col-md-1">
+								<a href='index_menu_40_excel.php?mb_id=<?=$search?>'><button type="button" class="btn btn-block btn-outline-secondary">EXCEL</button></a>
+							</div>
+							</form>
+						</div>
+					
+						<div class="row">
+							<div class="col-md-12">
+							<div class="table-responsive">
+								<table width="100%" class="table table-striped table-bordered display">
+									<thead>
+									   <tr>
+										<th>No</th> 
+										<th>등록일</th>
+										<th>이름</th>
+										<th>예금주</th>
+										
+										<th>아이디</th>
+										  <th>신청금액</th>
+										   <th>입금액(90)%</th>
+										   
+										    <th width=120>은행</th>										  
+										  <th width=150>계좌</th>
+										   <th>실제금액</th>
+										  <th>수수료 (<?=$config[cf_chul_susu]?>)%</th>
+										 
+										  
+										  <th>SP금액(10)%</th>											  
+										 
+										  <th>구분</th>
+										  <th>처리</th>
+										  <th>센터</th>
+										  
+										  <th>비고</th>
+										  
+									  </tr>
+									  </thead>
+									  <tbody>
+								 <?
+									$yes_date = date('Y-m-d', $_SERVER['REQUEST_TIME']-86400);
+									$tod_date = date('Y-m-d', $_SERVER['REQUEST_TIME']);
+									
+									//////////////////////////////////////////////////////////////////////////////////////////////////////////////////		
+									/*
+									$rows = 12;
+									if ($search ) { 																	
+										$total_count = sql_fetch("select count(mb_id) as cnt from app_withdraw where $sela = '$search' ");									
+									} else  if ($list==all) { 
+										$total_count = sql_fetch("SELECT count(mb_id) as cnt FROM app_withdraw order by wt_datetime desc ");
+									} else { 
+										$total_count = sql_fetch("SELECT count(mb_id) as cnt FROM app_withdraw where left(wt_datetime,10) = '$yes_date' ");	
+									}	
+									$total_page  = ceil($total_count[cnt] / $rows);  // 전체 페이지 계산
+									if (!$page) { $page = 1; } // 페이지가 없으면 첫 페이지 (1 페이지)
+									$from_record = ($page - 1) * $rows; // 시작 열을 구함
+									if ($search) { 																	
+										$sql = sql_query("select * from app_withdraw where $sela = '$search' ");									
+									} else if ($list==all) {  
+										$sql = sql_query("SELECT * FROM app_withdraw order by wt_datetime desc ");
+									} else { 
+										$sql = sql_query("SELECT * FROM app_withdraw where left(wt_datetime,10) >= '$yes_date' limit $from_record, $rows ");	
+									}
+									
+									$no_num = 0;
+									for ($i=0; $data=sql_fetch_array($sql); $i++) {
+										$no_num++;
+										$pg_num = $no_num + $from_record; 
+									*/	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+									$rows = 12; // 페이징 수 설정										
+									
+									if ($search ) { 																	
+										$total_count = sql_fetch("select count(mb_id) as cnt from app_withdraw where $sela = '$search' ");									
+									} else  if ($list==all) { 
+										$total_count = sql_fetch("SELECT count(mb_id) as cnt FROM app_withdraw order by wt_datetime desc ");
+									} else { 
+										$total_count = sql_fetch("SELECT count(mb_id) as cnt FROM app_withdraw where left(wt_datetime,10) = '$yes_date' or left(wt_datetime,10) = '$tod_date' ");	
+									}
+									$total_page  = ceil($total_count[cnt] / $rows);  // 전체 페이지 계산
+									if (!$page) { $page = 1; } // 페이지가 없으면 첫 페이지 (1 페이지)
+									$from_record = ($page - 1) * $rows; // 시작 열을 구함	
+									
+									if ($search) { 																	
+										$sql = sql_query("select * from app_withdraw where $sela = '$search' ");									
+									} else if ($list==all) {  
+										$sql = sql_query("SELECT * FROM app_withdraw order by wt_datetime desc ");
+									} else { 
+										$sql = sql_query("SELECT * FROM app_withdraw where left(wt_datetime,10) = '$yes_date' or left(wt_datetime,10) = '$tod_date' order by wt_datetime desc limit $from_record, $rows ");	 // limit $from_record, $rows
+									}
+									
+									for ($i=0; $data=sql_fetch_array($sql); $i++) { 
+										if (!$page) { $page = 1; } // 페이지가 없으면 첫 페이지 (1 페이지)
+										$from_record = ($page - 1) * $rows; // 시작 열을 구함	
+									
+										$mb=sql_fetch("select mb_name from g5_member where mb_id = '$data[mb_id]' ");
+										$chu=sql_fetch("select mb_name from $_Member where mb_id = '$data[mb_chu]' ");
+										$cnt_is=sql_fetch("select cnt_name from app_center where cnt_id = '$data[mb_center]' ");
+										$chu_sum = sql_fetch("select sum(mb_mysum) as sm from $_Member where mb_chu = '$data[mb_id]' ");
+										if ($data[wt_gubun]=='chu0' || $data[wt_gubun]=='chu3') { $chu_chul = '추천출금'; } else { $chu_chul = ''; }
+										
+										if($data[mb_chk1]==1) { $chkd1 = 'checked'; } else { $chkd1 = ''; }
+								 ?>                
+									<tr> 
+									<td align=center>										
+										<input type="checkbox" name="mb_chk1" 	value="1" <?=$chkd1?> ><a href='index_menu_40_chk1.php?wt_no=<?=$data[wt_no]?>&mb_chk1=<?=$data[mb_chk1]?>'> <?=$data[wt_no]?></a>
+										<!--
+										<input type="checkbox" name="mb_chk1" 	value="1" <?=$chkd1?> ><a href='index_menu_12_mod_set1.php?mb_id=<?=$mb_id?>&mb_chk1=<?=$row[mb_chk1]?>'>인정구좌</a> &nbsp;  -->
+									</td>															
+									<td align=center><?=substr($data[wt_datetime],5,5)?></td>								
+									<td align=center><?=$mb[mb_name]?></td>
+									<td align=center><?=$data[wt_bank_ju]?></td>
+									<td align=center><?=$data[mb_id]?></td>
+									
+									<td align=center><?=number_format($data[wt_kum])?></td>
+									<td align=center><?=number_format($data[wt_ipkum])?></td>
+									
+									
+									<td align=center><?=$data[wt_bank]?></td>
+									<td align=center><?=$data[wt_bank_no]?></td>
+									<td align=center><?=number_format($data[wt_sil_kum])?></td>
+									<td align=center><?=number_format($data[wt_susu])?></td>
+									
+									
+									<td align=center><?=number_format($data[sp_kum])?></td>
+																		
+									
+									
+									<td align=center><a href='index_menu_25p_03.html?search=<?=$data[mb_id]?>' target='_blank'><?=$chu_chul?></a></td>
+									<td align=center><?=$data[wt_ok]?></td>
+									<td align=center><?=$data[cnt_id]?></td>
+
+									<td align=center width=120>
+										<!--<a href="./index_menu_40_mod.html?mb_menu=menu_10&srch_id=&b_tag2=b_tag2&od_no=<?=$data[od_no]?>">수정</a> &nbsp; || &nbsp;-->
+										<a href="./index_menu_40_delete.php?wt_no=<?=$data[wt_no]?>" onclick="return confirm('삭제 할까요?');">삭제</a>
+
+									</td>
+								</tr>
+									<? } ?>	
+								<?  if($total_count[cnt] > $rows) { ?>
+										<tr height=35>
+											<td align=center colspan=13>
+											<p align=center>
+												<? echo get_paging($config[cf_write_pages], $page, $total_page, "".$_SERVER['PHP_SELF']."?from_record=".$from_record."&sort_cont=".$sort_cont."&sd_pay_date=".$sd_pay_date."&sfl=".$sfl."&stx=".$stx."&page="); ?>
+											</p>
+											</td>
+										</tr>
+									<?  } ?>
+								</tbody>
+								</tbody>
+
+								</table>
+							</div>
+							</div>
+								
+						</div>
+					</div>
+				
+			
+		
+		<!-- ============================================================== -->
+		<!-- End PAge Content -->
+		<!-- ============================================================== -->
+
+				</div>
+			</div>
+
+	</div>	
+	<?php include_once("index_footer_new.html"); ?>

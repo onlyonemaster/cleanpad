@@ -1,0 +1,85 @@
+<?php 
+	include_once('./_common.php');
+	include_once('../index_header_no.html'); 
+	include_once("_db_info.php");	
+?>
+	<!-- Setting defaults -->
+	<div class="row">
+	<div class="col-12"><br>
+		<!--<h4 class="card-title">Setting defaults</h4>
+		<h6 class="card-subtitle">When  of DataTables.</h6>-->
+		<h4 class="card-title">
+			<a href="./mb_info_3.html?srch_id=<?=$srch_id?>&stdate=<?=$stdate?>&todate=<?=$todate?>&act=do" class="btn  btn-sm btn-outline-secondary" >상세보기</a> &nbsp;
+		</h4>
+		<div class="table-responsive">
+			<?php if($act=='do') { ?>
+			<table id="setting_defaults" class="table table-striped table-bordered display" style="width:100%">
+				<thead>
+					<tr>
+						 <th>No </th> 
+						 <th>Date </th>
+						 <th>ID</th>
+						 <th>Name </th>					 
+						 <th>매출(TiB)</th>
+					</tr>
+				</thead>
+				<?
+					$mbl=sql_fetch("select mb_id from $MEMBER where mb_tree = '$srch_id' and mb_tree_check = 1 ");	
+					$mbr=sql_fetch("select mb_id from $MEMBER where mb_tree = '$srch_id' and mb_tree_check = 2 ");
+				
+					$mbd=sql_fetch("select * from $MEMBER where mb_id = '$mbl[mb_id]'");
+					$depth=$mbd[mb_depth]+1;	
+					if($mbl[mb_id]) {	
+						$sql = sql_query("select * from $MEMBER where mb_depth >= '$depth' "); // mb_depth > '$depth' where  left(od_date,7) = '$yearmonth' 
+					} else { 
+					echo ("좌측매출이 없습니다.");
+					 } 
+					
+					$no_num = 0;
+					for ($i=0; $data=sql_fetch_array($sql); $i++) {
+						$no_num = $no_num + 1;
+						$pg_num = $no_num + $from_record;
+					
+						// $mb=sql_fetch("select * from $MEMBER where mb_id = '$data[mb_id]'");
+						
+						$depth=$data[mb_depth];
+
+						//레그뎁스 구하기
+						$ML_tree = $data[mb_id];
+						$lv_cnt=0;
+						do {
+							
+							$LEG=sql_fetch("select * from $MEMBER where mb_id='$ML_tree' ");
+							if($LEG[mb_id]==$mbl[mb_id]) {											
+								$lv_cnt = 999;
+								$leg_sum= $leg_sum + $data[mb_mysum];
+								//$leg_sum2= $leg_sum2 + $data[mb_mysum2];
+				?>             
+						<tr>
+							<td align=center><?=$pg_num?></td>
+							<td align=center><?=substr($data[mb_datetime],2,8)?></td>
+							<td align=center ><a href='#'><?=$data[mb_id]?></a></td>
+							<td align=center><?=$data[mb_name]?></td>
+							<td align=right><?=number_format($data[mb_mysum])?></td>							
+						</tr>
+				<? 
+							} else {
+								$ML_tree = $LEG[mb_tree];
+								$lv_cnt++;	
+
+						}
+					
+					} while($lv_cnt <= $depth);
+
+				?> 
+					
+					<? } ?>	
+				
+				</tbody>
+			</table>
+			<? } ?>
+		</div>
+	</div>
+		
+<?php include_once('./index_footer_no.html'); ?>	
+

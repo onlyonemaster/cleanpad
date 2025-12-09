@@ -1,0 +1,59 @@
+<?php 
+	include_once('./_common.php');
+	include_once('../index_header_no.html'); 
+	include_once("_db_info.php");	
+?>
+	<!-- Setting defaults -->
+	<div class="row">
+	<div class="col-12"><br>
+		<!--<h4 class="card-title">Setting defaults</h4>
+		<h6 class="card-subtitle">When  of DataTables.</h6>-->
+		<div class="table-responsive">
+			<table id="setting_defaults" class="table table-bordered display" style="width:100%">
+				<thead>
+					<tr>
+						 <th> No </th> 
+						 <th> Date </th>
+						 <th> ID</th>
+						 <th> Name </th>					 
+						 <th> 패키지 </th>
+						 <th>  USD</th>
+						 <th>내역</th>
+					</tr>
+				</thead>
+				<tbody>
+				 <?
+					$sql = sql_query("select * from $MEMBER where mb_chu = '$srch_id'  ");
+					$no_num = 0;
+					for ($i=0; $datan=sql_fetch_array($sql); $i++) {
+						$no_num = $no_num + 1;
+						$pg_num = $no_num + $from_record;
+					
+						$mb=sql_fetch("select * from g5_member where mb_id = '$datan[mb_id]'");
+						
+						$sqls = sql_query("select * from $ORDER where mb_id = '$datan[mb_id]'  ");
+						for ($ii=0; $datans=sql_fetch_array($sqls); $ii++) {
+				?>                
+
+								
+						<tr>
+							<td align=center><?=$pg_num?></td>
+							<td align=center><?=substr($datans[od_datetime],2,8)?></td>
+							<td align=center><?=$datans[mb_id]?></td>
+							<td align=center><?=$mb[mb_name]?></td>
+							<td align=center><?=number_format($datans[od_pack])?></td>
+							<td align=center><?=number_format($datans[od_usd])?></td>
+							<td align=center>
+								<?php if($datans[od_pic1]) { ?><a href='/_aleonet/uploads/<?=$datans[od_pic1]?>' target='_blank'> <img src='/_aleonet/uploads/<?=$datans[od_pic1]?>' width=20 height=20></a><? } ?>							
+							</td>
+
+							</tr>
+						<? } ?>	
+					<? } ?>	
+				</tbody>
+
+			</table>
+		</div>
+	</div>
+		
+<?php include_once('./index_footer_no.html'); ?>	

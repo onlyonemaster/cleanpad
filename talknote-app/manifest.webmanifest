@@ -1,0 +1,1 @@
+{"name":"TalkNote AI","short_name":"TalkNote","description":"통화 녹음 AI 요약 및 일정 자동화","start_url":"/talknote-app/","display":"standalone","background_color":"#ffffff","theme_color":"#14b89d","lang":"en","scope":"/talknote-app/","orientation":"portrait","icons":[{"src":"/talknote-app/vite.svg","sizes":"any","type":"image/svg+xml"}]}

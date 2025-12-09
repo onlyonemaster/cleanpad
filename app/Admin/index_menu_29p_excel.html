@@ -1,0 +1,75 @@
+<?php 
+include_once("./_common.php"); 
+include_once(G5_LIB_PATH.'/PHPExcel.php');
+
+//if (!$is_admin =="super")
+ // alert_close("최고 관리자 영역 입니다.");
+
+function column_char($i) { return chr( 65 + $i ); }
+
+$headers = array('번호', '등록일', 	'이름',  '아이디', '상품', '포인트', '갯수', '상황', '마감유무', '데일리수', '메모', '처리'   );
+$widths  = array(8, 	 25, 	    12, 	20,      20,     20,        20,     20,    20,          20,       20,    20      );
+$header_bgcolor = '#FFABCDEF';
+$last_char = column_char(count($headers) - 1);
+
+$td_datetime = date("Y-m-d", time());
+//$sql    = "select * from aj_order where od_ok = 'ok'  and od_date >= '$st_date1' and od_date <= '$st_date7'  order by od_date  ";
+	
+
+		$sql = "
+			(SELECT od_datetime, mb_id, od_pum, od_pv,  od_pack,  od_ipkum,  od_magam,  od_no,  od_memo  from app_order ) 
+			";
+	
+		
+	if ($data[od_ipkum]==1) { $ipk_tag='<font color=black>주문신청</font>'; } else
+	if ($data[od_ipkum]==2) { $ipk_tag='<font color=brown>입금확인</font>'; } else
+	if ($data[od_ipkum]==3) { $ipk_tag='<font color=red>인정매출</font>'; } else
+	if ($data[od_ipkum]==4) { $ipk_tag='<font color=black>외상매출</font>'; } else 
+							{ $ipk_tag=''; }	
+	if ($data[od_magam]==1) { $mgm_tag='<font color=black>처리</font>'; } else
+	if ($data[od_magam]==2) { $mgm_tag='<font color=red>미처리</font>'; } else
+							{ $mgm_tag=''; }	
+	$dly_cnt = sql_fetch("select count(od_no)  as cnt from app_bns_1 where od_no = '$data[od_no]' ");
+	
+		/* 		UNION ALL 
+		(SELECT sd_datetime, mb_id, sd_kum, sd_code, sd_pay_date from aj_sudang6 where  sd_pay_date = '$sd_pay_date') 
+		UNION ALL 
+		(SELECT sd_datetime, mb_id, sd_kum, sd_code, sd_pay_date from aj_sudang7 where  sd_pay_date = '$sd_pay_date') */
+	
+$result = sql_query($sql);
+for($i=1; $row=sql_fetch_array($result); $i++) {
+
+   $mb = sql_fetch("select  mb_id, mb_name from g5_member WHERE mb_id = '$row[mb_id]' "); 
+   //if ($row['mb_sex'] =="M") { $mb_sex ="남자"; } else if ($row['mb_sex'] =="F"){ $mb_sex ="여자"; } 
+
+    $rows[] = 
+	 array(
+	   $row[od_no],
+	   $row[od_datetime],
+	   $mb[mb_name],               
+	   $row[mb_id],
+	   $row[od_pum],
+	   $row[od_pv],
+	   $row[od_pack],
+	   $ipk_tag,
+	   $mgm_tag,
+	   $dly_cnt[cnt],
+	   $row[od_memo]
+	 );
+}
+
+$data = array_merge(array($headers), $rows);
+
+$excel = new PHPExcel();
+$excel->setActiveSheetIndex(0)->getStyle( "A1:${last_char}1" )->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setARGB($header_bgcolor);
+$excel->setActiveSheetIndex(0)->getStyle( "A:$last_char" )->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER)->setWrapText(true);
+foreach($widths as $i => $w) $excel->setActiveSheetIndex(0)->getColumnDimension( column_char($i) )->setWidth($w);
+$excel->getActiveSheet()->fromArray($data,NULL,'A1');
+
+header("Content-Type: application/octet-stream");
+header("Content-Disposition: attachment; filename=\"Widthdraw-".$td_datetime.".xls\"");
+header("Cache-Control: max-age=0");
+
+$writer = PHPExcel_IOFactory::createWriter($excel, 'Excel5');
+$writer->save('php://output');
+?>

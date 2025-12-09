@@ -1,0 +1,71 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../../bbs/login.php');  
+  include_once("_db_info.php");
+  
+  $page_title="매출";
+  $chart="chart";  
+  include_once("index_header_no.html"); 
+  
+  $data = sql_fetch("select sd_memo from $  where mn_date = '$todate' ");
+  if($data[sd_memo] =='deadline') { $mtag='magam'; } else { $mtag=''; }
+?>
+	
+	<!-- ============================================================== -->
+	<!-- Container fluid  -->
+	<!-- ============================================================== -->
+	
+		<!-- ============================================================== -->
+		<!-- Sales chart -->
+		<!-- ============================================================== -->
+<div class="row">
+		<div class="col-12">
+		<a  href="#" class="btn btn-block btn-lg btn-outline-info"><?=$page_title?> </a><br>
+			<div class="card">
+				
+					<!--<h6 class="card-subtitle">Exporting : You can refer full documentation from here <a href="https://datatables.net/">Datatables</a></h6>-->
+					<div class="table-responsive">
+						<table id="file_export" class="table table-striped table-bordered display">
+							<thead>
+								<tr>
+								
+								 <th>시작일</th>
+								 <th>ID</th>
+								 <th>매출</th>
+								 <th>추천</th>
+								<th>비고</th>								 
+								</tr>
+							</thead>
+							<tbody>
+						   <?php
+								$sql = sql_query("select * from $_Order where od_ok = 'ok' and od_done = '' ");
+								$no_num = 0;
+								for ($i=0; $data=sql_fetch_array($sql); $i++) {
+									$no_num = $no_num + 1;
+									$pg_num = $no_num + $from_record;
+		
+							?>
+							
+								<tr>
+									
+									<td align=center><a href='/_admin/index_menu_30.html?mb_menu=<?=$mb_menu?>&too_date=<?=$too_date?>&sdd_id=<?=$data[mb_id]?>' target='_parent'><?=substr($data[od_datetime],2,8)?></a></td> 											
+									<td align=center><a href='/_admin/index_menu_30.html?mb_menu=<?=$mb_menu?>&too_date=<?=$too_date?>&sdd_id=<?=$data[mb_id]?>' target='_parent'><?=$data[mb_id]?></a></td>											
+									<td align=center><?=number_format($data[od_usd])?></td>
+									<td align=center><?=$data[od_chu]?></td>
+									<td align=center><?=$data[sd_paid_sum]?></td>
+								</tr>
+								<? } ?>	
+								
+							</tbody>
+							
+						</table>
+					</div>
+				
+				</div>
+			</div>
+		</div>
+				
+		
+
+	   
+<?php include_once("index_footer_new.html"); ?>

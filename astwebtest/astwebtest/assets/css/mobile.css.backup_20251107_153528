@@ -1,0 +1,492 @@
+/**
+ * AST 모바일 최적화 CSS
+ */
+
+/* ============================================================================
+   관리자 페이지 - 햄버거 메뉴
+   ============================================================================ */
+
+/* 햄버거 버튼 (기본 숨김, 모바일에서만 표시) */
+.hamburger-menu {
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+    background: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.hamburger-menu span {
+    display: block;
+    width: 25px;
+    height: 3px;
+    background: #667eea;
+    margin: 5px 0;
+    transition: all 0.3s;
+    border-radius: 2px;
+}
+
+.hamburger-menu.active span:nth-child(1) {
+    transform: rotate(45deg) translate(8px, 8px);
+}
+
+.hamburger-menu.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburger-menu.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -7px);
+}
+
+/* 모바일 메뉴 오버레이 */
+.mobile-menu-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 998;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.mobile-menu-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+/* 사이드바 모바일 스타일 */
+@media (max-width: 768px) {
+    .hamburger-menu {
+        display: block;
+    }
+
+    .sidebar {
+        position: fixed;
+        left: -280px;
+        top: 0;
+        height: 100vh;
+        width: 280px;
+        z-index: 999;
+        transition: left 0.3s;
+        overflow-y: auto;
+        box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 80px 15px 20px;
+    }
+}
+
+/* ============================================================================
+   회원 페이지 - 하단 네비게이션 바
+   ============================================================================ */
+
+/* 하단 네비게이션 (기본 숨김, 모바일에서만 표시) */
+.bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: white;
+    border-top: 1px solid #e0e0e0;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+    z-index: 900;
+    padding: 8px 0;
+}
+
+.bottom-nav-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.bottom-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px;
+    text-decoration: none;
+    color: #7f8c8d;
+    transition: all 0.3s;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.bottom-nav-item.active {
+    color: #667eea;
+}
+
+.bottom-nav-item:hover {
+    color: #667eea;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 8px;
+}
+
+.bottom-nav-icon {
+    font-size: 24px;
+    margin-bottom: 4px;
+}
+
+.bottom-nav-label {
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* 모바일에서 하단 네비게이션 표시 */
+@media (max-width: 768px) {
+    .bottom-nav {
+        display: block;
+    }
+
+    /* 회원 페이지 컨텐츠 하단 여백 추가 */
+    .user-page .main-content,
+    .user-page .container {
+        padding-bottom: 80px;
+    }
+}
+
+/* ============================================================================
+   공통 모바일 최적화
+   ============================================================================ */
+
+@media (max-width: 768px) {
+    /* 기본 레이아웃 */
+    body {
+        font-size: 14px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+
+    /* 헤더 */
+    .header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .header-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        width: 100%;
+        gap: 8px !important;
+        justify-content: flex-start;
+    }
+
+    /* 버튼 */
+    .btn {
+        padding: 8px 12px;
+        font-size: 12px;
+        flex: 0 1 auto;
+        white-space: nowrap;
+    }
+
+    /* 통계 카드 그리드 */
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .stat-value {
+        font-size: 18px;
+        white-space: nowrap;
+    }
+
+    .stat-change {
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    /* 검색 필터 */
+    .search-filter {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .search-box,
+    .filter-group {
+        width: 100%;
+    }
+
+    .filter-group {
+        flex-wrap: wrap;
+    }
+
+    /* 테이블 가로 스크롤 */
+    .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -15px;
+        padding: 0 15px;
+    }
+
+    table {
+        min-width: 600px;
+        font-size: 13px;
+    }
+
+    th, td {
+        padding: 10px 8px;
+        white-space: nowrap;
+    }
+
+    /* 액션 버튼 */
+    .action-buttons {
+        display: flex;
+        gap: 4px;
+    }
+
+    .action-buttons .btn {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    /* 폼 */
+    .form-row {
+        grid-template-columns: 1fr !important;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 16px; /* iOS 줌 방지 */
+    }
+
+    /* 모달 */
+    .modal-content {
+        width: 95%;
+        max-width: 95%;
+        margin: 10px;
+    }
+
+    /* 페이지네이션 */
+    .pagination {
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .pagination a {
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+
+    /* 카드 */
+    .card {
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    /* 금액 표시 */
+    .amount-display {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .amount-usd {
+        font-size: 18px;
+    }
+
+    .amount-krw {
+        font-size: 13px;
+    }
+}
+
+/* ============================================================================
+   태블릿 최적화 (768px ~ 1024px)
+   ============================================================================ */
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sidebar {
+        width: 220px;
+    }
+
+    .main-content {
+        margin-left: 220px;
+    }
+
+    table {
+        font-size: 14px;
+    }
+}
+
+/* ============================================================================
+   작은 모바일 (360px 이하)
+   ============================================================================ */
+
+@media (max-width: 360px) {
+    .header h1 {
+        font-size: 18px;
+    }
+
+    .stat-value {
+        font-size: 20px;
+    }
+
+    .btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th, td {
+        padding: 8px 6px;
+    }
+}
+
+/* ============================================================================
+   터치 최적화
+   ============================================================================ */
+
+@media (hover: none) and (pointer: coarse) {
+    /* 터치 타겟 최소 크기 44x44px */
+    .btn,
+    .action-buttons .btn,
+    .pagination a,
+    .bottom-nav-item {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    /* 터치 피드백 */
+    .btn:active,
+    .bottom-nav-item:active {
+        opacity: 0.7;
+        transform: scale(0.98);
+    }
+}
+
+/* ============================================================================
+   가로 모드 모바일
+   ============================================================================ */
+
+@media (max-width: 768px) and (orientation: landscape) {
+    .main-content {
+        padding-top: 70px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ============================================================================
+   프린트 최적화
+   ============================================================================ */
+
+@media print {
+    .hamburger-menu,
+    .sidebar,
+    .bottom-nav,
+    .header-actions,
+    .action-buttons,
+    .search-filter {
+        display: none !important;
+    }
+
+    .main-content {
+        margin: 0;
+        padding: 0;
+    }
+
+    table {
+        font-size: 10px;
+    }
+}
+/* 모바일 홈 섹션 - stat-card 세로 배치 */
+@media (max-width: 768px) {
+    [data-section-content="home"] .stats-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 16px !important;
+        padding: 0 !important;
+        margin: 0 -4px !important; /* 좌우 4px 확장 */
+    }
+
+    [data-section-content="home"] .stat-card {
+        margin: 0 !important;
+        width: calc(100% + 8px) !important; /* 좌우 각 4px씩 총 8px 확장 */
+        max-width: calc(100% + 8px) !important;
+        margin-left: -4px !important;
+        margin-right: -4px !important;
+    }
+
+    /* 모든 섹션의 카드 확장 */
+    [data-section-content] .card {
+        width: calc(100% + 8px) !important;
+        margin-left: -4px !important;
+        margin-right: -4px !important;
+    }
+
+    /* 테이블 컨테이너도 확장 */
+    [data-section-content] .table-container {
+        width: calc(100% + 8px) !important;
+        margin-left: -4px !important;
+        margin-right: -4px !important;
+    }
+
+    /* 모바일 섹션 전체 너비 확장 */
+    .mobile-section {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    /* 섹션 내부 요소 간격 */
+    [data-section-content] > * + * {
+        margin-top: 24px !important;
+    }
+
+    /* 모바일에서 main-content 패딩 조정 */
+    .main-content {
+        padding: 0 !important;
+    }
+
+    /* body padding 조정 */
+    body.user-page {
+        padding: 16px 12px !important; /* 좌우 패딩 줄임 */
+    }
+}

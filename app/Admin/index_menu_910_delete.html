@@ -1,0 +1,22 @@
+<?php
+include_once('./_common.php');
+if(!$member[mb_id]) goto_url('../../bbs/login.php');
+//if($member[mb_level] < 10) goto_url('../../');
+
+
+if ($cnt_no) {
+   
+	
+	$sql = " delete from app_center
+		
+		where cnt_no = '$cnt_no' ";              
+	sql_query($sql);
+	
+
+		 alert('센터를 삭제하였습니다.');
+		
+ 
+	} else { 
+	 alert('센터정보가 없습니다.');
+	 
+	}?>

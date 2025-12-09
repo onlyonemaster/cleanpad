@@ -1,0 +1,197 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+  include_once("_db_info.php"); 
+  
+  $page_title="직급 리스트"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  $od=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  ");
+  $odba=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  and mb_id = '$srch_id' ");
+  $mys=sql_fetch("select sum(mb_mysum) as sm from $_Member where mb_chu = '$srch_id' ");
+  $chu=sql_fetch("select count(mb_chu) as ct from $_Member where mb_chu = '$srch_id' ");
+  $mleg=sql_fetch("select * from $_Member where mb_id = '$srch_id' ");
+  
+?>
+
+<br>
+	<div class="container-fluid p-0">
+		<div class="row">
+		
+			<div class="col-12">
+				<!-- Column -->
+				<div class="card">
+					<div class="card-body">	
+			
+					<h3 class="card-title" align=><?=$page_title?> <font size=3> (소실적 1억이상)</font>
+
+					</h3>
+					
+					<form action="./index_menu_10.html">
+                                   
+						<div class="row">
+						   
+							<div class="col-md-1">
+								<div class="form-group">
+									<select class="select2 form-control custom-select" name="sela" value="<?=$sela?>" style="width: 100%; height:36px; font-size:16px;">
+											<option value="mb_id" 	<? if ($sela== 'mb_id') 	echo 'selected'; ?>>아이디</option>
+											<option value="mb_name"	<? if ($sela== 'mb_name') 	echo 'selected'; ?>>이름</option>
+											<option value="mb_chu"	<? if ($sela== 'mb_chu') 	echo 'selected'; ?>>추천</option>
+											<option value="mb_no"	<? if ($sela== 'mb_no') 	echo 'selected'; ?>>일련번호</option>
+									</select>
+								</div>
+							</div>
+							<div class="col-md-1">
+								<div class="form-group">
+									<input type="text" name="search"value="<?=$search?>"   class="form-control" placeholder="검색어를 입력하세요">
+								</div>
+							</div>
+							<div class="col-md-1">
+								<div class="form-group">
+									<select class="select2 form-control custom-select" name="selb" value="<?=$selb?>" style="width: 100%; height:36px; font-size:16px;">
+											<option value="">전체회원</option>
+											<option value="일반회원"	<? if ($selb== '일반회원') 	echo 'selected'; ?>>일반회원</option>
+											<option value="정회원"	<? if ($selb== '정회원') 		echo 'selected'; ?>>정회원</option>
+											<option value="대리점"	<? if ($selb== '대리점') 		echo 'selected'; ?>>대리점</option>
+											<option value="지점"		<? if ($selb== '지점') 		echo 'selected'; ?>>지점</option>
+											<option value="본부장"	<? if ($selb== '본부장') 		echo 'selected'; ?>>본부장</option>
+											<option value="이사"		<? if ($selb== '이사') 		echo 'selected'; ?>>이사</option>
+									</select>
+								</div>
+							</div>
+
+							<div class="col-md-1">
+							<div class="text-">
+								<button type="submit" class="btn btn-block btn-danger">검색하기</button>
+							</div>
+							</div>
+							
+							
+					  
+				   
+					
+					</form>
+
+					<div class="table-responsive">
+
+						<table id="file_export" class="table table- table-bordered display" style="white-space: nowrap;" width=99%>
+							<thead>
+							   <tr>
+								<th> No </th> 
+								<td><div width=200px>아이디</div>
+								</td>
+								<th> 성명 </th>
+								  
+								  <th>레벨</th>
+								  <th>직급</th>
+								  <th>추천아디</th>
+								  <th>추천인</th>
+								  <th>실추천</th> 
+								  <th><a href='./php/_ab_chu_leg_add.php'><font color=137eff>산하<br>증원</font></a></th>					  
+								  <th>센터</th>
+								  
+								  <th>인정<br>구좌</th>
+								  <th>수당<br>중지</th>
+								  <th>데일리<br>중지</th> 
+								  <th>롤업<br>중지</th>					  
+								  <th>출금<br>중지</th>
+								  
+								  <th>매출</th>
+								  <th>지갑</th>
+								  <th>금고</th> 
+								  <th>쇼핑</th>
+								
+								  <th>ATM</th> 
+								<th>등록일 </t>
+								<th align=center> 처리 </th> 	
+							  </tr>
+							  </thead>
+							  <tbody>
+							 <?
+								if ($search && !$selb) { //검색어가 있으면									
+									
+									$sql = sql_query("select * from $_Member where mb_level = 2 and mb_legsum > 200000000 and $sela = '$search' order by mb_id desc ");
+									
+								} else if  ($search && $selb) {	
+									
+									$sql = sql_query("select * from $_Member where mb_level = 2 and mb_legsum > 200000000 and $sela = '$search' and mb_my_jik = '$selb' order by mb_id desc ");									
+									
+								} else { //검색어가 없으면
+									$sql = sql_query("select * from $_Member where mb_level = 2 and mb_legsum > 200000000 order by mb_id desc ");
+								}
+								$no_num = 0;
+								for ($i=0; $data=sql_fetch_array($sql); $i++) {
+									$no_num++;
+									$pg_num = $no_num + $from_record;
+									
+									$mb=sql_fetch("select mb_hp from g5_member where mb_id = '$data[mb_id]' ");
+									$chu=sql_fetch("select mb_name from $_Member where mb_id = '$data[mb_chu]' ");
+									$cnt_is=sql_fetch("select cnt_name from app_center where cnt_id = '$data[mb_center]' ");
+
+									$chu_sum = sql_fetch("select sum(mb_mysum) as sm from $_Member where mb_chu = '$data[mb_id]' ");
+									
+									if($data[mb_chk1]==1) { $chkd1 = 'checked'; } else { $chkd1 = ''; }
+									if($data[mb_chk2]==1) { $chkd2 = 'checked'; } else { $chkd2 = ''; }
+									if($data[mb_chk3]==1) { $chkd3 = 'checked'; } else { $chkd3 = ''; }
+									if($data[mb_chk4]==1) { $chkd4 = 'checked'; } else { $chkd4 = ''; }
+									if($data[mb_chk5]==1) { $chkd5 = 'checked'; } else { $chkd5 = ''; }
+							
+									
+							 ?>                
+								<tr>
+								<td align=center><?=$pg_num?></td>
+								
+								<td align=center><a href="./index_menu_12_mod.html?mb_menu=menu_10&srch_id=&b_tag2=b_tag2&mb_id=<?=$data[mb_id]?>"><font color=137eff><?=$data[mb_id]?></font></a></td>
+								<td align=center><?=$data[mb_name]?></td>
+								
+								<td align=center><?php if($data[mb_my_lev]==1) { $mb_my_lev='정회원'; } else { $mb_my_lev='준회원'; } ?><?=$mb_my_lev?></td>
+								<td align=center><?php if($data[mb_my_jik]==2) { $mb_my_jik='정회원'; } else { $mb_my_jik='일반회원'; } ?><?=$mb_my_jik?></td>
+								<td align=center><?=$data[mb_chu]?></td>
+								<td align=center><?=$chu[mb_name]?></td>
+								<td align=center><?=$data[mb_chu_sil]?></td>
+								<td align=center><?php if($data[mb_leg_add]>0) { $fnt_col='<font color=137eff>'; } else { $fnt_col=''; } ?><?=$fnt_col?><?=$data[mb_leg_add]?></td>
+								
+								<td align=center><?php if(!$data[mb_center]) 	{ $mb_center='본사'; } else { $mb_center=$cnt_is[cnt_name]; } ?><?=$mb_center?></td>
+								<td align=center><input type="checkbox" name="mb_chk1" style='zoom:1.5;'	value="1" <?=$chkd1?> ><a href='index_menu_12_mod_set1.php?mb_id=<?=$data[mb_id]?>&mb_chk1=<?=$data[mb_chk1]?>'><font color=white>&nbsp;&nbsp;_</font></a></td>
+								<td align=center><input type="checkbox" name="mb_chk2" style='zoom:1.5;'	value="1" <?=$chkd2?> ><a href='index_menu_12_mod_set2.php?mb_id=<?=$data[mb_id]?>&mb_chk2=<?=$data[mb_chk2]?>'><font color=white>&nbsp;&nbsp;_</font></a></td>
+								<td align=center><input type="checkbox" name="mb_chk3" style='zoom:1.5;'	value="1" <?=$chkd3?> ><a href='index_menu_12_mod_set3.php?mb_id=<?=$data[mb_id]?>&mb_chk3=<?=$data[mb_chk3]?>'><font color=white>&nbsp;&nbsp;_</font></a></td>
+								
+								<td align=center><input type="checkbox" name="mb_chk4" style='zoom:1.5;'	value="1" <?=$chkd4?> ><a href='index_menu_12_mod_set4.php?mb_id=<?=$data[mb_id]?>&mb_chk4=<?=$data[mb_chk4]?>'><font color=white>&nbsp;&nbsp;_</font></a></td>
+								<td align=center><input type="checkbox" name="mb_chk5" style='zoom:1.5;'	value="1" <?=$chkd5?> ><a href='index_menu_12_mod_set5.php?mb_id=<?=$data[mb_id]?>&mb_chk5=<?=$data[mb_chk5]?>'><font color=white>&nbsp;&nbsp;_</font></a></td>
+								
+								<td align=center><?=number_format($data[mb_mysum])?></td>
+								<td align=center><?=$data[mb_wallet]?></td>
+								<td align=center><?=$data[mb_save]?></td>
+								<td align=center><?=$data[mb_shop]?></td>
+								<td align=center><?=$data[mb_atm]?></td>
+								
+								
+								<td align=center><?=substr($data[mb_datetime],2,8)?></td> 
+
+								<td align=center width=30>
+									<!--<a href="./index_menu_10_order.html?mb_menu=menu_10&srch_id=&b_tag2=b_tag2&mb_id=<?=$data[mb_id]?>">매출</a> /-->
+									<a href="./index_menu_12_mod.html?mb_menu=menu_10&srch_id=&b_tag2=b_tag2&mb_id=<?=$data[mb_id]?>">수정</a>
+
+
+								</td>
+							</tr>
+								<? } ?>	
+							
+							</tbody>
+
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+			
+		
+		<!-- ============================================================== -->
+		<!-- End PAge Content -->
+		<!-- ============================================================== -->
+
+	
+
+	</div>	
+	<?php include_once("index_footer_no.html"); ?>

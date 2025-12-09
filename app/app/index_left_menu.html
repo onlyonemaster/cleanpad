@@ -1,0 +1,315 @@
+<!-- App Sidebar -->
+    <div class="modal fade panelbox panelbox-left" id="sidebarPanel" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-body p-0">
+                    <!-- profile box -->
+                    <div class="profileBox pt-2 pb-2">
+                        <div class="image-wrapper">
+                            <!--<img src="<?=$ulink?>/img/<?=$plink?>.png" alt="image" class="imaged  w36">-->
+                        </div>
+                        <div class="in">
+							<?php if($member[mb_id]) { ?>
+								<strong><?=$member[mb_name]?> 님</strong>
+								<div class="text-muted"><?=$member[mb_id]?></div>
+								
+							<?php } else { ?>
+								<a class="dropdown-item" href="/bbs/login.php"><strong>Login</strong></a>
+								<div class="text-muted"></div>								
+							<?php } ?>
+                            
+                        </div>
+                        <a href="#" class="btn btn-link btn-icon sidebar-close" data-bs-dismiss="modal">
+                            <ion-icon name="close-outline"></ion-icon>
+                        </a>
+                    </div>
+                    <!-- * profile box -->
+                    <!-- balance -->
+					<?php if($member[mb_id] =='hangulro' && $adm=='') { ?>
+						<div class="sidebar-balance">
+							<div class="listview-title">Balance 								
+									<a href='index.html?adm=adm'><font color=white>관리메뉴</font></a>								
+							</div>
+							<!--<div class="in">
+								<h1 class="amount"><?=number_format($chu_sum)?></h1>
+							</div>-->
+						</div>
+					
+					<?php } else if($member[mb_id] =='hangulro' && $adm=='adm') { ?>
+						<div class="sidebar-balance">
+							<div class="listview-title">Admin 									
+									<a href='index.html?adm='><font color=white><ion-icon name="log-out-outline"></ion-icon></font></a>																
+							</div>
+							<!--<div class="in">
+								<h1 class="amount"><?=number_format($chu_sum)?></h1>
+							</div>-->
+						</div>
+					
+					<?php } else { ?>
+						<div class="sidebar-balance">
+							<div class="listview-title">My information 									
+							</div>
+
+							<!--<div class="in">
+								<h5 class="amount"><?=$title_sub?> &nbsp; <?=number_format($MyVal)?></h5>
+							</div>-->
+						</div>
+					
+					<?php }  ?>
+                    <!-- * balance -->                  
+
+				<!-- others -->
+                     <!-- menu -->
+                    <!--<div class="listview-title mt-1">Menu</div>-->
+                    <ul class="listview flush transparent no-line image-listview">
+                        <li>
+                            <a href="<?=$ulink?>_calendar" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    출석 체크
+                                </div>
+                            </a>
+                        </li>
+						
+						<li>
+                            <a href="<?=$ulink?>account/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    개인 정보
+                                </div>
+                            </a>
+                        </li>
+						
+						
+						<li>
+                            <a href="<?=$ulink?>chart/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="apps-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    조직도
+                                </div>
+                            </a>
+                        </li>
+						
+						<li>
+                            <a href="<?=$ulink?>join/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="pie-chart-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    회원 등록
+                                    <!--<span class="badge badge-primary">10</span>-->
+                                </div>
+                            </a>
+                        </li>
+						
+
+
+                    </ul>
+					
+					<div class="listview-title mt-1">My Page</div>
+                    <ul class="listview flush transparent no-line image-listview">
+
+						<li>
+                            <a href="<?=$ulink?>pack/" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    패키지 구매
+                                </div>
+                            </a>
+                        </li>
+						
+						<li>
+                            <a href="<?=$ulink?>pack_list/" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    구매 리스트
+                                </div>
+                            </a>
+                        </li>
+						
+						<!--<li>
+                            <a href="<?=$ulink?>mine/" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    수익 현황
+                                </div>
+                            </a>
+                        </li>-->
+
+                    </ul>
+					
+					<div class="listview-title mt-1">My Status</div>
+                    <ul class="listview flush transparent no-line image-listview">
+
+						<li>
+                            <a href="<?=$ulink?>sales/" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    매출 리스트 / 구매
+                                </div>
+                            </a>
+                        </li>
+						
+						<li>
+                            <a href="<?=$ulink?>bns1/" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    포인트 지갑 / 포인트 SP
+                                </div>
+                            </a>
+                        </li>
+						
+						<li>
+                            <a href="<?=$ulink?>withdraw/" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    출금 신청
+                                </div>
+                            </a>
+                        </li>
+						<li>
+                            <a href="<?=$ulink?>withdraw_list/" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    출금 내역
+                                </div>
+                            </a>
+                        </li>
+						
+						<li>
+                            <a href="<?=$ulink?>withdraw/" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    추천 수당
+                                </div>
+                            </a>
+                        </li>
+						<li>
+                            <a href="<?=$ulink?>withdraw_list/" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    추천수당 출금신청
+                                </div>
+                            </a>
+                        </li>
+						
+                    </ul>
+					
+					<div class="listview-title mt-1">Logout</div>
+                    <ul class="listview flush transparent no-line image-listview">
+                        
+						<!--<li>
+                            <a href="<?=$ulink?>join/link/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon> 
+                                </div>
+                                <div class="in">
+                                    추천 링크
+                                </div>
+                            </a>
+                        </li>-->
+						
+						<li>
+                            <a href="<?=$ulink?>_notice/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    공지 사항
+                                </div>
+                            </a>
+                        </li>
+						
+						<li>
+                            <?php if($member[mb_id]) { ?>							
+							<a href="/bbs/logout.php" class="item"  onclick="return confirm('로그아웃 할까요?');">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="log-out-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    로그아웃
+                                </div>
+                            </a>
+							<?php } ?>
+                        </li>
+						
+						<!--<li>
+                            <a href="<?=$ulink?>bns/?btn=act" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    팀 현황
+                                </div>
+                            </a>
+                        </li>
+						
+                        <li>
+                            <a href="<?=$ulink?>_1on1/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="chatbubble-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    일대일 문의
+                                </div>
+                            </a>
+                        </li>-->
+						
+						
+						<?php if($member[mb_id] =='appid1') { ?>							
+							<li>
+								<a href="<?=$ulink?>html/" class="item">
+									<div class="icon-box bg-primary">
+										<ion-icon name="document-text-outline"></ion-icon>
+									</div>
+									<div class="in">
+										HTML									
+									</div>
+								</a>
+							</li>
+							
+							<li>
+								<a href="./index_1.html/" class="item">
+									<div class="icon-box bg-primary">
+										<ion-icon name="document-text-outline"></ion-icon>
+									</div>
+									<div class="in">
+										테스트									
+									</div>
+								</a>
+							</li>
+
+						<?php } ?>
+
+                    </ul> 
+					<div class="listview-title mt-1">&nbsp;</div>
+                </div>
+				
+				
+            </div>
+        </div>
+    </div>

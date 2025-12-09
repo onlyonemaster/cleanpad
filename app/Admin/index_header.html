@@ -1,0 +1,928 @@
+<?php 
+  if(!$member[mb_id]) goto_url('../../bbs/login.php');  
+ ?> 
+
+<!DOCTYPE html>
+<html dir="ltr" lang="kr">
+
+<!-- <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- Tell the browser to be responsive to screen width - ->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <!-- Favicon icon - ->
+    <link rel="icon" type="image/png" sizes="16x16" href="/_admin/assets/images/favicon.png">
+    <title><?=$config[cf_title]?> <?=$page_title?></title>   
+    <!-- This page plugin CSS 
+    <link href="/_admin/assets/libs/datatables.net-bs4/css/dataTables.bootstrap4.css" rel="stylesheet">-- >
+	<link href="./assets/libs/datatables.net-bs4/css/dataTables.bootstrap4.css" rel="stylesheet">
+    <!-- Custom CSS - ->
+    <link href="/_admin/dist/css/style.min.css" rel="stylesheet">
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries - ->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// - ->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+<![endif]- ->
+	
+</head>-->
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <!-- Favicon icon -->
+    <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon.png">
+    <title><?=$config[cf_title]?> <?=$page_title?></title> 
+    <!-- Custom CSS -->
+    <link href="./assets/libs/chartist/dist/chartist.min.css" rel="stylesheet">
+    <link href="./assets/extra-libs/c3/c3.min.css" rel="stylesheet">
+    <link href="./assets/extra-libs/jvector/jquery-jvectormap-2.0.2.css" rel="stylesheet" />
+    <!-- Custom CSS -->
+    <link href="./dist/css/style.min.css" rel="stylesheet">
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+<![endif]-->
+</head>
+
+<?php
+			
+			$today_date = date('Ymd', $_SERVER['REQUEST_TIME']); // 오늘
+			
+			$Yest_date = date('Y-m-d', $_SERVER['REQUEST_TIME']-86400); //어제 //-86400
+			 $cur_y = substr($today_date,0,4);
+			 $cur_m = substr($today_date,4,2);
+			 $cur_d = substr($today_date,6,2);
+			 if(!$to_year) $to_year = $cur_y;
+			 if(!$to_month) $to_month = $cur_m;
+			 if(!$to_date) $to_date = $cur_d;
+			 if(!$too_date) $too_date = $to_year.'-'.$to_month.'-'.$to_date;
+			 
+			 $m_time = date("H");
+				if($m_time=='00' || $m_time=='01') $fil_val = ''; 
+				
+			// 	<?=$m_day ? >  〈   〉
+			$m_times=date('w', strtotime($too_date));
+				
+				if ($m_times=='0') { $m_day='<font color=red>SUN</font>'; } else 
+				if ($m_times=='1') { $m_day='MON'; } else 
+				if ($m_times=='2') { $m_day='TUE'; } else 
+				if ($m_times=='3') { $m_day='WED'; } else 
+				if ($m_times=='4') { $m_day='THU'; } else 
+				if ($m_times=='5') { $m_day='FRI'; } else 
+				if ($m_times=='6') { $m_day='<font color=blue>SAT</font>'; } 		
+				
+			//$yse_date = $to_date - 1;
+			  $yset_date = strtotime($too_date.'-1 days'); // 내일
+			  $yset_date = date('Ymd', $yset_date);
+				$yes_year = substr($yset_date,0,4);
+				$yes_month = substr($yset_date,4,2);
+				$yes_date = substr($yset_date,6,2);
+				
+			
+			  //$tmr_date = $to_date + 1;
+			  //$tmr_date = strtotime($too_date.'+1 days'); // 내일
+			  $tmrr_date = strtotime($too_date.'+1 days'); // 내일
+			  $tmrr_date = date('Ymd', $tmrr_date);
+				$tmr_year = substr($tmrr_date,0,4);
+				$tmr_month = substr($tmrr_date,4,2);
+				$tmr_date = substr($tmrr_date,6,2);
+				
+				
+			 //if($today_date <= $too_date) alert('오늘 이후날짜 지정은 불가능합니다.');
+
+			  $today1_date = strtotime($today_date); // 내일
+			  $today_date = date('Ymd', $today1_date);
+				$tod_year = substr($today_date,0,4);
+				$tod_month = substr($today_date,4,2);
+				$tod_date = substr($today_date,6,2);
+
+			
+			$todate = $too_date; // 오늘
+			$yset_date70 = strtotime($too_date.'-6 days'); // 내일
+			$yset_date7 = date('Y-m-d', $yset_date70);
+			$stdate = $yset_date7; //시작일(-7일)
+			
+			$date_7 = strtotime($too_date.'-7 days'); // 내일
+			$todatey = date('Y-m-d', $date_7);
+			
+			$date_14 = strtotime($too_date.'-13 days'); // 내일
+			$stdatey = date('Y-m-d', $date_14);
+			
+			
+		?>	
+
+<body> 
+	<!-- ============================================================== -->
+    <!-- Preloader - style you can find in spinners.css -->
+    <!-- ============================================================== -->
+    <div class="preloader">
+        <div class="lds-ripple">
+            <div class="lds-pos"></div>
+            <div class="lds-pos"></div>
+        </div>
+    </div>
+    <!-- ============================================================== -->
+    <!-- Main wrapper - style you can find in pages.scss -->
+    <!-- ============================================================== -->
+    <div id="main-wrapper">
+        <!-- ============================================================== -->
+        <!-- Topbar header - style you can find in pages.scss -->
+        <!-- ============================================================== -->
+        <header class="topbar">
+            <nav class="navbar top-navbar navbar-expand-md navbar-dark">
+                <div class="navbar-header">
+                    <!-- This is for the sidebar toggle which is visible on mobile only -->
+                    <a class="nav-toggler waves-effect waves-light d-block d-md-none" href="javascript:void(0)">
+                        <i class="ti-menu ti-close"></i>
+                    </a>
+                    <!-- ============================================================== -->
+                    <!-- Logo -->
+                    <!-- ============================================================== -->
+                    <div class="navbar-brand">
+                        <a href="index.html" class="logo">
+                            <!-- Logo icon -->
+                            <b class="logo-icon">
+                                <!--You can put here icon as well // <i class="wi wi-sunset"></i> //-->
+                                <!-- Dark Logo icon - ->
+                                <img src="/_admin/assets/images/logo-icon.png" alt="homepage" class="dark-logo" />
+                                <!-- Light Logo icon - ->
+                                <img src="/_admin/assets/images/logo-light-icon.png" alt="homepage" class="light-logo" />
+								<!-- Light Logo icon -->
+                            </b>
+                            <!--End Logo icon -->
+                            <!-- Logo text -->
+                            <span class="logo-text">
+                                <!-- dark Logo text - ->
+                                <img src="/_admin/assets/images/logo-text.png" alt="homepage" class="dark-logo" />
+                                <!-- Light Logo text - ->
+                                <img src="/_admin/assets/images/logo-light-text.png" class="light-logo" alt="homepage" />
+								<!-- Light Logo text -->
+								<font color=white size=5>&nbsp; <?=$mtitle?></font>
+                            </span>
+                        </a>
+                        <a class="sidebartoggler d-none d-md-block" href="javascript:void(0)" data-sidebartype="mini-sidebar">
+                            <i class="mdi mdi-toggle-switch mdi-toggle-switch-off font-20"></i>
+                        </a>
+                    </div>
+                    <!-- ============================================================== -->
+                    <!-- End Logo -->
+                    <!-- ============================================================== -->
+                    <!-- ============================================================== -->
+                    <!-- Toggle which is visible on mobile only -->
+                    <!-- ============================================================== -->
+                    <a class="topbartoggler d-block d-md-none waves-effect waves-light" href="javascript:void(0)" data-toggle="collapse" data-target="#navbarSupportedContent"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <i class="ti-more"></i>
+                    </a>
+                </div>
+                <!-- ============================================================== -->
+                <!-- End Logo -->
+                <!-- ============================================================== -->
+                <div class="navbar-collapse collapse" id="navbarSupportedContent">
+                    <!-- ============================================================== -->
+                    <!-- toggle and nav items -->
+                    <!-- ============================================================== -->
+                    <ul class="navbar-nav float-left mr-auto">
+                        <!-- <li class="nav-item d-none d-md-block">
+                            <a class="nav-link sidebartoggler waves-effect waves-light" href="javascript:void(0)" data-sidebartype="mini-sidebar">
+                                <i class="mdi mdi-menu font-24"></i>
+                            </a>
+                        </li> -->
+                        <!-- ============================================================== -->
+                        <!-- Search -->
+                        <!-- ============================================================== -->
+									
+						
+						<?php if($tag=='suik') { ?>
+						<li class="nav-item dropdown">
+						<table align=center width=98% >				
+							<tr>
+								 <td>
+									<select name="to_year" class="form-control"  onchange="location.href='<?=$_SERVER[PHP_SELF]?>?to_year='+this.value" >;
+										<option value="2021" <? if ($to_year=='2021') echo 'selected'; ?>>2021 </option>
+										<option value="2022" <? if ($to_year=='2022') echo 'selected'; ?>>2022 </option>
+										<option value="2023" <? if ($to_year=='2023') echo 'selected'; ?>>2023 </option>
+										<option value="2024" <? if ($to_year=='2024') echo 'selected'; ?>>2024 </option>
+										<option value="2025" <? if ($to_year=='2025') echo 'selected'; ?>>2025 </option>
+										<option value="2026" <? if ($to_year=='2026') echo 'selected'; ?>>2026 </option>
+									<!--<?// echo select_year_start_end("2020", "2030", "2021");?>-->
+									</select>
+								</td>
+								 <td>
+									<select id="" name="to_month"  class="form-control"  onchange="location.href='<?=$_SERVER[PHP_SELF]?>?to_year=<?=$to_year?>&to_month='+this.value" >;
+										<option value="01" <? if ($to_month=='01') echo 'selected'; ?>>01 </option>
+										<option value="02" <? if ($to_month=='02') echo 'selected'; ?>>02 </option>
+										<option value="03" <? if ($to_month=='03') echo 'selected'; ?>>03 </option>
+										<option value="04" <? if ($to_month=='04') echo 'selected'; ?>>04 </option>
+										<option value="05" <? if ($to_month=='05') echo 'selected'; ?>>05 </option>
+										<option value="06" <? if ($to_month=='06') echo 'selected'; ?>>06 </option>		
+										<option value="07" <? if ($to_month=='07') echo 'selected'; ?>>07 </option>
+										<option value="08" <? if ($to_month=='08') echo 'selected'; ?>>08 </option>
+										<option value="09" <? if ($to_month=='09') echo 'selected'; ?>>09 </option>
+										<option value="10" <? if ($to_month=='10') echo 'selected'; ?>>10 </option>
+										<option value="11" <? if ($to_month=='11') echo 'selected'; ?>>11 </option>
+										<option value="12" <? if ($to_month=='12') echo 'selected'; ?>>12 </option>
+									</select>
+								</td>
+								 <td>
+									<select id="" name="to_date" class="form-control" onchange="location.href='<?=$_SERVER[PHP_SELF]?>?to_year=<?=$to_year?>&to_month=<?=$to_month?>&mb_id=<?=$mb_id?>&mgtag=<?=$mgtag?>&srch_id=<?=$srch_id?>&to_date='+this.value" >;
+										<option value="01" <? if ($to_date=='01') echo 'selected'; ?>>01 </option>
+										<option value="02" <? if ($to_date=='02') echo 'selected'; ?>>02 </option>
+										<option value="03" <? if ($to_date=='03') echo 'selected'; ?>>03 </option>
+										<option value="04" <? if ($to_date=='04') echo 'selected'; ?>>04 </option>
+										<option value="05" <? if ($to_date=='05') echo 'selected'; ?>>05 </option>
+										<option value="06" <? if ($to_date=='06') echo 'selected'; ?>>06 </option>		
+										<option value="07" <? if ($to_date=='07') echo 'selected'; ?>>07 </option>
+										<option value="08" <? if ($to_date=='08') echo 'selected'; ?>>08 </option>
+										<option value="09" <? if ($to_date=='09') echo 'selected'; ?>>09 </option>
+										<option value="10" <? if ($to_date=='10') echo 'selected'; ?>>10 </option>
+										<option value="11" <? if ($to_date=='11') echo 'selected'; ?>>11 </option>
+										<option value="12" <? if ($to_date=='12') echo 'selected'; ?>>12 </option>
+										<option value="13" <? if ($to_date=='13') echo 'selected'; ?>>13 </option>
+										<option value="14" <? if ($to_date=='14') echo 'selected'; ?>>14 </option>
+										<option value="15" <? if ($to_date=='15') echo 'selected'; ?>>15 </option>
+										<option value="16" <? if ($to_date=='16') echo 'selected'; ?>>16 </option>
+										<option value="17" <? if ($to_date=='17') echo 'selected'; ?>>17 </option>
+										<option value="18" <? if ($to_date=='18') echo 'selected'; ?>>18 </option>
+										<option value="19" <? if ($to_date=='19') echo 'selected'; ?>>19 </option>
+										<option value="20" <? if ($to_date=='20') echo 'selected'; ?>>20 </option>
+										<option value="21" <? if ($to_date=='21') echo 'selected'; ?>>21 </option>
+										<option value="22" <? if ($to_date=='22') echo 'selected'; ?>>22 </option>
+										<option value="23" <? if ($to_date=='23') echo 'selected'; ?>>23 </option>
+										<option value="24" <? if ($to_date=='24') echo 'selected'; ?>>24 </option>
+										<option value="25" <? if ($to_date=='25') echo 'selected'; ?>>25 </option>
+										<option value="26" <? if ($to_date=='26') echo 'selected'; ?>>26 </option>
+										<option value="27" <? if ($to_date=='27') echo 'selected'; ?>>27 </option>
+										<option value="28" <? if ($to_date=='28') echo 'selected'; ?>>28 </option>
+										<? if($to_month <> '02') { ?>
+										<option value="29" <? if ($to_date=='29') echo 'selected'; ?>>29 </option>
+										<option value="30" <? if ($to_date=='30') echo 'selected'; ?>>30 </option>
+										<? } ?>
+										<? if($to_month == '01' || $to_month == '03' || $to_month == '05' || $to_month == '07' || $to_month == '08' || $to_month == '10' || $to_month == '12') { ?>
+											<option value="31" <? if ($to_date=='31') echo 'selected'; ?>>31 </option>
+										<? } ?>
+									</select>
+								</td>
+							</tr>
+							<tr>
+								<td align=right>										
+									<a href="<?=$_SERVER['PHP_SELF']?>?to_year=<?=$yes_year?>&to_month=<?=$yes_month?>&to_date=<?=$yes_date?>&too_date=<?=$yes_year?>-<?=$yes_month?>-<?=$yes_date?>&mb_menu=<?=$mb_menu?>&srch_id=<?=$srch_id?>&mb_menu=<?=$mb_menu?>" class="btn btn-sm btn-block  btn-light"> 〈   </a>
+								</td>
+								
+								<td><a href="<?=$_SERVER['PHP_SELF']?>?to_year=<?=substr($today_date,0,4)?>&to_month=<?=substr($today_date,4,2)?>&to_date=<?=substr($today_date,6,2)?>&too_date=<?=substr($today_date,0,4)?>-<?=substr($today_date,4,2)?>-<?=substr($today_date,6,2)?>&tag=wik&mb_menu=<?=$mb_menu?>" class="btn btn-block btn-sm  btn-light"><?=$m_day?></a> </td>
+								<td>
+									<a href="<?=$_SERVER['PHP_SELF']?>?to_year=<?=$tmr_year?>&to_month=<?=$tmr_month?>&to_date=<?=$tmr_date?>&too_date=<?=$tmr_year?>-<?=$tmr_month?>-<?=$tmr_date?>&mb_menu=<?=$mb_menu?>&srch_id=<?=$srch_id?>&fil=<?=$fil?>" class="btn btn-sm btn-block   btn-light"> 〉 </a> 												
+								</td>
+								
+							</tr>
+						</table>
+						</li>
+						<?php } ?>
+						
+						<?php $mb=sql_fetch("select mb_id, mb_name, mb_mysum from $MEMBER where mb_id = '$srch_id' "); ?>
+                        <li class="nav-item search-box">
+                            <a class="nav-link waves-effect waves-dark" href="javascript:void(0)">
+                                <div class="d-flex align-items-center">
+                                    <i class="mdi mdi-magnify font-20 mr-1"></i>
+                                    <div class="ml-1 d-none d-sm-block">
+                                        <span>아이디 검색</span>
+                                    </div>
+                                </div>
+                            </a>
+                            <form class="app-search position-absolute" method=post action='./'>
+                                <input type="text" name="srch_id" class="form-control" placeholder="아이디, 이름, 휴대폰번호 검색!">
+                                <a class="srh-btn">
+                                    <i class="ti-close"></i>
+                                </a>
+                            </form>
+                        </li>
+						<li class="nav-item dropdown"> <!---------------------- 공백 ------------------  onclick="return confirm('홈으로 이동 할까요?');"----------->
+                            <a class="nav-link dropdown-toggle waves-effect waves-dark pro-pic" href="./?mtag=magam"   aria-haspopup="true" aria-expanded="false">                              
+                                <span class="m-l-5 font-medium d-none d-sm-inline-block "></span>
+                            </a>
+                        </li>
+						
+						
+						
+						<li class="nav-item dropdown"> <!-- 아이디  -->
+                            <a class="nav-link dropdown-toggle waves-effect waves-dark pro-pic" href="#"   aria-haspopup="true" aria-expanded="false">                              
+                                <span class="m-l-5 font-medium d-none d-sm-inline-block btn- btn-outline-"><font color=#1756bd><?=$srch_id?></font> 
+								&nbsp; 
+								<font size=3 color=#1756bd><?=$mb[mb_name]?></font></span>
+                            </a>
+                        </li>
+
+						
+						
+						
+						
+				
+                    </ul>
+                    <!-- ============================================================== -->
+                    <!-- Right side toggle and nav items -->
+                    <!-- ============================================================== -->
+                    <ul class="navbar-nav float-right">
+                        
+                        <!-- ============================================================== -->
+                        <!-- Comment -->
+                        <!-- ============================================================== -->
+                        <li class="nav-item dropdown border-right">
+                            <a class="nav-link dropdown-toggle waves-effect waves-dark" href="" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="mdi mdi-logout font-22"></i>
+                                <span class="badge badge-pill badge-info noti"></span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right mailbox animated bounceInDown">
+                                <span class="with-arrow">
+                                    <span class="bg-primary"></span>
+                                </span>
+                                <ul class="list-style-none">
+                                    <li>
+                                        <div class="drop-title bg-primary text-white">
+                                            <h4 class="m-b-0 m-t-5">Log out</h4>
+                                            <!--<span class="font-light">Notifications</span>-->
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <!--<div class="message-center notifications">
+                                            <!-- Message - ->
+                                            <a href="javascript:void(0)" class="message-item">
+                                                <span class="btn btn-danger btn-circle">
+                                                    <i class="fa fa-link"></i>
+                                                </span>
+                                                <div class="mail-contnet">
+                                                    <h5 class="message-title">Luanch Admin</h5>
+                                                    <span class="mail-desc">Just see the my new admin!</span>
+                                                    <span class="time">9:30 AM</span>
+                                                </div>
+                                            </a>
+                                            
+                                        </div>-->
+                                    </li>
+                                    <li>
+                                        <a class="nav-link text-center m-b-5 text-dark" href="/bbs/logout.php" onclick="return confirm('로그아웃 할까요?');" >
+                                            <strong>로그아웃</strong>
+                                            <i class="fa fa-angle-right"></i>
+                                        </a>
+                                    </li>
+									
+									<li class="sidebar-item">11
+							
+										<iframe id="embeded-content" name=frm_lvtest src="./index_menu_10_left.html?search_id=<?=$search_id?>"  width='100%' height='1100' scrolling='no' frameborder="0"></iframe>
+										
+									</li>
+									
+                                </ul>
+                            </div>
+                        </li>
+                        <!-- ============================================================== -->
+                        <!-- End Comment -->
+                        <!-- ============================================================== -->
+                        <!-- ============================================================== -->
+                        <!-- User profile and search -->
+                        <!-- ============================================================== -->
+                        
+						<!--<li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle waves-effect waves-dark pro-pic" href="/bbs/logout.php" onclick="return confirm('로그아웃 할까요?');"  aria-haspopup="true" aria-expanded="false">
+                                <img src="/_admin/assets/images/users/2.jpg" alt="user" class="rounded-circle" width="40">
+                                <span class="m-l-5 font-medium d-none d-sm-inline-block"><?=$mtitle?> &nbsp; <?=$MEMBER[mb_name]?>  <i class="mdi mdi-chevron-down"></i></span>
+                            </a>
+                            
+                        </li>-->
+						
+                        <!-- ============================================================== -->
+                        <!-- User profile and search -->
+                        <!-- ============================================================== -->
+                    </ul>
+                </div>
+            </nav>
+        </header>
+        <!-- ============================================================== -->
+        <!-- End Topbar header -->
+        <!-- ============================================================== -->
+<!-- ============================================================== -->
+        <!-- Left Sidebar - style you can find in sidebar.scss  -->
+        <!-- ============================================================== -->
+        <aside class="left-sidebar">
+            <!-- Sidebar scroll-->
+            <div class="scroll-sidebar">
+
+			<?php 
+				$pj='_alb';
+				include_once('../index_left_menu.html'); 							
+			?>
+                <!-- Sidebar navigation-->
+				
+                <nav class="sidebar-nav">
+                    <ul id="sidebarnav">
+
+												
+						<li class="sidebar-item"><!-- 회원관리 : 회원 가입, 회원 명단 -->
+							<a class="sidebar-link waves-effect waves-dark sidebar-link" href="./" aria-expanded="false">
+                                <i class="mdi mdi-home-outline"></i>
+                                <span class="hide-menu">&nbsp;&nbsp; 대시보드</font></span>
+                            </a>	
+                        </li>
+						
+						<!-- 회원관리 : 회원 가입, 회원 명단 - ->
+						<li class="sidebar-item">
+							<a class="sidebar-link waves-effect waves-dark sidebar-link" href="index_menu_13.html" aria-expanded="false">
+                                <i class="mdi mdi-chemical-weapon"></i>
+                                <span class="hide-menu">&nbsp;&nbsp; 추천 계보도</font></span>
+                            </a>	
+                        </li>-->
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-account"><font size=2></font></i>
+                                <span class="hide-menu">&nbsp;&nbsp;  회원관리</span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="./index_menu_10.html?mb_menu=menu_10&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                        &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 회원 리스트 </span>
+                                    </a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a href="index_menu_11.html" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 회원 리스트2 </span>
+                                    </a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a href="index_menu_12.html" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 회원 등록 </span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="index_menu_13.html?" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 추천 계보도 </span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="index_menu_14.html" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 아이디 변경 </span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="tree_u_update.php" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 레그 업데이트 </span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-security-home"><font size=2></font></i>
+                                <span class="hide-menu">&nbsp;&nbsp; 센터관리</span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="./index_menu_910.html?mb_menu=menu_910&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 센터 리스트</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_910_reg.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 센터 등록</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_903.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 센터별 매출</span>
+                                    </a>
+                                </li>
+                               <li class="sidebar-item">
+                                    <a href="./index_menu_903ex.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 센터별 매출 Excel</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-security-home"><font size=2></font></i>
+                                <span class="hide-menu">&nbsp;&nbsp; 직급관리</span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="./index_menu_15.html?mb_menu=menu_910&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 직급 리스트</span>
+                                    </a>
+                                </li>
+								<!--<li class="sidebar-item">
+                                    <a href="./index_menu_910_reg.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 센터 등록</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_903.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 센터별 매출</span>
+                                    </a>
+                                </li>-->
+                               
+                            </ul>
+                        </li>
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-view-list"><font size=2 color=white></font></i>
+                                <span class="hide-menu">&nbsp;&nbsp; 매출관리 </span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="./index_menu_20.html?mb_menu=menu_20&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 매출 리스트</span>
+                                    </a>
+                                </li>
+								 <li class="sidebar-item">
+                                    <a href="./index_menu_21.html?mb_menu=menu_20&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>&excel=excel" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 매출 리스트(엑셀)</span>
+                                    </a>
+                                </li>
+								 <li class="sidebar-item">
+                                    <a href="./index_menu_22.html?mb_menu=menu_20&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 매출 등록</span>
+                                    </a>
+                                </li>
+                               
+                            </ul>
+                        </li>
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-file-powerpoint"><font size=2></font></i>
+                                <span class="hide-menu">&nbsp;&nbsp;  포인트 관리</span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="./index_menu_25p.html?mb_menu=menu_25p&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 포인트 리스트</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_25p_1.html?mb_menu=menu_25p&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 트랜스퍼 리스트</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_25p_2.html?mb_menu=menu_25p&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 날짜별 회원지갑</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_25p_3.html?mb_menu=menu_25p&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 포인트 지갑_다운로드</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_25p_4.html?mb_menu=menu_25p&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 지갑 보내기 - 트랜스퍼</span>
+                                    </a>
+                                </li>
+                               
+                            </ul>
+                        </li>
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-cart-outline"><font size=2></font></i>
+                                <span class="hide-menu">&nbsp;&nbsp; 쇼핑정보 </span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="./index_menu_27p.html?mb_menu=menu_27p&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 쇼핑 리스트</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_27p_1.html?mb_menu=menu_27p&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 쇼핑 리스트 (엑셀)</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_27p_2.html?mb_menu=menu_27p&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 쇼핑 보내기</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_27p_3.html?mb_menu=menu_27p&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 날짜별 쇼핑</span>
+                                    </a>
+                                </li>
+                               
+                            </ul>
+                        </li>
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-note-plus-outline"><font size=2></font></i>
+                                <span class="hide-menu">&nbsp;&nbsp; 입금관리 </span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="./index_menu_29p.html?mb_menu=menu_29p&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 입금 정보</span>
+                                    </a>
+                                </li>	                               
+                            </ul>
+                        </li>
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-cash-usd"><font size=2></font></i>
+                                <span class="hide-menu">&nbsp;&nbsp; 출금관리 </span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="./index_menu_40.html?mb_menu=menu_30&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 출금 정보 (포인트)</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_40.html?mb_menu=menu_30&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 출금 정보_엑셀(포인트)</span>
+                                    </a>
+                                </li>
+                               
+                            </ul>
+                        </li>
+						
+						
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-inbox-arrow-down"><font size=2> </font></i>
+                                <span class="hide-menu">&nbsp;&nbsp;  상품관리</span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="./index_menu_904.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 상품 리스트</span>
+                                    </a>
+                                </li>
+								<li class="sidebar-item">
+                                    <a href="./index_menu_904_reg_new.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 상품 등록</span>
+                                    </a>
+                                </li>
+                               
+                            </ul>
+                        </li>
+						
+						<!--
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-adjust__"><font size=2>조직</font></i>
+                                <span class="hide-menu">&nbsp;&nbsp; Organization </span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="./index_menu_12.html?mb_menu=menu_12&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">추천 조직도</span>
+                                    </a>
+                                </li>
+                               
+                            </ul>
+                        </li>
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-adjust__"><font size=2>출석</font></i>
+                                <span class="hide-menu">&nbsp;&nbsp; Attendance </span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="/bbs/board.php?bo_table=calendar" class="sidebar-link">
+                                         &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">출석현황</span>
+                                    </a>
+                                </li>
+                               
+                            </ul>
+                        </li>-->
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link has-arrow waves-effect waves-dark" href="javascript:void(0)" aria-expanded="false">
+                                <i class="mdi mdi-adjust__"><font size=2> *</font></i>
+                                <span class="hide-menu">&nbsp;&nbsp; 설정 관리 </span>
+                            </a>
+                            <ul aria-expanded="false" class="collapse  first-level">
+                                <li class="sidebar-item">
+                                    <a href="./index_menu_90.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                        &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 공지사항 & 팝업</span>
+                                    </a>
+                                </li>
+								
+								 <li class="sidebar-item">
+                                    <a href="./index_menu_sdate.html?mb_menu=index_menu_sdate&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                        &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 휴일 지정</span>
+                                    </a>
+                                </li>
+								
+								<li class="sidebar-item">
+                                    <a href="./index_menu_90.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                        &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 관리</span>
+                                    </a>
+                                </li>
+								
+								<li class="sidebar-item">
+                                    <a href="./index_menu_90.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                        &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 백업</span>
+                                    </a>
+                                </li>
+								
+								<li class="sidebar-item">
+                                    <a href="./index_menu_s10.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                        &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 설정</span>
+                                    </a>
+                                </li>
+								
+								<!--<li class="sidebar-item">
+                                    <a href="./index_menu_s11.html?mb_menu=menu_90&srch_id=<?=$srch_id?>&b_tag1=b_tag1&too_date=<?=$too_date?>" class="sidebar-link">
+                                        &nbsp;&nbsp;&nbsp;&nbsp;<i class="mdi mdi-toggle-switch"></i>
+                                        <span class="hide-menu">&nbsp;&nbsp; 설정 II</span>
+                                    </a>
+                                </li>-->
+                               
+                            </ul>
+                        </li>
+						
+						
+						
+						
+						<!--<li class="sidebar-item">
+							<a class="sidebar-link waves-effect waves-dark sidebar-link" href="mb_1on1.html" aria-expanded="false">
+                               <i class="mdi mdi-adjust__"><font size=2>문의</font></i>
+                                <span class="hide-menu">&nbsp;&nbsp; <font size=3>1 : 1 문의</font></span>
+                            </a>	
+                        </li>-->
+						
+						
+						<li class="sidebar-item">
+                            <a class="sidebar-link waves-effect waves-dark sidebar-link" href="/bbs/logout.php" aria-expanded="false" onclick="return confirm('로그아웃 할까요?');">
+                                <i class="mdi mdi-logout"></i>
+                                <span class="hide-menu">LOGOUT</span>
+                            </a>
+                        </li>
+						
+						<!--
+						<li class="sidebar-item">
+							<div style="width:62px;"><br>	
+								<input type="button" class="btn btn- btn-outline-secondary btn-block" value="LEFT" onclick="window.open('http://aitimon.com/app/', '팝업창 이름1', 'width=300, height=700')">
+							</div>	
+                        </li>
+						<li class="sidebar-item">
+							<div style="width:62px;">	
+								<input type="button" class="btn btn- btn-outline-secondary btn-block" value="HTML" onclick="window.open('http://aitimon.com/app/html/', '팝업창 이름2', 'width=300, height=700')">
+							</div>	
+                        </li>
+						
+						<li class="sidebar-item">
+							<div style="width:62px;">	
+								<input type="button" class="btn btn- btn-outline-secondary btn-block" value="LEFT" onclick="window.open('http://richwaypay.com/', '팝업창 이름3', 'width=300, height=700')">
+							</div>	
+                        </li>
+						<li class="sidebar-item">
+							<div style="width:62px;">	
+								<input type="button" class="btn btn- btn-outline-secondary btn-block" value="Html" onclick="window.open('http://richwaypay.com/', '팝업창 이름4', 'width=300, height=700')">
+							</div>	
+                        </li>-->
+						
+						
+					
+						
+						<!--<li class="sidebar-item">
+							<table id="example00" class="" width=80% align='center'>
+							   <tbody> 
+								 <?
+									$no_num = 0;
+									for ($i=0; $i<12; $i++) {
+										$no_num = $no_num + 1;
+										$pg_num = $no_num + $from_record;
+										
+										$time_now = $too_date; //현재 날짜
+
+										//현재 날짜에서 3일 전
+										$three_days = date("Y-m-d", strtotime($time_now."-".$i." days"));
+										$data = sql_fetch("select mn_per_pps, mn_date from aleonet_an_mining  where mn_date = '$three_days'  ");
+
+										$mgm_date = date('w', strtotime($three_days));
+								?>                
+									<tr>
+										<td width=40% align=left></td> 
+										<?php if($mgm_date=='0') { $tag='white'; } else if($mgm_date=='6') { $tag='white'; } else { $tag='gray'; } ?>
+										<td width=10% align=left>
+											<?php if($mgm_date=='0') { ?><font color=orange size=2>S</font><? } ?>
+											<?php if($mgm_date=='6') { ?><font color=cyan size=2>S</font><? } ?>
+											<?php if($mgm_date=='1') { ?><font color=gray size=2>M</font><? } ?>
+											<?php if($mgm_date=='2') { ?><font color=gray size=2>T</font><? } ?>
+											<?php if($mgm_date=='3') { ?><font color=gray size=2>W</font><? } ?>
+											<?php if($mgm_date=='4') { ?><font color=gray size=2>T</font><? } ?>
+											<?php if($mgm_date=='5') { ?><font color=gray size=2>F</font><? } ?>
+										</td>
+										<td width=40% align=left><font color=<?=$tag?> size=2> <?=substr($three_days,2,8)?></font></td> 
+										<td align=left >
+											<?php if($data[mn_per_pps]) { ?>
+												<font color=<?=$tag?> size=2><?=number_format($data[mn_per_pps],4)?></font>
+											<?php } else { ?>
+												<input type="button" class="btn btn-sm btn-info" value="Mining1" onclick="window.open('./_spb/_mining_data_input.php?too_date=<?php echo $three_days;?>&fil=<?=$fil?>&fil_mining=<?php echo $SDM[mn_fil_per_tera];?>', '팝업창 이름1', 'width=600, height=700')">
+											<?php } ?>
+										</td>										
+										</tr>
+									<? } ?>	
+								
+								</tbody>							
+							</table> 
+                        </li>-->
+					
+                        
+                       
+                    </ul>
+                </nav>
+                <!-- End Sidebar navigation -->
+            </div>
+            <!-- End Sidebar scroll-->
+        </aside>
+        <!-- ============================================================== -->
+        <!-- End Left Sidebar - style you can find in sidebar.scss  -->
+        <!-- ============================================================== -->
+		
+		<!-- ============================================================== -->
+	<!-- Page wrapper  -->
+	<!-- ============================================================== -->
+	<div class="page-wrapper">
+		<!-- ============================================================== -->
+		<!-- Bread crumb and right sidebar toggle -->
+		<!-- ============================================================== -->
+	
+	<?php 
+		if(!$mb[mb_id] && $srch_id) {
+		$mb=sql_fetch("select mb_id, mb_name, mb_mysum from $MEMBER where mb_id = '$srch_id' "); 
+	?>
+		<div class="page-breadcrumb">
+			<div class="row">
+				<div class="col-6 align-self-center">
+					<h4 class="page-title"><?=$page_title?></h4>
+				</div>
+				<div class="col-6 align-self-center">
+					<div class="d-flex align-items-center justify-content-end">
+						<nav aria-label="breadcrumb">
+							<ol class="breadcrumb">
+								<li class="breadcrumb-item">
+									<a href="./">Home</a>
+								</li>
+								<li class="breadcrumb-item active" aria-current="page"><?=$page_title?></li>
+							</ol>
+						</nav>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	<? } ?>	

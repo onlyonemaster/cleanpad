@@ -1,0 +1,45 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../../bbs/login.php');  
+  include_once("_db_info.php");
+  
+  $page_title="회원 상세정보";
+  $chart="chart";  
+  include_once("index_header.html"); 
+?>
+	<!-- ============================================================== -->
+	<!-- Container fluid  -->
+	<!-- ============================================================== - ->	
+	
+	<div class="container-fluid">-->
+<body style="overflow:hidden;">
+
+		<iframe id="embeded-content1" name=frm_left src="../tree_alb.php?search_id=304478"  width="100%" height="1463" scrolling="yes" frameborder="0"></iframe>
+				<!--<iframe id="embeded-content" name=frm_lvtest src="../bbs/_900_register_center_member.php"  width="100%" scrolling="no" frameborder="0"></iframe> original -->
+
+			<script type="text/javascript">
+				function resize_frame(id) {
+					var frm = document.getElementById("embeded-content");
+					function resize() {
+						frm.style.height = "auto";	// set default height for Opera
+						contentHeight = frm.contentWindow.document.documentElement.scrollHeight;
+						frm.style.height = contentHeight + "px";	// 23px for IE7
+					}
+					if (frm.addEventListener) {
+						frm.addEventListener('load', resize, false);
+					} else {
+						frm.attachEvent('onload', resize);
+					}
+				}
+				resize_frame('embeded-content1');
+			</script>
+		
+	<!--  </div>
+	
+	
+	<!-- ============================================================== -->
+	<!-- End Container fluid  -->
+	<!-- ============================================================== -->
+
+            
+<?php include_once("index_footer.html"); ?>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>안전한 결제 - 쌩얼 올인원 클렌징 드라이 패드</title>
+    <meta name="description" content="쌩얼 올인원 클렌징 드라이 패드 주문 결제 페이지">
+<link rel="stylesheet" href="css/checkout.css?v=10">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    <!-- 헤더 -->
+    <header class="checkout-header">
+        <div class="container">
+            <button class="back-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> 돌아가기
+            </button>
+            <h1>안전한 결제</h1>
+            <div class="security-badge">
+                <i class="fas fa-lock"></i> 보안결제
+            </div>
+        </div>
+    </header>
+
+    <!-- 진행 단계 -->
+    <div class="progress-steps">
+        <div class="container">
+            <div class="step active">
+                <div class="step-number">1</div>
+                <span>주문정보</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <span>결제</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <span>완료</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="checkout-main">
+        <div class="container">
+            <div class="checkout-grid">
+                
+                <!-- 왼쪽: 주문 정보 입력 -->
+                <div class="checkout-form-section">
+                    
+                    <!-- 주문 상품 정보 -->
+                    <section class="form-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-box"></i> 주문 상품
+                        </h2>
+                        <div class="product-summary" id="productSummary">
+                            <div class="product-image">
+                                <img src="images/product_box1.jpg" alt="쌩얼 클렌징 패드" id="productImage">
+                            </div>
+                            <div class="product-info">
+                                <h3>쌩얼 올인원 클렌징 드라이 패드</h3>
+                                <p class="product-package" id="packageInfo">1박스 (60매)</p>
+                                <div class="quantity-selector">
+                                    <label>수량</label>
+                                    <div class="quantity-controls">
+                                        <button type="button" onclick="decreaseQuantity()">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input type="number" id="quantity" value="1" min="1" max="10" readonly>
+                                        <button type="button" onclick="increaseQuantity()">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 주문자 정보 -->
+                    <section class="form-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-user"></i> 주문자 정보
+                        </h2>
+                        <form id="checkoutForm">
+                            <div class="form-group">
+                                <label for="name">
+                                    이름 <span class="required">*</span>
+                                </label>
+                                <input type="text" id="name" name="name" placeholder="홍길동" required>
+                                <span class="error-message" id="nameError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phone">
+                                    휴대폰 번호 <span class="required">*</span>
+                                </label>
+                                <input type="tel" id="phone" name="phone" placeholder="010-0000-0000" maxlength="13" required>
+                                <span class="error-message" id="phoneError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email">
+                                    이메일 <span class="required">*</span>
+                                </label>
+                                <input type="email" id="email" name="email" placeholder="example@email.com" required>
+                                <span class="error-message" id="emailError"></span>
+                            </div>
+                        </form>
+                    </section>
+
+                    <!-- 배송지 정보 -->
+                    <section class="form-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-map-marker-alt"></i> 배송지 정보
+                        </h2>
+                        
+                        <div class="same-as-orderer">
+                            <label>
+                                <input type="checkbox" id="sameAsOrderer" onchange="fillSameAddress()">
+                                <span>주문자 정보와 동일</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="recipientName">
+                                수령인 이름 <span class="required">*</span>
+                            </label>
+                            <input type="text" id="recipientName" name="recipientName" placeholder="홍길동" required>
+                            <span class="error-message" id="recipientNameError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="recipientPhone">
+                                수령인 연락처 <span class="required">*</span>
+                            </label>
+                            <input type="tel" id="recipientPhone" name="recipientPhone" placeholder="010-0000-0000" maxlength="13" required>
+                            <span class="error-message" id="recipientPhoneError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="addressSearch">
+                                주소 검색 <span class="required">*</span>
+                            </label>
+                            <div class="address-search">
+                                <input type="text" id="addressSearch" name="addressSearch" placeholder="도로명주소 입력 (예: 강남구 논현로)" autocomplete="off">
+                                <button type="button" class="address-button" onclick="searchAddress()">
+                                    검색
+                                </button>
+                            </div>
+                            <div id="addressResults" class="address-results" style="display: none;"></div>
+                            <span class="error-message" id="addressSearchError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="postcode">
+                                우편번호 <span class="optional">(선택)</span>
+                            </label>
+                            <input type="text" id="postcode" name="postcode" placeholder="우편번호" readonly>
+                            <span class="error-message" id="postcodeError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">
+                                주소 <span class="required">*</span>
+                            </label>
+                            <input type="text" id="address" name="address" placeholder="주소" readonly required>
+                            <span class="error-message" id="addressError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="detailAddress">
+                                상세주소 <span class="required">*</span>
+                            </label>
+                            <input type="text" id="detailAddress" name="detailAddress" placeholder="상세주소 입력" required>
+                            <span class="error-message" id="detailAddressError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="deliveryMessage">
+                                배송 요청사항 <span class="optional">(선택)</span>
+                            </label>
+                            <select id="deliveryMessage" name="deliveryMessage">
+                                <option value="">배송 시 요청사항을 선택해주세요</option>
+                                <option value="부재시 문앞">부재 시 문앞에 놓아주세요</option>
+                                <option value="부재시 경비실">부재 시 경비실에 맡겨주세요</option>
+                                <option value="배송 전 연락">배송 전에 연락주세요</option>
+                                <option value="파손주의">파손 주의해주세요</option>
+                                <option value="직접입력">직접 입력</option>
+                            </select>
+                            <input type="text" id="customDeliveryMessage" name="customDeliveryMessage" placeholder="요청사항을 입력하세요" style="display: none; margin-top: 10px;">
+                        </div>
+                    </section>
+
+                    <!-- 결제 수단 -->
+                    <section class="form-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-university"></i> 결제 수단 (무통장 입금)
+                        </h2>
+                        <div class="payment-methods">
+                            <label class="payment-option">
+                                <input type="radio" name="paymentMethod" value="transfer" checked>
+                                <div class="payment-card">
+                                    <i class="fas fa-university"></i>
+                                    <span>무통장 입금</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- 입금 안내 -->
+                        <div class="bank-info" style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin-top: 20px; border: 2px solid #007bff;">
+                            <h3 style="margin-top: 0; color: #007bff;">
+                                <i class="fas fa-info-circle"></i> 입금 안내
+                            </h3>
+                            <div style="font-size: 16px; line-height: 1.8;">
+                                <p><strong>은행명</strong>: SC제일은행</p>
+                                <p><strong>계좌번호</strong>: 354-20-403026</p>
+                                <p><strong>예금주</strong>: (주)온리원셀링</p>
+                            </div>
+                            <div style="background: white; padding: 12px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #ff6b6b;">
+                                <p style="margin: 0; color: #ff6b6b; font-weight: bold;">
+                                    ⚠️ 주문 후 3일 이내에 입금해주세요.
+                                </p>
+                                <p style="margin: 5px 0 0 0; color: #666; font-size: 14px;">
+                                    입금이 확인되면 배송을 진행합니다.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 결제 동의 -->
+                    <section class="form-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-check-circle"></i> 결제 동의
+                        </h2>
+                        <div class="agreement-box">
+                            <label class="agreement-item">
+                                <input type="checkbox" id="agreePrivacy" required>
+                                <span>개인정보 수집·이용 동의 <span class="required">(필수)</span></span>
+                                <a href="#" class="view-details">보기</a>
+                            </label>
+
+                            <label class="agreement-item">
+                                <input type="checkbox" id="agreePurchase" required>
+                                <span>구매조건 확인 및 결제 진행 동의 <span class="required">(필수)</span></span>
+                                <a href="#" class="view-details">보기</a>
+                            </label>
+
+                            <label class="agreement-all">
+                                <input type="checkbox" id="agreeAll" onchange="toggleAllAgreements()">
+                                <span>전체 동의</span>
+                            </label>
+                        </div>
+                        <span class="error-message" id="agreementError"></span>
+                    </section>
+
+                </div>
+
+                <!-- 오른쪽: 주문 금액 요약 -->
+                <div class="order-summary-section">
+                    <div class="summary-sticky">
+                        <h2 class="summary-title">주문 금액</h2>
+                        
+                        <div class="summary-details">
+                            <div class="summary-row">
+                                <span>상품 금액</span>
+                                <span id="productPrice">4,800원</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>수량</span>
+                                <span id="summaryQuantity">1개</span>
+                            </div>
+                            <div class="summary-row discount">
+                                <span>할인 금액</span>
+                                <span id="discountAmount">-11,200원</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>배송비</span>
+                                <span id="shippingFee">2,500원</span>
+                            </div>
+                            <div class="summary-divider"></div>
+                            <div class="summary-row total">
+                                <span>최종 결제 금액</span>
+                                <span id="totalPrice">7,300원</span>
+                            </div>
+                        </div>
+
+                        <div class="benefits-list">
+                            <div class="benefit-badge">
+                                <i class="fas fa-gift"></i>
+                                <span>월동준비 80% 폭탄세일 적용</span>
+                            </div>
+                            <div class="benefit-badge">
+                                <i class="fas fa-truck"></i>
+                                <span>4박스 이상 무료배송</span>
+                            </div>
+                            <div class="benefit-badge">
+                                <i class="fas fa-undo"></i>
+                                <span>30일 환불 보장</span>
+                            </div>
+                        </div>
+
+                        <button type="button" class="pay-button" onclick="processPayment()">
+                            <span id="payButtonText">7,300원 주문하기</span>
+                            <i class="fas fa-lock"></i>
+                        </button>
+
+                        <div class="security-info">
+                            <div class="security-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>SSL 보안 인증</span>
+                            </div>
+                            <div class="security-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>100% 안전결제</span>
+                            </div>
+                        </div>
+
+                        <div class="refund-policy">
+                            <h3>환불/교환 정책</h3>
+                            <ul>
+                                <li>• 제품 수령 후 30일 이내 환불 가능</li>
+                                <li>• 미개봉 제품에 한해 교환 가능</li>
+                                <li>• 단순 변심 시 왕복 배송비 고객 부담</li>
+                            </ul>
+                        </div>
+
+                        <div class="contact-info">
+                            <h3>고객센터</h3>
+                            <p><i class="fas fa-phone"></i> 02-500-8088</p>
+                            <p><i class="fas fa-envelope"></i> help@powerfulx.com</p>
+                            <p><i class="fas fa-clock"></i> 평일 09:00 - 18:00</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- 로딩 오버레이 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>결제 정보를 처리하고 있습니다...</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="checkout-footer">
+        <div class="container">
+            <p>COPYRIGHT © (주)파워풀엑스 Corp ALL RIGHTS RESERVED</p>
+            <div class="footer-links">
+                <a href="#">이용약관</a>
+                <a href="#">개인정보처리방침</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/track_click.js"></script>
+    <script src="js/checkout.js"></script>
+</body>
+</html>

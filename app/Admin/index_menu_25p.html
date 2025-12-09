@@ -1,0 +1,297 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+  include_once("_db_info.php"); 
+  
+  $page_title="포인트 리스트"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  $od=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  ");
+  $odba=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  and mb_id = '$srch_id' ");
+  $mys=sql_fetch("select sum(mb_mysum) as sm from $_Member where mb_chu = '$srch_id' ");
+  $chu=sql_fetch("select count(mb_chu) as ct from $_Member where mb_chu = '$srch_id' ");
+  $mleg=sql_fetch("select * from $_Member where mb_id = '$srch_id' ");
+  
+?>
+<br>
+	<div class="container-fluid p-0">
+		<div class="row">
+		
+			<div class="col-12">
+				<!-- Column -->
+				<div class="card">
+					<div class="card-body">	
+			
+					<h3 class="card-title" align=><?=$page_title?> &nbsp; 
+					<!--<?php if(!$excel) { ?>	
+						<a href='./index_menu_10.html?mb_menu=menu_10&srch_id=<?=$srch_id?>&b_tag1=b_tag1&to_year=<?=$to_year?>&to_month=<?=$to_month?>&to_date=<?=$to_date?>&excel=excel'><font size=3>[EXCEL]</font></a>
+					<?php } else { ?>
+						<a href='./index_menu_10.html?mb_menu=menu_10&srch_id=<?=$srch_id?>&b_tag1=b_tag1&to_year=<?=$to_year?>&to_month=<?=$to_month?>&to_date=<?=$to_date?>&excel='><font size=3>[초기화]</font></a>
+					<?php } ?>-->
+					</h3>
+					
+					<form action="#">
+                                   
+						<div class="row">
+						   
+							<div class="col-md-2">
+								<div class="form-group">
+									<select class="select2 form-control custom-select"  name="sela" style="width: 100%; height:36px; font-size:16px;">
+									   <!-- <option>Select</option>
+										<optgroup label="Alaskan/Hawaiian Time Zone">-->
+											<option value="mb_id">아이디</option>
+											<option value="mb_name">이름</option>
+											<option value="mb_chu">추천</option>
+											<option value="mb_no">일련번호</option>
+										<!--</optgroup>-->
+										
+									</select>
+								</div>
+							</div>
+							<div class="col-md-2">
+								<div class="form-group">
+									<input type="text" name="search" value="<?=$search?>"  class="form-control" placeholder="검색어를 입력하세요">
+								</div>
+							</div>
+							
+							
+							<div class="col-md-1">
+								<button type="submit" class="btn btn-block btn-danger">검색하기</button>
+							</div>
+							
+							<div class="col-md-1">
+								<table width=100%><tr>
+								<td><a href='index_menu_25p.html'><button type="button" class="btn btn-block btn-outline-secondary">전체 리스트</button></a></td>
+								<td><a href='index_menu_25p_ex.html'><button type="button" class="btn btn- btn-outline-secondary">EX</button></a></td>
+								</tr></table>
+							</div>
+
+							</form>
+							
+							<div class="col-md-2">
+								
+							</div>
+							
+							<!--<div class="col-md-1">
+								<a href='index_menu_25p.html'><button type="button" class="btn btn-block btn-outline-secondary">전체</button></a>
+							</div>-->
+							<div class="col-md-1">
+								<table width=100%><tr>
+									<td width=100%><a href='index_menu_25p_01.html'><button type="button" class="btn btn-block btn-outline-secondary">데일리</button></a></td>
+									<td><a href='index_menu_25p_01ex.html'><button type="button" class="btn btn- btn-outline-secondary">EX</button></a></td>
+								</tr></table>
+								
+							</div>
+							<div class="col-md-1">
+								<table width=100%><tr>
+									<td width=100%><a href='index_menu_25p_02.html'><button type="button" class="btn btn-block btn-outline-secondary">매칭</button></a></td>
+									<td><a href='index_menu_25p_02ex.html'><button type="button" class="btn btn- btn-outline-secondary">EX</button></a></td>
+								</tr></table>
+								
+							</div>
+							<div class="col-md-1">
+								<table width=100%><tr>
+									<td width=100%><a href='index_menu_25p_03.html'><button type="button" class="btn btn-block btn-outline-secondary">추천</button></a></td>
+									<td><a href='index_menu_25p_03ex.html'><button type="button" class="btn btn- btn-outline-secondary">EX</button></a></td>
+								</tr></table>
+								
+							</div>
+							<div class="col-md-1">
+								<table width=100%><tr>
+									<td width=100%><a href='index_menu_25p_04.html'><button type="button" class="btn btn-block btn-outline-secondary">트랜스퍼</button></a></td>
+									<td><a href='index_menu_25p_04ex.html'><button type="button" class="btn btn- btn-outline-secondary">EX</button></a></td>
+								</tr></table>
+								
+							</div>
+						</div>
+					
+						<div class="row">
+							<div class="col-md-12">
+							<div class="table-responsive">
+								<table width="100%" class="table table-striped table-bordered display">
+									<thead>
+									   <tr>
+										<th> No </th> 
+										<th> 아이디 </th>
+										<th> 이름 </th>
+										<th> 종류 </th>
+										
+										  <th>포인트</th> 
+										  <th>발생아이디</th>
+										  <th>메모</th>
+										  <th>등록일</th>
+										  <th>비고</th> 
+
+									  </tr>
+									  </thead>
+									  <tbody>
+								 <?
+
+									/* $sql = "
+										(SELECT * from app_bns_1 ) 
+										UNION ALL
+										(SELECT * from app_bns_2 )
+										UNION ALL
+										(SELECT * from app_bns_3 )
+										"; */
+									
+/*									
+									if ($search) { //검색어가 있으면									
+									
+										//$sql = sql_query("select * from $_Order where $sela = '$search' order by od_datetime desc ");
+										
+										$sql = "
+											(SELECT * from app_bns_1 where $sela = '$search') 
+											UNION ALL
+											(SELECT * from app_bns_2 where $sela = '$search')
+											UNION ALL
+											(SELECT * from app_bns_3 where $sela = '$search')
+											UNION ALL
+											(SELECT * from app_bns_0 where $sela = '$search')
+											ORDER BY sd_id desc
+											";
+										
+									} else { //검색어가 없으면
+										$sql = "
+											(SELECT * from app_bns_1) 
+											UNION ALL
+											(SELECT * from app_bns_2)
+											UNION ALL
+											(SELECT * from app_bns_3)
+											UNION ALL
+											(SELECT * from app_bns_0)
+											ORDER BY sd_id desc
+											";
+									}
+									
+									$no_num = 0;
+									$result = sql_query($sql);
+									for($i=1; $data=sql_fetch_array($result); $i++) {
+										$no_num++;
+										$pg_num = $no_num + $from_record; */
+										
+										
+										
+									$rows = 12; // 페이징 수 설정										
+									/*$total_count = sql_fetch("
+											(SELECT * from app_bns_1) 
+											UNION ALL
+											(SELECT * from app_bns_2)
+											UNION ALL
+											(SELECT * from app_bns_3)
+											UNION ALL
+											(SELECT * from app_bns_0)
+											");*/
+										$total_count0= sql_fetch("SELECT count(sd_id) as cnt FROM app_bns_0 ");
+										$total_count1= sql_fetch("SELECT count(sd_id) as cnt FROM app_bns_1 ");	
+										$total_count2= sql_fetch("SELECT count(sd_id) as cnt FROM app_bns_2 ");	
+										$total_count3= sql_fetch("SELECT count(sd_id) as cnt FROM app_bns_3 ");	
+											
+									$total_count = $total_count0[cnt]+$total_count1[cnt]+$total_count2[cnt]+$total_count3[cnt];	
+									
+									//$total_count = sql_fetch("SELECT count(sd_id) as cnt FROM app_bns_0 ");
+									
+									$total_page  = ceil($total_count / $rows);  // 전체 페이지 계산
+									if (!$page) { $page = 1; } // 페이지가 없으면 첫 페이지 (1 페이지)
+									$from_record = ($page - 1) * $rows; // 시작 열을 구함	
+									
+									//$sql = sql_query("select * from aleo_sudang_d2 where mb_id = '$member[mb_id]' order by sd_datetime desc limit $from_record, $rows");
+									//$sql = sql_query("select * from $_Order   order by od_no desc limit $from_record, $rows");
+									
+									$sql = sql_query("
+											(SELECT * from app_bns_1) 
+											UNION ALL
+											(SELECT * from app_bns_2)
+											UNION ALL
+											(SELECT * from app_bns_3)
+											UNION ALL
+											(SELECT * from app_bns_0)
+											ORDER BY sd_id DESC limit $from_record, $rows ");
+									
+									for ($i=0; $data=sql_fetch_array($sql); $i++) { 
+										if (!$page) { $page = 1; } // 페이지가 없으면 첫 페이지 (1 페이지)
+										$from_record = ($page - 1) * $rows; // 시작 열을 구함	
+										
+										
+										$mb=sql_fetch("select mb_name from g5_member where mb_id = '$data[mb_id]' ");
+										$chu=sql_fetch("select mb_name from $_Member where mb_id = '$data[mb_chu]' ");
+										$cnt_is=sql_fetch("select cnt_name from app_center where cnt_id = '$data[mb_center]' ");
+
+										$chu_sum = sql_fetch("select sum(mb_mysum) as sm from $_Member where mb_chu = '$data[mb_id]' ");
+										
+								 ?>                
+									<tr style="height:60px; vertical-align : middle;">
+									<td align=center><?=$data[sd_id]?></td>															
+									<td align=center><?=$data[mb_id]?></td>
+									<td align=center><?=$mb[mb_name]?></td>
+									<td align=center><?=$data[sd_code]?></td>
+									
+									<td align=center><?=number_format($data[sd_kum])?></td>
+									<td align=center><?=$data[bmb_id]?></td>
+									<td align=center><?=$data[sd_memo]?></td>
+									
+									<td align=center><?=substr($data[sd_datetime],0,10)?></td>								
+									<td align=center><?=$data[od_memo]?></td>
+									<!--
+									<td align=center><a href="./index_menu_25p_mod.html?mb_menu=menu_10&srch_id=&b_tag2=b_tag2&od_no=<?=$data[od_no]?>"><?=$data[mb_id]?></a></td>
+									
+									
+									
+									<?php
+										if ($data[od_ipkum]==1) { $ipk_tag='<font color=black>주문신청</font>'; } else
+										if ($data[od_ipkum]==2) { $ipk_tag='<font color=brown>입금확인</font>'; } else
+										if ($data[od_ipkum]==3) { $ipk_tag='<font color=red>인정매출</font>'; } else
+										if ($data[od_ipkum]==4) { $ipk_tag='<font color=black>외상매출</font>'; } else 
+																{ $ipk_tag=''; }
+									?>
+									<td align=center><?=$ipk_tag?></td>
+									<?php
+										if ($data[od_magam]==1) { $mgm_tag='<font color=black>처리</font>'; } else
+										if ($data[od_magam]==2) { $mgm_tag='<font color=red>미처리</font>'; } else
+																{ $mgm_tag=''; }
+									?>
+									<td align=center><?=$mgm_tag?></td>
+									<?php
+										$dly_cnt = sql_fetch("select count(od_no)  as cnt from app_bns_1 where od_no = '$data[od_no]' ");
+									?>
+									<td align=center><?=$dly_cnt[cnt]?></td>
+									<td align=center><?=$data[od_memo]?></td>
+								
+								
+									<td align=center width=30>
+										<a href="./index_menu_25p_mod.html?mb_menu=menu_10&srch_id=&b_tag2=b_tag2&od_no=<?=$data[od_no]?>">수정</a>
+
+
+									</td>-->
+								</tr>
+									<? } ?>	
+								<?  if($total_count > $rows) { ?>
+										<tr height=35>
+											<td align=center colspan=13>
+											<p align=center>
+												<? echo get_paging($config[cf_write_pages], $page, $total_page, "".$_SERVER['PHP_SELF']."?from_record=".$from_record."&sort_cont=".$sort_cont."&sd_pay_date=".$sd_pay_date."&sfl=".$sfl."&stx=".$stx."&page="); ?>
+											</p>
+											</td>
+										</tr>
+									<?  } ?>
+								</tbody>
+
+								</table>
+							</div>
+							</div>
+								
+						</div>
+					</div>
+				
+			
+		
+		<!-- ============================================================== -->
+		<!-- End PAge Content -->
+		<!-- ============================================================== -->
+
+				</div>
+			</div>
+
+	</div>	
+	<?php include_once("index_footer_new.html"); ?>

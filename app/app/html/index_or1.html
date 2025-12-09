@@ -1,0 +1,771 @@
+<?php include_once('_common.php'); 
+//if(!$member[mb_id]) goto_url('/bbs/login.php');
+//if($member[mb_level]==10) goto_url('/Aidmin/');
+	
+$today_date = date("Y-m-d", time()); 
+include_once('_header_app_crypt.html');
+	
+?>
+
+
+        <!-- Portfolio -->
+        <div class="section mt-4">
+            <div class="section-heading">
+                <h2 class="title">My Portfolio</h2>
+                <a href="crypto-portfolio.html" class="link">View All</a>
+            </div>
+            <div class="card">
+                <ul class="listview flush transparent no-line image-listview detailed-list mt-1 mb-1">
+                    <!-- item -->
+                    <li>
+                        <div class="item">
+                            <div class="icon-box text-success">
+                                <ion-icon name="trending-up-outline"></ion-icon>
+                            </div>
+                            <div class="in">
+                                <div>
+                                    <strong>Bitcoin</strong>
+                                    <div class="text-small text-secondary">0.053201 BTC</div>
+                                </div>
+                                <div class="text-end">
+                                    <strong>$5,503.30</strong>
+                                    <div class="text-small">
+                                        <span class="badge badge-success">
+                                            <ion-icon name="arrow-up-outline"></ion-icon>
+                                            2.59%
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <!-- * item -->
+                    <!-- item -->
+                    <li>
+                        <div class="item">
+                            <div class="icon-box text-success">
+                                <ion-icon name="trending-up-outline"></ion-icon>
+                            </div>
+                            <div class="in">
+                                <div>
+                                    <strong>Ethereum</strong>
+                                    <div class="text-small text-secondary">45.5469 ETH</div>
+                                </div>
+                                <div class="text-end">
+                                    <strong>$1,246.47</strong>
+                                    <div class="text-small">
+                                        <span class="badge badge-success">
+                                            <ion-icon name="arrow-up-outline"></ion-icon>
+                                            2.59%
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <!-- * item -->
+                    <!-- item -->
+                    <li>
+                        <div class="item">
+                            <div class="icon-box text-danger">
+                                <ion-icon name="trending-down-outline"></ion-icon>
+                            </div>
+                            <div class="in">
+                                <div>
+                                    <strong>Cardano</strong>
+                                    <div class="text-small text-secondary">251.48 ADA</div>
+                                </div>
+                                <div class="text-end">
+                                    <strong>$316.50</strong>
+                                    <div class="text-small">
+                                        <span class="badge badge-danger">
+                                            <ion-icon name="arrow-down-outline"></ion-icon>
+                                            2.59%
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <!-- * item -->
+                    <!-- item -->
+                    <li>
+                        <div class="item">
+                            <div class="icon-box text-success">
+                                <ion-icon name="trending-up-outline"></ion-icon>
+                            </div>
+                            <div class="in">
+                                <div>
+                                    <strong>Tether</strong>
+                                    <div class="text-small text-secondary">45.5469 USDT</div>
+                                </div>
+                                <div class="text-end">
+                                    <strong>$45.54</strong>
+                                    <div class="text-small">
+                                        <span class="badge badge-success">
+                                            <ion-icon name="arrow-up-outline"></ion-icon>
+                                            2.59%
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <!-- * item -->
+                </ul>
+            </div>
+        </div>
+        <!-- Portfolio -->
+
+
+        <!-- Watchlist -->
+        <div class="section-heading padding mt-4">
+            <h2 class="title">Watchlist</h2>
+            <a href="#" class="link">View All</a>
+        </div>
+        <!-- carousel  -->
+        <div class="carousel-multiple splide">
+            <div class="splide__track">
+                <ul class="splide__list">
+                    <!-- item -->
+                    <li class="splide__slide">
+                        <div class="card coinbox">
+                            <div class="card-body pb-0">
+                                <a href="#" class="fixed-button" data-bs-toggle="modal"
+                                    data-bs-target="#actionSheetWatchlist">
+                                    <ion-icon name="ellipsis-vertical"></ion-icon>
+                                </a>
+                                <h4>BTC/USD</h4>
+                                <div class="text">$38,509.44</div>
+                                <div class="change">
+                                    <span class="badge badge-success">
+                                        <ion-icon name="arrow-up-outline"></ion-icon>
+                                        6.78%
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="chart chart-sparkline-success-1"></div>
+                        </div>
+                    </li>
+                    <!-- * item -->
+                    <!-- item -->
+                    <li class="splide__slide">
+                        <div class="card coinbox">
+                            <div class="card-body pb-0">
+                                <a href="#" class="fixed-button" data-bs-toggle="modal"
+                                    data-bs-target="#actionSheetWatchlist">
+                                    <ion-icon name="ellipsis-vertical"></ion-icon>
+                                </a>
+                                <h4>ETH/USD</h4>
+                                <div class="text">$1,462.61</div>
+                                <div class="change">
+                                    <span class="badge badge-danger">
+                                        <ion-icon name="arrow-down-outline"></ion-icon>
+                                        2.54%
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="chart chart-sparkline-danger-1"></div>
+                        </div>
+                    </li>
+                    <!-- * item -->
+                    <!-- item -->
+                    <li class="splide__slide">
+                        <div class="card coinbox">
+                            <div class="card-body pb-0">
+                                <a href="#" class="fixed-button" data-bs-toggle="modal"
+                                    data-bs-target="#actionSheetWatchlist">
+                                    <ion-icon name="ellipsis-vertical"></ion-icon>
+                                </a>
+                                <h4>USDT/USD</h4>
+                                <div class="text">$0.99995</div>
+                                <div class="change">
+                                    <span class="badge badge-success">
+                                        <ion-icon name="arrow-up-outline"></ion-icon>
+                                        0.05%
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="chart chart-sparkline-success-2"></div>
+                        </div>
+                    </li>
+                    <!-- * item -->
+                    <!-- item -->
+                    <li class="splide__slide">
+                        <div class="card coinbox">
+                            <div class="card-body pb-0">
+                                <a href="#" class="fixed-button" data-bs-toggle="modal"
+                                    data-bs-target="#actionSheetWatchlist">
+                                    <ion-icon name="ellipsis-vertical"></ion-icon>
+                                </a>
+                                <h4>DOGE/USD</h4>
+                                <div class="text">$0.198410</div>
+                                <div class="change">
+                                    <span class="badge badge-success">
+                                        <ion-icon name="arrow-up-outline"></ion-icon>
+                                        1.73%
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="chart chart-sparkline-success-1"></div>
+                        </div>
+                    </li>
+                    <!-- * item -->
+                    <!-- item -->
+                    <li class="splide__slide">
+                        <div class="card coinbox">
+                            <div class="card-body pb-0">
+                                <a href="#" class="fixed-button" data-bs-toggle="modal"
+                                    data-bs-target="#actionSheetWatchlist">
+                                    <ion-icon name="ellipsis-vertical"></ion-icon>
+                                </a>
+                                <h4>ADA/USD</h4>
+                                <div class="text">$1.271472</div>
+                                <div class="change">
+                                    <span class="badge badge-danger">
+                                        <ion-icon name="arrow-down-outline"></ion-icon>
+                                        0.69%
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="chart chart-sparkline-danger-2"></div>
+                        </div>
+                    </li>
+                    <!-- * item -->
+                </ul>
+            </div>
+        </div>
+        <!-- * carousel  -->
+        <!-- Watchlist -->
+
+        <!-- Action Sheet Watchlist -->
+        <div class="modal fade action-sheet" id="actionSheetWatchlist" tabindex="-1" role="dialog">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">BTC/USD</h5>
+                        <h3 class="text-center mb-05 fontsize-headingLarge text-success">$38,509.44</h3>
+                        <div class="text-muted text-center mb-1 fontsize-caption">Added 28 days ago</div>
+                    </div>
+
+                    <div class="modal-body">
+                        <ul class="action-button-list">
+                            <li>
+                                <a href="#" class="btn btn-list" data-bs-dismiss="modal">
+                                    <span>Buy</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="btn btn-list" data-bs-dismiss="modal">
+                                    <span>Sell</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="btn btn-list" data-bs-dismiss="modal">
+                                    <span>Remove from List</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="btn btn-list" data-bs-dismiss="modal">
+                                    <span>Hide from List</span>
+                                </a>
+                            </li>
+                            <li class="action-divider"></li>
+                            <li>
+                                <a href="#" class="btn btn-list text-danger" data-bs-dismiss="modal">
+                                    <span>Close</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- * Action Sheet Watchlist -->
+
+
+        <!-- Transactions -->
+        <div class="section mt-4">
+            <div class="section-heading">
+                <h2 class="title">Transactions</h2>
+                <a href="crypto-transactions.html" class="link">View All</a>
+            </div>
+            <div class="card">
+                <ul class="listview flush transparent no-line image-listview detailed-list mt-1 mb-1">
+                    <!-- item -->
+                    <li>
+                        <a href="#" class="item">
+                            <div class="icon-box bg-success">
+                                <ion-icon name="arrow-up-outline"></ion-icon>
+                            </div>
+                            <div class="in">
+                                <div>
+                                    <strong>Bitcoin</strong>
+                                    <div class="text-small text-secondary">Sell</div>
+                                </div>
+                                <div class="text-end">
+                                    <strong>$855,24</strong>
+                                    <div class="text-small">
+                                        Today 11:38 AM
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <!-- * item -->
+                    <!-- item -->
+                    <li>
+                        <a href="#" class="item">
+                            <div class="icon-box bg-warning">
+                                <ion-icon name="arrow-down-outline"></ion-icon>
+                            </div>
+                            <div class="in">
+                                <div>
+                                    <strong>Etherium</strong>
+                                    <div class="text-small text-secondary">Buy</div>
+                                </div>
+                                <div class="text-end">
+                                    <strong>$40,68</strong>
+                                    <div class="text-small">
+                                        March 8, 2021
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <!-- * item -->
+                    <!-- item -->
+                    <li>
+                        <a href="#" class="item">
+                            <div class="icon-box">
+                                <img src="assets/img/sample/avatar/avatar4.jpg" alt="image" class="imaged rounded w36">
+                            </div>
+                            <div class="in">
+                                <div>
+                                    <strong>Bitcoin</strong>
+                                    <div class="text-small text-secondary">Send</div>
+                                </div>
+                                <div class="text-end">
+                                    <strong>$100,00</strong>
+                                    <div class="text-small">
+                                        March 4, 2021
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <!-- * item -->
+                    <!-- item -->
+                    <li>
+                        <a href="#" class="item">
+                            <div class="icon-box bg-secondary">
+                                <ion-icon name="swap-vertical-outline"></ion-icon>
+                            </div>
+                            <div class="in">
+                                <div>
+                                    <strong>Tether</strong>
+                                    <div class="text-small text-secondary">Trade</div>
+                                </div>
+                                <div class="text-end">
+                                    <strong>$2.405,48</strong>
+                                    <div class="text-small">
+                                        February 24, 2021
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <!-- * item -->
+                </ul>
+            </div>
+        </div>
+        <!-- Transactions -->
+
+
+        <!-- Slider -->
+        <div class="section mt-4 full">
+            <div class="carousel-single splide">
+                <div class="splide__track">
+                    <ul class="splide__list">
+
+                        <li class="splide__slide">
+                            <div class="card card-with-icon">
+                                <div class="card-body pt-3 pb-3 text-center">
+                                    <div class="card-icon bg-success mb-2">
+                                        <ion-icon name="link"></ion-icon>
+                                    </div>
+                                    <h3 class="card-titlde mb-1">Refer a Friend</h3>
+
+                                    <p>Invite your friends and earn prizes!</p>
+                                    <div class="row">
+                                        <div class="col">
+                                            <a href="#" class="btn btn-secondary">
+                                                <ion-icon name="copy-outline"></ion-icon>
+                                                Invite now
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="splide__slide">
+                            <div class="card card-with-icon">
+                                <div class="card-body pt-3 pb-3 text-center">
+                                    <div class="card-icon mb-2">
+                                        <ion-icon name="chatbox-ellipses"></ion-icon>
+                                    </div>
+                                    <h3 class="card-titlde mb-1">Join Our Group Chat</h3>
+
+                                    <p>Let's talk about the market and strategiest!</p>
+                                    <div class="row">
+                                        <div class="col">
+                                            <a href="component-messages.html" class="btn btn-block btn-primary">
+                                                Join now
+                                            </a>
+                                        </div>
+                                        <div class="col">
+                                            <a href="component-messages.html" class="btn btn-block btn-secondary">
+                                                View groups
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="splide__slide">
+                            <div class="card card-with-icon">
+                                <div class="card-body pt-3 pb-3 text-center">
+                                    <div class="card-icon bg-secondary mb-2">
+                                        <ion-icon name="share-social-outline"></ion-icon>
+                                    </div>
+                                    <h3 class="card-titlde mb-1">Follow Us</h3>
+
+                                    <p>Follow us on social media!</p>
+                                    <div class="row">
+                                        <div class="col">
+                                            <a href="#" class="btn btn-block btn-facebook">
+                                                <ion-icon name="logo-facebook"></ion-icon>
+                                                Facebook
+                                            </a>
+                                        </div>
+                                        <div class="col">
+                                            <a href="#" class="btn btn-block btn-twitter">
+                                                <ion-icon name="logo-twitter"></ion-icon>
+                                                Twitter
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- * Slider -->
+
+
+        <!-- News -->
+        <div class="section full mt-4 mb-3">
+            <div class="section-heading padding">
+                <h2 class="title">Lastest News</h2>
+                <a href="app-blog.html" class="link">View All</a>
+            </div>
+
+            <!-- carousel multiple -->
+            <div class="carousel-multiple splide">
+                <div class="splide__track">
+                    <ul class="splide__list">
+
+                        <li class="splide__slide">
+                            <a href="app-blog-post.html">
+                                <div class="blog-card">
+                                    <img src="assets/img/sample/photo/1.jpg" alt="image" class="imaged w-100">
+                                    <div class="text">
+                                        <h4 class="title">What will be the value of bitcoin in the next...</h4>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+
+                        <li class="splide__slide">
+                            <a href="app-blog-post.html">
+                                <div class="blog-card">
+                                    <img src="assets/img/sample/photo/2.jpg" alt="image" class="imaged w-100">
+                                    <div class="text">
+                                        <h4 class="title">Rules you need to know in business</h4>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+
+                        <li class="splide__slide">
+                            <a href="app-blog-post.html">
+                                <div class="blog-card">
+                                    <img src="assets/img/sample/photo/3.jpg" alt="image" class="imaged w-100">
+                                    <div class="text">
+                                        <h4 class="title">10 easy ways to save your money</h4>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+
+                        <li class="splide__slide">
+                            <a href="app-blog-post.html">
+                                <div class="blog-card">
+                                    <img src="assets/img/sample/photo/4.jpg" alt="image" class="imaged w-100">
+                                    <div class="text">
+                                        <h4 class="title">Follow the financial agenda with...</h4>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+            <!-- * carousel multiple -->
+
+        </div>
+        <!-- * News -->
+
+
+        <!-- app footer -->
+        <div class="appFooter">
+            <div class="footer-title">
+                Copyright © Finapp 2021. All Rights Reserved.
+            </div>
+            Bootstrap 5 based mobile template.
+        </div>
+        <!-- * app footer -->
+
+    </div>
+    <!-- * App Capsule -->
+
+
+    <!-- App Bottom Menu -->
+    <div class="appBottomMenu">
+        <a href="index.html" class="item active">
+            <div class="col">
+                <ion-icon name="pie-chart-outline"></ion-icon>
+                <strong>Overview</strong>
+            </div>
+        </a>
+        <a href="app-pages.html" class="item">
+            <div class="col">
+                <ion-icon name="document-text-outline"></ion-icon>
+                <strong>Pages</strong>
+            </div>
+        </a>
+        <a href="app-components.html" class="item">
+            <div class="col">
+                <ion-icon name="apps-outline"></ion-icon>
+                <strong>Components</strong>
+            </div>
+        </a>
+        <a href="app-cards.html" class="item">
+            <div class="col">
+                <ion-icon name="card-outline"></ion-icon>
+                <strong>My Cards</strong>
+            </div>
+        </a>
+        <a href="app-settings.html" class="item">
+            <div class="col">
+                <ion-icon name="settings-outline"></ion-icon>
+                <strong>Settings</strong>
+            </div>
+        </a>
+    </div>
+    <!-- * App Bottom Menu -->
+
+    <!-- App Sidebar -->
+    <div class="modal fade panelbox panelbox-left" id="sidebarPanel" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-body p-0">
+                    <!-- profile box -->
+                    <div class="profileBox pt-2 pb-2">
+                        <div class="image-wrapper">
+                            <img src="/app/assets/img/favicon.png" alt="image" class="imaged  w36">
+                        </div>
+                        <div class="in">
+							<?php if($member[mb_id]) { ?>
+								<strong><?=$member[mb_name]?> 님</strong>
+								<div class="text-muted"><?=$member[mb_id]?></div>
+								
+							<?php } else { ?>
+								<a class="dropdown-item" href="/bbs/login.php"><strong>Login</strong></a>
+								<div class="text-muted"></div>								
+							<?php } ?>
+                            
+                        </div>
+                        <a href="#" class="btn btn-link btn-icon sidebar-close" data-bs-dismiss="modal">
+                            <ion-icon name="close-outline"></ion-icon>
+                        </a>
+                    </div>
+                    <!-- * profile box -->
+                    <!-- balance -->
+                    <div class="sidebar-balance">
+                        <div class="listview-title">Balance</div>
+                        <div class="in">
+                            <h1 class="amount">$ 2,562.50</h1>
+                        </div>
+                    </div>
+                    <!-- * balance -->
+
+                    <!-- action group -->
+                    <div class="action-group">
+                        <a href="index.html" class="action-button">
+                            <div class="in">
+                                <div class="iconbox">
+                                    <ion-icon name="add-outline"></ion-icon>
+                                </div>
+                                Deposit
+                            </div>
+                        </a>
+                        <a href="index.html" class="action-button">
+                            <div class="in">
+                                <div class="iconbox">
+                                    <ion-icon name="arrow-down-outline"></ion-icon>
+                                </div>
+                                Withdraw
+                            </div>
+                        </a>
+                        <a href="index.html" class="action-button">
+                            <div class="in">
+                                <div class="iconbox">
+                                    <ion-icon name="arrow-forward-outline"></ion-icon>
+                                </div>
+                                Send
+                            </div>
+                        </a>
+                        <a href="app-cards.html" class="action-button">
+                            <div class="in">
+                                <div class="iconbox">
+                                    <ion-icon name="card-outline"></ion-icon>
+                                </div>
+                                My Cards
+                            </div>
+                        </a>
+                    </div>
+                    <!-- * action group -->
+
+                    <!-- menu -->
+                    <div class="listview-title mt-1">Menu</div>
+                    <ul class="listview flush transparent no-line image-listview">
+                        <li>
+                            <a href="/app/join/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="pie-chart-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    회원가입
+                                    <!--<span class="badge badge-primary">10</span>-->
+                                </div>
+                            </a>
+                        </li>
+						<li>
+                            <a href="/app/pack/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    패키지 구매
+                                </div>
+                            </a>
+                        </li>
+						<li>
+                            <a href="/app/_dw_asset.html" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    자산내역
+                                </div>
+                            </a>
+                        </li>
+                        <!--<li>
+                            <a href="app-pages.html" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    보너스
+                                </div>
+                            </a>
+                        </li>-->
+                        <li>
+                            <a href="/app/chart/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="apps-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    조직도
+                                </div>
+                            </a>
+                        </li>
+                        <!--<li>
+                            <a href="app-cards.html" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="card-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    마이페이지
+                                </div>
+                            </a>
+                        </li>-->
+                    </ul>
+                    <!-- * menu -->
+
+                    <!-- others -->
+                    <div class="listview-title mt-1">Others</div>
+                    <ul class="listview flush transparent no-line image-listview">
+                        <li>
+                            <a href="/app/_notice/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="settings-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    공지사항
+                                </div>
+                            </a>
+                        </li>
+                        <!--<li>
+                            <a href="/app/_1on1/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="chatbubble-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    일대일 문의
+                                </div>
+                            </a>
+                        </li>-->
+                        <li>
+                            <?php if($member[mb_id]) { ?>							
+							<a href="/bbs/logout.php" class="item"  onclick="return confirm('로그아웃 할까요?');">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="log-out-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    Log out
+                                </div>
+                            </a>
+							<?php } ?>
+                        </li>
+
+
+                    </ul>
+                    
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- * App Sidebar -->
+
+
+
+<?php include_once('_footer_app.html'); ?>

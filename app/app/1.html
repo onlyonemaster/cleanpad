@@ -1,0 +1,470 @@
+<?php include_once('_common.php'); 
+if(!$member[mb_id]) goto_url('/bbs/login.php');
+ //if($member[mb_level]==10) goto_url('/Aidmin/');
+  include_once('./_db_info.php');
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#000000">
+    <title><?=$title?></title>
+    <meta name="description" content=" HTML Mobile Template">
+    <meta name="keywords"
+        content="bootstrap, wallet, banking, fintech mobile template, cordova, phonegap, mobile, html, responsive" />
+	
+		
+    <link rel="icon" type="image/png" href="assets/img/favicon.png" sizes="32x32">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/img/icon/192x192.png">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="manifest" href="__manifest.json">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Oswald:300,400">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+<style>
+.carousel {
+	margin: 30px 0;
+    background: #ccc;
+  	position: relative;
+    box-shadow:0 1px 4px rgba(0, 0, 0, 0.3), 0 0 40px rgba(0, 0, 0, 0.1) inset;
+}
+.carousel:after {
+	content: "";
+    position: absolute;
+    z-index: -1;
+    box-shadow: 0 0 20px rgba(0,0,0,0.8);
+    height: 60px;
+    bottom: 0px;
+    left: 10px;
+    right: 10px;
+    border-radius: 100px / 20px;
+}
+.carousel .item {
+    text-align: center;
+	overflow: hidden;
+    height: 475px;
+}
+.carousel .item img {
+	max-width: 100%;
+    margin: 0 auto; /* Align slide image horizontally center in Bootstrap v3 */
+}
+.carousel .carousel-control {
+	width: 50px;
+    height: 50px;
+    background: #000;
+    margin: auto 0;
+	opacity: 0.8;
+}
+.carousel .carousel-control:hover {
+	opacity: 0.9;
+}
+.carousel .carousel-control i {
+    font-size: 41px;
+}
+.carousel-caption h3, .carousel-caption p {
+	color: #fff;
+	display: inline-block;
+	font-family: 'Oswald', sans-serif;
+	text-shadow: none;
+	margin-bottom: 20px;
+}
+.carousel-caption h3 {
+	background: rgba(0,0,0,0.9);
+	padding: 12px 24px;
+	font-size: 40px;	
+	text-transform: uppercase;
+}
+.carousel-caption p {
+	background: #8fc93c;
+	padding: 10px 20px;
+	font-size: 20px;
+	font-weight: 300;
+}
+.carousel-action {
+	padding: 10px 0 30px;
+}
+.carousel-action .btn {
+	min-height: 34px;
+	border-radius: 0;
+	margin: 3px;
+	min-width: 150px;
+	text-transform: uppercase;
+	font-family: 'Oswald', sans-serif;
+}
+.carousel-action .btn-primary {
+	border-color: #000;
+	background: none;
+	color: #000;
+}
+.carousel-action .btn-primary:hover {
+	background: #000;
+	color: #fff;
+}
+.carousel-action .btn-success {
+	background: #8fc93c;
+	border: none;
+}
+.carousel-action .btn-success:hover {
+	background: #87bd35;
+}
+.carousel-indicators li, .carousel-indicators li.active {
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	margin: 1px 6px;
+}
+.carousel-indicators li {
+	background: transparent;
+	border: 1px solid #fff;
+}
+.carousel-indicators li.active {
+	background: #8fc93c;
+	border-color: #8fc93c;
+}
+</style>
+</head>
+
+
+<body>
+    <!-- loader - ->
+    <div id="loader">
+        <img src="assets/img/loading_icon.png" alt="icon" class="loading-icon">
+    </div>
+    <!-- * loader -->
+
+    <!-- App Header - ->
+    <div class="appHeader bg-primary text-light">
+        <div class="left">
+            <a href="#" class="headerButton" data-bs-toggle="modal" data-bs-target="#sidebarPanel">
+                <ion-icon name="menu-outline"></ion-icon>
+            </a>
+        </div>
+        <div class="pageTitle">
+            <!--<a href='<?=$ulink?>'><img src="assets/img/logo.png" alt="logo" class="logo"></a>- ->
+			<a href='<?=$ulink?>'><font size=5 color=dbdad9></font><font color=white size=5><?=$title?>  <!--<font Ⓧ color=dbdad9>B</font>- -></font></a>
+        </div>
+        <div class="right">
+			<?php if($mbsite>1) { ?>
+				<!--<a href="<?=$ulink?>site/" class="headerButton">
+					<ion-icon class="icon" name="notifications-outline"></ion-icon>
+					<span class="badge badge-danger"><?=$mbsite?></span>
+				</a>- ->
+            <?php } ?>
+			<a href="<?=$ulink?>" class="headerButton">
+                <ion-icon name="home-outline"></ion-icon>
+            </a>
+        </div>
+    </div>
+    <!-- * App Header -->
+
+    <!-- App Capsule ../hershay.mp4- ->
+    <div id="appCapsule">
+	
+	<div class="section mt-0 mb-0 p-0">
+		<!--<video src='../hershay.mp4' width='100%' muted playsinline></video>- ->
+	</div>
+	
+	
+	
+	<div class="section full mt-0 p-1">
+             <!--<div class="section-title">Light</div>
+            App Bottom Menu -->
+	<div class="appHeader bg- text-light">
+
+				<table height=80 width=96% align=center><tr>
+					<td width=55><a href="<?=$ulink?>"><img src="/img/logo_gw.png" width=45></a></td>
+					<td width=55>
+						<a href="#" class="headerButton" data-bs-toggle="modal" data-bs-target="#sidebarPanel">
+							<font color=gray size=5><ion-icon name="menu-outline"></ion-icon></font>
+						</a>
+					</td>
+					<td align=><a href="./pack/"  style="text-decoration:none;"><?=$member[mb_id]?></a></font> &nbsp; <a href="./pack/" style="text-decoration:none;"><font size=2>패키지 구매</font><br>
+						</a>
+						
+					</td>
+					<td align=right>
+						<!--<div class="right">
+
+							<a href="/Admin/php/_daily_timup_gon.php?mb_id=<?=$member[mb_id]?>" class="btn btn-outline-primary btn-sm">
+								출 석
+							</a>
+						</div>-->
+						<!--<a href="<?=$ulink?>" class="headerButton">
+							<span class="badge badge-info">출 석</span>
+						</a>
+						<!--<a href="<?=$ulink?>" class="headerButton">
+							<font size=5 color=gray><ion-icon name="home-outline"></ion-icon></font>https://ai30.cafe24.com/Admin/php/_daily_timup_gon.php?mb_id=test&today_date=
+						</a>-->
+					</td>
+				</tr></table>	
+ </div>
+		<div class="section full mt-0 p-0">
+		<div class="row">
+				<div class="col-md-12">
+					<div id="myCarousel" class="carousel slide" data-ride="carousel">
+						<!-- Carousel indicators -->
+						<ol class="carousel-indicators">
+							<li data-target="#myCarousel" data-slide-to="0" class="active"></li>
+							<li data-target="#myCarousel" data-slide-to="1"></li>
+							<li data-target="#myCarousel" data-slide-to="2"></li>
+							
+						</ol>   
+						<!-- Wrapper for carousel items -->
+						<div class="carousel-inner">
+							<div class="carousel-item">
+								<img src="/app/assets/img/p3.png" class="img-fluid" alt="Workstation">
+								<div class="carousel-caption">
+									<!--<h3>Award Winning Support</h3>
+									<p>Pulvinar leo id risus pellentesque vestibulum. Sed diam libero, sodales eget cursus dolor.</p>-->
+									<div class="carousel-action">
+										<!--<a href="#" class="btn btn-primary">Learn More</a>
+										<a href="#" class="btn btn-success">Try Now</a>-->
+									</div>
+								</div>
+							</div>
+							<div class="carousel-item active">
+								<img src="/app/assets/img/p5.png" class="img-fluid" alt="Notebook">
+								<div class="carousel-caption">
+									<!--<h3>Award Winning Support</h3>
+									<p>Pulvinar leo id risus pellentesque vestibulum. Sed diam libero, sodales eget cursus dolor.</p>-->
+									<div class="carousel-action">
+										<!--<a href="#" class="btn btn-primary">Learn More</a>
+										<a href="#" class="btn btn-success">Try Now</a>-->
+									</div>
+								</div>
+							</div>	
+							<div class="carousel-item">
+								<img src="/app/assets/img/p2.png" class="img-fluid" alt="Tablet">
+								<div class="carousel-caption">
+									<!--<h3>Award Winning Support</h3>
+									<p>Pulvinar leo id risus pellentesque vestibulum. Sed diam libero, sodales eget cursus dolor.</p>-->
+									<div class="carousel-action">
+										<!--<a href="#" class="btn btn-primary">Learn More</a>
+										<a href="#" class="btn btn-success">Try Now</a>-->
+									</div>
+								</div>
+							</div>
+							
+							<div class="carousel-item">
+								<img src="/app/assets/img/p3.png" class="img-fluid" alt="Workstation">
+								<div class="carousel-caption">
+									<!--<h3>Award Winning Support</h3>
+									<p>Pulvinar leo id risus pellentesque vestibulum. Sed diam libero, sodales eget cursus dolor.</p>-->
+									<div class="carousel-action">
+										<!--<a href="#" class="btn btn-primary">Learn More</a>
+										<a href="#" class="btn btn-success">Try Now</a>-->
+									</div>
+								</div>
+							</div>
+							<div class="carousel-item">
+								<img src="/app/assets/img/p5.png" class="img-fluid" alt="Workstation">
+								<div class="carousel-caption">
+									<!--<h3>Award Winning Support</h3>
+									<p>Pulvinar leo id risus pellentesque vestibulum. Sed diam libero, sodales eget cursus dolor.</p>-->
+									<div class="carousel-action">
+										<!--<a href="#" class="btn btn-primary">Learn More</a>
+										<a href="#" class="btn btn-success">Try Now</a>-->
+									</div>
+								</div>
+							</div>	
+							
+						</div>
+						<!-- Carousel controls -->
+						<a class="carousel-control-prev" href="#myCarousel" data-slide="prev">
+							<i class="fa fa-angle-left"></i>
+						</a>
+						<a class="carousel-control-next" href="#myCarousel" data-slide="next">
+							<i class="fa fa-angle-right"></i>
+						</a>
+					</div>
+				</div>
+			</div>
+
+		
+            <div class="appBottomMenu bg-light" style="position: relative; z-index: 0; padding-bottom: 0;">
+                <a href="./pack/" class="item active" style="text-decoration:none;">
+                    <div class="col">
+                        <ion-icon name="wallet-outline"></ion-icon><br>
+                        <font size=2>패키지 구매</font>
+                    </div>
+                </a>
+                <a href="./withdraw/" class="item active" style="text-decoration:none;">
+                    <div class="col">
+                        <ion-icon name="card-outline"></ion-icon><br>
+                        <font size=2>출금신청</font>
+                    </div>
+                </a>
+                <a href="./_calendar/" class="item active" style="text-decoration:none;">
+                    <div class="col">
+                        <ion-icon name="checkbox-outline"></ion-icon><br>
+						<font size=2>출석체크</font>
+                    </div>
+                </a>
+                <a href="./bns1/" class="item active" style="text-decoration:none;">
+                    <div class="col">
+                        <ion-icon name="calendar-outline"></ion-icon><br>
+						<div stype="height:50px";></div>
+                        <font size=2>나의 지갑</font>
+                    </div>
+                </a>
+               
+            </div>
+            <!-- * App Bottom Menu -->
+        </div>
+
+		
+			<div class="row">
+				<div class="col-md-12"><br>
+					<img src="/app/assets/img/p4.png" class="img-fluid" alt="Workstation">
+					
+				</div>
+			</div>
+		
+		
+		<!--<div class="section mt-0 mb-0 p-0">
+			<video src='../hershayaa.mp4' width='100%' muted playsinline></video>
+		</div>-->
+		<?php $time_now = date("d"); ?>
+		<?php $time_mon = date("F"); ?>
+	<div class="section full mt-0 p-2">
+		<div class="section-title">Bonus</div>
+		<!-- App Bottom Menu -->
+		<div class="appBottomMenu bg-light" style="position: relative; z-index: 0; padding-bottom: 0;">
+			<a href="#" class="item " style="text-decoration:none; background-color:#5a9ce9">
+				<div class="col">
+					<strong><font size=2 color=white><?=$time_now?></font></strong><br>
+					<font size=2 color=white><?=$time_mon?></font>
+				</div>
+			</a>
+			<a href="./bns3/" class="item " style="text-decoration:none; ">
+				<div class="col">
+					<strong><font size=2>데일리</font></strong><br>
+					<font size=3><?=number_format($dly_sum)?></font>
+				</div>
+			</a>
+			<a href="./bns4/" class="item " style="text-decoration:none;">
+				<div class="col">
+					<strong><font size=2>매칭</font></strong><br>
+					<font size=3><?=number_format($rup_sum)?></font>
+				</div>
+			</a>
+			<a href="./bns2/" class="item " style="text-decoration:none;">
+				<div class="col">
+					<strong><font size=2>토탈</font></strong><br>
+					<font size=3><?=number_format($my_sum)?></font>
+				</div>
+			</a>
+			
+			
+		</div>
+		<div class="appBottomMenu bg-light" style="position: relative; z-index: 0; padding-bottom: 0;">
+			
+			<a href="#" class="item " style="text-decoration:none;">
+				<div class="col">
+					<strong><font size=2></font></strong><br>
+					<font size=3></font>
+				</div>
+			</a>
+			<a href="./bns5/" class="item " style="text-decoration:none;">
+				<div class="col">
+					<strong><font size=2>추천 수당</font></strong><br>
+					<font size=3><?=number_format($my_sum_chu)?></font>
+				</div>
+			</a>
+			<a href="./mine/" class="item " style="text-decoration:none;">
+				<div class="col">
+					<strong><font size=2>산하 매출</font></strong><br>
+					<font size=3><?=number_format($leg_sum)?></font>
+				</div>
+			</a>
+			<a href="#" class="item " style="text-decoration:none;">
+				<div class="col">
+					<strong><font size=2> 추천+토탈</font></strong><br>
+					<font size=3><?=number_format($my_sum+$my_sum_chu)?></font>
+				</div>
+			</a>
+			
+			
+		</div>
+		<!-- * App Bottom Menu -->
+		
+		<div class="section mt-0 mb-0 p-1">
+            <div class="section-title"><font size=2>진행 상황</font></div>
+				<div class="card">
+					<?php	
+						$sql = sql_query("select mb_id, od_no, od_pv from app_order where mb_id = '$member[mb_id]' and od_pv > 0 ");	
+						for ($i=0; $datan=sql_fetch_array($sql); $i++) { 
+							
+							// $datan[od_pv] 데일리 롤업 추천 트랜스퍼
+							$p_tot1 = sql_fetch("select SUM(sd_kum) as sm from app_bns_1 where mb_id = '$datan[mb_id]' and od_no = '$datan[od_no]' ");
+							
+							$p_tot0 = sql_fetch("select SUM(sd_kum) as sm from app_bns_0 where mb_id = '$datan[mb_id]' ");
+							$p_tot2 = sql_fetch("select SUM(sd_kum) as sm from app_bns_2 where mb_id = '$datan[mb_id]' ");
+							$p_tot3 = sql_fetch("select SUM(sd_kum) as sm from app_bns_3 where mb_id = '$datan[mb_id]' ");	
+							
+							$p_sum = ($p_tot0[sm] + $p_tot1[sm] + $p_tot2[sm] + $p_tot3[sm]) / $datan[od_pv] * 100;
+							 /*if ($p_sum>250) {
+									$p_sum=250;
+									$p_col='bg-danger';
+								} else {
+									$p_col='';
+								}*/
+							
+							$CHUL     = sql_fetch("select Sum(wt_kum) as sm from app_withdraw  where mb_id = '$datan[mb_id]'   ");
+							$chul_sum = $CHUL[sm] / $datan[od_pv] * 100;
+					?>
+						<div class="card-body">
+							<div class="progress mb-2">
+								<div class="progress-bar <?=$p_col?>" role="progressbar" style="width: <?=$p_sum?>%;" aria-valuenow="<?=$p_sum?>"
+									aria-valuemin="0" aria-valuemax="100">수익 <?=$p_sum?>%</div>
+							</div>							
+						
+							<!--<div class="progress mb-2">
+								<div class="progress-bar" role="progressbar" style="width: <?=$chul_sum?>%;" aria-valuenow="<?=$chul_sum?>"
+									aria-valuemin="0" aria-valuemax="100">출금 <?=$chul_sum?>%</div>
+							</div>-->							
+						</div>	
+					<?  } ?>
+				
+					
+				</div>
+       		
+		<br>
+		
+		<div class="carousel-button">
+            <div class="row">
+                <div class="col-6">
+					<a href="./_notice/" class="item">	
+						<button type="button" class="btn btn-lg btn-outline-primary btn-block me-1">
+							<!--<ion-icon name="newspaper-outline"></ion-icon>-->
+							공지사항
+						</button>
+					</a>	
+                </div>
+                <div class="col-6">
+					<a href="/bbs/logout.php" class="item"  onclick="return confirm('로그아웃 할까요?');">
+						<button type="button" class="btn btn-lg btn-outline-primary btn-block me-1">
+							<!--<ion-icon name="log-out-outline"></ion-icon>-->
+							로그아웃
+						</button>
+					</a>
+                </div>
+            </div>
+       </div><br>
+	    </div>
+    </div>
+	
+	
+	<?php // include_once('./index_left_menu.html'); ?>
+	
+	
+	
+
+<?php include_once('_footer_app_new.html'); ?>

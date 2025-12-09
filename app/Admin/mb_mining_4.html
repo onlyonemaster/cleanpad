@@ -1,0 +1,91 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('/bbs/login.php');  
+  include_once("_db_info.php");
+  
+  $page_title=$mtitle." 회원 리스트";	
+  include_once("index_header_no.html"); 
+?>
+		<!-- ============================================================== -->
+	<!-- End Bread crumb and right sidebar toggle -->
+	<!-- ============================================================== -->
+	<!-- ============================================================== -->
+	<!-- Container fluid  -->
+	<!-- ============================================================== -->
+	<div class="container-fluid">
+		<!-- ============================================================== -->
+		<!-- Start Page Content -->
+		<!-- ============================================================== -->
+		<!-- File export -->
+		<div class="row">
+			<div class="col-12">
+				<div class="card">
+					<div class="card-body">
+						<!--<h4 class="card-title">데이터 내려받기</h4>
+						<h6 class="card-subtitle">Exporting : You can refer full documentation from here <a href="https://datatables.net/">Datatables</a></h6>-->
+						<h4 class="card-title">매칭 마이닝 : <?=$stdate?> ~ <?=$todate?> &nbsp;  
+							<a href="./mb_mining_4.html?srch_id=<?=$srch_id?>&stdate=<?=$stdate?>&todate=<?=$todate?>&act=do&all=" class="btn  btn-sm btn-outline-secondary" >주간</a> &nbsp;
+							<a href="./mb_mining_4.html?srch_id=<?=$srch_id?>&stdate=<?=$stdate?>&todate=<?=$todate?>&act=do&all=all" class="btn  btn-sm btn-outline-secondary" >전체</a>
+						</h4>
+						<div class="table-responsive">
+							<?php if($act=='do') { ?>
+							<table id="file_export" class="table table-bordered display">
+								<thead>
+									<tr>
+										 <td align=center><strong>번호</strong></td>
+										 <td align=center><strong>아이디</strong></td>
+										 <td align=center><strong>데일리</strong></td>									 
+									  </tr>
+								</thead>
+								<tbody>
+							   <?php
+									
+									if($all=='all') {
+										$atag='전체 ';
+										$sql = sql_query("
+											(SELECT sd_datetime, mb_id, sd_kum from $mining4 where  mb_id = '$srch_id' ) 
+											UNION ALL 
+											(SELECT sd_datetime, mb_id, sd_kum from $mining480 where  mb_id = '$srch_id' )
+										");
+									} else {
+										$atag='주간 ';
+										$sql = sql_query("
+											(SELECT sd_datetime, mb_id, sd_kum from $mining4 where  mb_id = '$srch_id' and sd_datetime >= '$stdate' and sd_datetime <= '$todate') 
+											UNION ALL 
+											(SELECT sd_datetime, mb_id, sd_kum from $mining480 where  mb_id = '$srch_id' and sd_datetime >= '$stdate' and sd_datetime <= '$todate') 																
+										");
+									}	
+									$no_num = 0;
+									for ($i=0; $data=sql_fetch_array($sql); $i++) {
+										$no_num = $no_num + 1;
+										$pg_num = $no_num + $from_record;
+										$sd_sum = $sd_sum + $data[sd_kum];
+								?>                
+								<tr>
+									<td  align=center><?=$data[sd_datetime]?></td>
+									<td align=center ><?=$data[mb_id]?></td>
+									<td align=center><?=number_format($data[sd_kum],6)?></td>
+								</tr>
+									<? } ?>	
+									
+								</tbody>
+								
+							</table>
+							<? } ?>
+							<?php if($sd_sum>0) { ?><?=$atag?>합계 : <?=number_format($sd_sum,6)?> FIL <?php } ?>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<!-- ============================================================== -->
+		<!-- End PAge Content -->
+		<!-- ============================================================== -->
+
+	</div>
+	</div>
+
+
+            
+<?php include_once("index_footer.html"); ?>

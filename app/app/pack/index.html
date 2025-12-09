@@ -1,0 +1,505 @@
+<?php include_once('_common.php'); 
+  include_once('./_db_info.php');
+  
+  $page_title='패키지 구매';
+  include_once('../_header_app_join.html');
+
+if($_POST[mode]=="input"){ 
+	
+	$nowDate = date("Y-m-d H:i:s",time());
+
+	//$My_bal = 10;
+	//$od_fil = 	$od_pack * $config[cf_4];
+	//if($od_type=='DVC') { $od_dvc =  $od_pack * $config[cf_5]; } else { $od_dvc = 0; }
+	
+	//if($My_bal < $od_coin) alert('NFT 구매비용에서 ('.number_format($new_bal,2).' mJSC)가 부족합니다.');
+	
+	$od_kum=$pack_is*110000;
+	$od_pv=$pack_is*100000;
+	if($mb_id){
+
+		//$key="mb_id,       od_datetime,    od_pack,       od_chu,     od_usd,     od_txid,    od_pay,   od_ipkum ";
+		//$value="'$mb_id', '$nowDate',     '$od_pack',    '$od_chu', '$od_dvc',  '$od_txid', '$od_memo', '$od_type' "; od_pay
+		$key="mb_id,       od_datetime,   od_pum, 	  od_pack, 	  		od_kum,     od_pv,	   od_pay,     od_ipkum  ";
+		$value="'$mb_id', '$nowDate',    '$pack_is',  '$od_pack_num',  '$od_kum',  '$od_pv',   '$od_pay', '$od_ipkum'	 ";
+		$query="insert into app_order ($key) values ($value)";
+		$result=sql_query($query,false);
+	}
+	
+	alert('구매신청을 완료하였습니다.', '../');
+
+} else {
+
+?>
+
+<!-- body -->
+	
+	 <div id="appCapsule">
+		<div class="section mt-1 p-2 text-center">
+            <h2><?=$page_title?></h1>
+           <!-- <h4>Create an account</h4> <h2><?=$page_title?> &nbsp;|&nbsp; <a href='/app/pack_list/'>구매 리스트</a></h1>-->
+        </div>
+
+		
+		<div class="section mt-0 p-1">
+            <!--<div class="section-title"></div>-->
+			 <div class="row">
+                <div class="col">
+					<div class="card text-white bg-success mb-0">
+						 <li class="splide__slide">
+						 <form name=mailinglist method=post action='#' >
+								<input type=hidden name=mode value=input>
+									<input type=hidden name=mb_id value="<?php echo $member[mb_id] ?>">
+
+
+							<div class="bill-box">
+								
+								<!-- waiting tab -->
+								<div class="tab-pane fade show active" id="waiting" role="tabpanel">
+									<div class="row">
+										
+										<!-- ------------------------------------------------------------------------------------------------------------------------------- -->
+										<?php //if(!$pack_is) { ?>
+										
+										<!--<div class="section-title">패키지를 선택하세요.</div>
+										
+										<div class="col-6 mb-1">
+											<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>1,100,000</font></div>
+												
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=1&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">패키지 선택</a>
+											</div>
+										</div>
+										<div class="col-6 mb-1">
+											<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>3,300,000</font></div>
+											   
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=3&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">패키지 선택</a>
+											</div>
+										</div>
+										<div class="col-6 mb-1">
+											<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>5,500,000</font></div>
+											   
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=5&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">패키지 선택</a>
+											</div>
+										</div>
+										<div class="col-6 mb-1">
+											<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>11,000,000</font></div>
+											   
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=10&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">패키지 선택</a>
+											</div>
+										</div>-->
+										
+										<?php // } else { ?>
+										
+										
+										<?php 
+											if (!$od_pack_num) $od_pack_num=1;
+											$pack_sum = $pack_is * 110000;		
+											
+											
+										?>
+										
+										<div class="section-title">패키지를 선택하세요.</div>
+										<!--------------<div class="col-3 mb-1">
+											<!--<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>1,100,000</font></div>
+												-- >
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=2&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">22만</a>
+											<!--</div>-- >
+										</div>
+										<div class="col-3 mb-1">
+											<!--<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>3,300,000</font></div>
+											   -- >
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=4&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">44만</a>
+											<!--</div>-- >
+										</div>
+										<div class="col-3 mb-1">
+											<!--<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>5,500,000</font></div>
+											   -- >
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=6&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">66만</a>
+											<!--</div>-- ->
+										</div>
+										<div class="col-3 mb-1">
+											<!--<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>11,000,000</font></div>
+											   --- ->
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=8&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">88만</a>
+											<!--</div>--- >
+										</div>--------------------------------->
+										<div class="col-3 mb-1">
+											<!--<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>1,100,000</font></div>
+												-->
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=10&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">110만</a>
+											<!--</div>-->
+										</div>
+										<div class="col-3 mb-1">
+											<!--<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>3,300,000</font></div>
+											   -->
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=30&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">330만</a>
+											<!--</div>-->
+										</div>
+										<div class="col-3 mb-1">
+											<!--<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>5,500,000</font></div>
+											   -->
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=50&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">550만</a>
+											<!--</div>-->
+										</div>
+										<div class="col-3 mb-1">
+											<!--<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="../assets/img/daily_icon.png" alt="img" class="image-block imaged w48">
+												</div>
+												<div class="price"><font size=3>11,000,000</font></div>
+											   -->
+												<a href="<?=$_SERVER['PHP_SELF']?>/?pack_is=100&od_pack_num=" class="btn btn-outline-primary btn-block btn-sm">1100만</a>
+											<!--</div>-->
+										</div>
+											
+											<div class="col-12 mb-1">
+											<div class="bill-box">
+												<div class="img-wrapper">
+													<img src="/app/assets/img/daily_icon.png" alt="img" class="image-block imaged w36">
+												</div>
+												<div class="price"><font size=6><?=number_format($pack_is*110000)?></font>원</div>
+											   
+												<!--<a href="#" class="btn btn-outline-primary btn-block btn-sm">선택한 패키지</a>-->
+											</div>
+										</div>
+										
+										
+										<!-- ------------------------------------------------------------------------------------------------------------------------------- -->
+										
+										<!--<div class="section-title">패키지 수량 선택</div>
+										<div class="section-title">&nbsp;</div>
+										
+										
+										<div class="col-6 mb-1">
+												<button type="button" class="btn btn-text-dark me-1 mb-1">패키지 종류</button>
+										</div>
+										<div class="col-6 mb-1">
+											<select class="form-control custom-select" id="select4b" name="pack_is"  onchange="location.href='<?=$_SERVER[PHP_SELF]?>?pack_is='+this.value" style = "text-align:center;">
+												<option value=""> . . .</option>
+												<option value="1"  <? if  ($pack_is=='1')  echo 'selected'; ?>>1,100,000</option>
+												<option value="3"  <? if  ($pack_is=='3')  echo 'selected'; ?>>3,300,000</option>
+												<option value="5"  <? if  ($pack_is=='5')  echo 'selected'; ?>>5,500,000</option>
+												<option value="10" <? if ($pack_is=='10')  echo 'selected'; ?>>11,000,000</option>
+											</select>	
+										</div>-->
+										<!--
+										<div class="col-6 mb-0">
+												<button type="button" class="btn btn-text-dark me-1 mb-1">패키지 수량</button>
+										</div>
+										<div class="col-6 mb-0">
+											<?php if($pack_is) { ?>
+												<select class="form-control custom-select" id="select4b" name="od_pack_num"  onchange="location.href='<?=$_SERVER[PHP_SELF]?>?pack_is=<?=$pack_is?>&od_pack_num='+this.value" style = "text-align:center;">
+													<option value="1" <? if  ($od_pack_num=='1')  echo 'selected'; ?>>1</option>
+													<option value="2" <? if  ($od_pack_num=='2')  echo 'selected'; ?>>2</option>
+													<option value="3" <? if  ($od_pack_num=='3')  echo 'selected'; ?>>3</option>
+													<option value="4" <? if  ($od_pack_num=='4')  echo 'selected'; ?>>4</option>
+													<option value="5" <? if  ($od_pack_num=='5')  echo 'selected'; ?>>5</option>
+													<option value="6" <? if  ($od_pack_num=='6')  echo 'selected'; ?>>6</option>
+													<option value="7" <? if  ($od_pack_num=='7')  echo 'selected'; ?>>7</option>
+													<option value="8" <? if  ($od_pack_num=='8')  echo 'selected'; ?>>8</option>
+													<option value="9" <? if  ($od_pack_num=='9')  echo 'selected'; ?>>9</option>
+													
+													<option value="10" <? if  ($od_pack_num=='10')  echo 'selected'; ?>>10</option>
+													<!--<option value="11" <? if  ($od_pack_num=='11')  echo 'selected'; ?>>11</option>
+													<option value="12" <? if  ($od_pack_num=='12')  echo 'selected'; ?>>12</option>
+													<option value="13" <? if  ($od_pack_num=='13')  echo 'selected'; ?>>13</option>
+													<option value="14" <? if  ($od_pack_num=='14')  echo 'selected'; ?>>14</option>
+													<option value="15" <? if  ($od_pack_num=='15')  echo 'selected'; ?>>15</option>
+													<option value="16" <? if  ($od_pack_num=='16')  echo 'selected'; ?>>16</option>
+													<option value="17" <? if  ($od_pack_num=='17')  echo 'selected'; ?>>17</option>
+													<option value="18" <? if  ($od_pack_num=='18')  echo 'selected'; ?>>18</option>
+													<option value="19" <? if  ($od_pack_num=='19')  echo 'selected'; ?>>19</option>
+													
+													<option value="20" <? if  ($od_pack_num=='20')  echo 'selected'; ?>>20</option>
+													<option value="21" <? if  ($od_pack_num=='21')  echo 'selected'; ?>>21</option>
+													<option value="22" <? if  ($od_pack_num=='22')  echo 'selected'; ?>>22</option>
+													<option value="23" <? if  ($od_pack_num=='23')  echo 'selected'; ?>>23</option>
+													<option value="24" <? if  ($od_pack_num=='24')  echo 'selected'; ?>>24</option>
+													<option value="25" <? if  ($od_pack_num=='25')  echo 'selected'; ?>>25</option>
+													<option value="26" <? if  ($od_pack_num=='26')  echo 'selected'; ?>>26</option>
+													<option value="27" <? if  ($od_pack_num=='27')  echo 'selected'; ?>>27</option>
+													<option value="28" <? if  ($od_pack_num=='28')  echo 'selected'; ?>>28</option>
+													<option value="29" <? if  ($od_pack_num=='29')  echo 'selected'; ?>>29</option>
+													
+													<option value="30" <? if  ($od_pack_num=='30')  echo 'selected'; ?>>30</option>
+													<option value="31" <? if  ($od_pack_num=='31')  echo 'selected'; ?>>31</option>
+													<option value="32" <? if  ($od_pack_num=='32')  echo 'selected'; ?>>32</option>
+													<option value="33" <? if  ($od_pack_num=='33')  echo 'selected'; ?>>33</option>
+													<option value="34" <? if  ($od_pack_num=='34')  echo 'selected'; ?>>34</option>
+													<option value="35" <? if  ($od_pack_num=='35')  echo 'selected'; ?>>35</option>
+													<option value="36" <? if  ($od_pack_num=='36')  echo 'selected'; ?>>36</option>
+													<option value="37" <? if  ($od_pack_num=='37')  echo 'selected'; ?>>37</option>
+													<option value="38" <? if  ($od_pack_num=='38')  echo 'selected'; ?>>38</option>
+													<option value="39" <? if  ($od_pack_num=='39')  echo 'selected'; ?>>39</option>
+													
+													<option value="40" <? if  ($od_pack_num=='40')  echo 'selected'; ?>>40</option>
+													<option value="41" <? if  ($od_pack_num=='41')  echo 'selected'; ?>>41</option>
+													<option value="42" <? if  ($od_pack_num=='42')  echo 'selected'; ?>>42</option>
+													<option value="43" <? if  ($od_pack_num=='43')  echo 'selected'; ?>>43</option>
+													<option value="44" <? if  ($od_pack_num=='44')  echo 'selected'; ?>>44</option>
+													<option value="45" <? if  ($od_pack_num=='45')  echo 'selected'; ?>>45</option>
+													<option value="46" <? if  ($od_pack_num=='46')  echo 'selected'; ?>>46</option>
+													<option value="47" <? if  ($od_pack_num=='47')  echo 'selected'; ?>>47</option>
+													<option value="48" <? if  ($od_pack_num=='48')  echo 'selected'; ?>>48</option>
+													<option value="49" <? if  ($od_pack_num=='49')  echo 'selected'; ?>>49</option>
+													
+													<option value="50" <? if  ($od_pack_num=='50')  echo 'selected'; ?>>50</option>
+													<option value="51" <? if  ($od_pack_num=='51')  echo 'selected'; ?>>51</option>
+													<option value="52" <? if  ($od_pack_num=='52')  echo 'selected'; ?>>52</option>
+													<option value="53" <? if  ($od_pack_num=='53')  echo 'selected'; ?>>53</option>
+													<option value="54" <? if  ($od_pack_num=='54')  echo 'selected'; ?>>54</option>
+													<option value="55" <? if  ($od_pack_num=='55')  echo 'selected'; ?>>55</option>
+													<option value="56" <? if  ($od_pack_num=='56')  echo 'selected'; ?>>56</option>
+													<option value="57" <? if  ($od_pack_num=='57')  echo 'selected'; ?>>57</option>
+													<option value="58" <? if  ($od_pack_num=='58')  echo 'selected'; ?>>58</option>
+													<option value="59" <? if  ($od_pack_num=='59')  echo 'selected'; ?>>59</option>
+													
+													<option value="60" <? if  ($od_pack_num=='60')  echo 'selected'; ?>>60</option>
+													<option value="61" <? if  ($od_pack_num=='61')  echo 'selected'; ?>>61</option>
+													<option value="62" <? if  ($od_pack_num=='62')  echo 'selected'; ?>>62</option>
+													<option value="63" <? if  ($od_pack_num=='63')  echo 'selected'; ?>>63</option>
+													<option value="64" <? if  ($od_pack_num=='64')  echo 'selected'; ?>>64</option>
+													<option value="65" <? if  ($od_pack_num=='65')  echo 'selected'; ?>>65</option>
+													<option value="66" <? if  ($od_pack_num=='66')  echo 'selected'; ?>>66</option>
+													<option value="67" <? if  ($od_pack_num=='67')  echo 'selected'; ?>>67</option>
+													<option value="68" <? if  ($od_pack_num=='68')  echo 'selected'; ?>>68</option>
+													<option value="69" <? if  ($od_pack_num=='69')  echo 'selected'; ?>>69</option>
+													
+													<option value="70" <? if  ($od_pack_num=='70')  echo 'selected'; ?>>70</option>
+													<option value="71" <? if  ($od_pack_num=='71')  echo 'selected'; ?>>71</option>
+													<option value="72" <? if  ($od_pack_num=='72')  echo 'selected'; ?>>72</option>
+													<option value="73" <? if  ($od_pack_num=='73')  echo 'selected'; ?>>73</option>
+													<option value="74" <? if  ($od_pack_num=='74')  echo 'selected'; ?>>74</option>
+													<option value="75" <? if  ($od_pack_num=='75')  echo 'selected'; ?>>75</option>
+													<option value="76" <? if  ($od_pack_num=='76')  echo 'selected'; ?>>76</option>
+													<option value="77" <? if  ($od_pack_num=='77')  echo 'selected'; ?>>77</option>
+													<option value="78" <? if  ($od_pack_num=='78')  echo 'selected'; ?>>78</option>
+													<option value="79" <? if  ($od_pack_num=='79')  echo 'selected'; ?>>79</option>
+													
+													<option value="80" <? if  ($od_pack_num=='80')  echo 'selected'; ?>>80</option>
+													<option value="81" <? if  ($od_pack_num=='81')  echo 'selected'; ?>>81</option>
+													<option value="82" <? if  ($od_pack_num=='82')  echo 'selected'; ?>>82</option>
+													<option value="83" <? if  ($od_pack_num=='83')  echo 'selected'; ?>>83</option>
+													<option value="84" <? if  ($od_pack_num=='84')  echo 'selected'; ?>>84</option>
+													<option value="85" <? if  ($od_pack_num=='85')  echo 'selected'; ?>>85</option>
+													<option value="86" <? if  ($od_pack_num=='86')  echo 'selected'; ?>>86</option>
+													<option value="87" <? if  ($od_pack_num=='87')  echo 'selected'; ?>>87</option>
+													<option value="88" <? if  ($od_pack_num=='88')  echo 'selected'; ?>>88</option>
+													<option value="89" <? if  ($od_pack_num=='89')  echo 'selected'; ?>>89</option>
+													
+													<option value="90" <? if  ($od_pack_num=='90')  echo 'selected'; ?>>90</option>
+													<option value="91" <? if  ($od_pack_num=='91')  echo 'selected'; ?>>91</option>
+													<option value="92" <? if  ($od_pack_num=='92')  echo 'selected'; ?>>92</option>
+													<option value="93" <? if  ($od_pack_num=='93')  echo 'selected'; ?>>93</option>
+													<option value="94" <? if  ($od_pack_num=='94')  echo 'selected'; ?>>94</option>
+													<option value="95" <? if  ($od_pack_num=='95')  echo 'selected'; ?>>95</option>
+													<option value="96" <? if  ($od_pack_num=='96')  echo 'selected'; ?>>96</option>
+													<option value="97" <? if  ($od_pack_num=='97')  echo 'selected'; ?>>97</option>
+													<option value="98" <? if  ($od_pack_num=='98')  echo 'selected'; ?>>98</option>
+													<option value="99" <? if  ($od_pack_num=='99')  echo 'selected'; ?>>99</option>
+													
+													<option value="100" <? if  ($od_pack_num=='100')  echo 'selected'; ?>>100</option>- ->
+												</select>
+											<?php }  ?>	
+										</div>- ->
+										
+										
+										
+										<div class="col-6 mb-0">
+												<button type="button" class="btn btn-text-dark me-1 mb-1">총 신청 금액</button>
+										</div>
+										<div class="col-6 mb-0">
+											<?php if($pack_is) { ?>
+												<input type="text" readonly class="form-control" id="userid2" value="<?=number_format($pack_sum)?>" style = "text-align:center;">
+											<?php }  ?>	
+										</div>-->
+										
+										
+									</div>
+								</div>
+								<!-- * waiting tab -->
+								
+								
+								
+								
+								<div class="form-group  transparent">
+									<!--<a href='./action/?od_pack=<?=$od_pack?>'>	캡쳐이미지 페이지로 가기 -
+									
+									<button type="button" class="btn btn-primary btn-block btn-lg">신청하기</button>
+									</a>-->
+									<?php if($od_pack_num>0) { ?>
+										<button type="submit" class="btn btn-primary btn-block btn-">신청하기</button>
+									<?php }  ?>	
+									
+								</div>
+							</div>
+						</li>
+						</form>
+					</div>
+				</div>                
+            </div>
+			
+			<div class="section mt-1 p-0">
+           
+                <div class="card">
+                    <div class="card-body">
+                        
+						
+						
+						<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <label class="label" for="email1">은행 입금정보</label>
+                                <input type="text" id="myInput" value="<?=$config[cf_bank_info]?>" class="form-control bg-" />
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                
+                        </div>
+						<div style="height:5px";"></div>
+						<div class=" transparent">
+							<button type="submit" class="btn btn-outline-primary btn-block btn-" onclick="copy_to_clipboard()">입금정보 복사하기</button>
+						</div>
+	
+                        
+
+                       <!-- <div class="custom-control custom-checkbox "> < ? =$_SERVER["SERVER_NAME"]?><?=$ulink?>join/?id=<?=$member[mb_id] ?>
+                            <div class="form-check"><br>
+                                <input type="checkbox" class="form-check-input" id="customCheckb1">
+                                <label class="form-check-label" for="customCheckb1">
+                                    <a href="/app/_role1/" data-bs-toggle="modal" data-bs-target="#termsModal">회원가입 약관</a> 동의합니다. OO은행 0000-1111-00-111 홍길동
+                                    
+                                </label>
+                            </div>
+                        </div>-->
+
+                    </div>
+                </div>
+
+				<script>
+					function copy_to_clipboard() {
+					  var copyText = document.getElementById("myInput");
+					  copyText.select();
+					  document.execCommand("Copy");
+					  console.log('Copied!');
+					  alert("은행 입금정보가 복사되었습니다.");
+					}
+				</script>
+			</div>
+        </div>
+		
+		<div class="section mt-0 text-center p-1">
+			<div class="card">
+			
+
+						<div class="table-responsive">
+							<table class="table table-striped">
+								<thead>
+									<tr>
+										<td scope="col" class="text-center">번호</th>
+										<td scope="col" class="text-center">날짜</th>
+										<td scope="col" class="text-center">PV</th>
+										<td scope="col" class="text-center">확인</th>
+									</tr>
+								</thead>
+								<tbody>
+								<?php
+
+									$rows = 10; // 페이징 수 설정										
+									$total_count = sql_fetch("select count(mb_id) as cnt from app_order where mb_id = '$member[mb_id]'  ");
+									$total_page  = ceil($total_count[cnt] / $rows);  // 전체 페이지 계산
+									if (!$page) { $page = 1; } // 페이지가 없으면 첫 페이지 (1 페이지)
+									$from_record = ($page - 1) * $rows; // 시작 열을 구함	
+									
+									$sql = sql_query("select * from app_order where mb_id = '$member[mb_id]' order by od_datetime desc limit $from_record, $rows");
+									//$sql = sql_query("select * from app_order where mb_id = '$member[mb_id]' order by od_datetime desc limit $from_record, $rows");
+									for ($i=0; $datan=sql_fetch_array($sql); $i++) { 
+										if (!$page) { $page = 1; } // 페이지가 없으면 첫 페이지 (1 페이지)
+										$from_record = ($page - 1) * $rows; // 시작 열을 구함
+										if ($datan[od_ipkum]== '1') { $od_ipkum='주문신청'; } else
+										if ($datan[od_ipkum]== '2') { $od_ipkum='입금확인'; } else
+										if ($datan[od_ipkum]== '3') { $od_ipkum='인정매출'; } else
+										if ($datan[od_ipkum]== '4') { $od_ipkum='외상매출'; } else { $od_ipkum=''; }
+										
+										if ($datan[od_pum]== '1') { $od_pum='110만'; } else
+										if ($datan[od_pum]== '3') { $od_pum='330만'; } else
+										if ($datan[od_pum]== '5') { $od_pum='550만'; } else
+										if ($datan[od_pum]== '10') { $od_pum='1100만'; } else { $od_pum=''; }
+										
+										if ($datan[od_magam]== '1') { $od_magam='<span class="badge badge-info">완료</span>'; } else { $od_magam=''; }
+								?>
+					
+										<tr class="fw-semibold fs-9 text-gray-800 text-center">
+											<td class="text-center"><?=number_format($datan[od_no])?></td>
+											<td class="text-center"><?=substr($datan[od_datetime],2,8)?></td>															
+											<td class="text-center"><?=number_format($datan[od_pv])?></td>
+											<td class="text-center"><?=$datan[od_ok]?></td>
+										</tr>																					
+									<?  } ?>
+									<?  if($total_count[cnt] > $rows) { ?>
+										<tr height=35>
+											<td align=center colspan=3>
+											<p align=center>
+												<? echo get_paging($config[cf_write_pages], $page, $total_page, "".$_SERVER['PHP_SELF']."?from_record=".$from_record."&sort_cont=".$sort_cont."&sd_pay_date=".$sd_pay_date."&sfl=".$sfl."&stx=".$stx."&page="); ?>
+											</p>
+											</td>
+										</tr>
+									<?  } ?>	
+									</tbody>
+									
+								</tbody>
+							</table>
+						</div>
+					</div>
+					
+				   
+		</div>
+               
+         <br>     <br> 
+               
+<?php 	} 
+		include_once('../_footer_app_new.html'); ?>

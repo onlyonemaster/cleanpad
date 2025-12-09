@@ -1,0 +1,27 @@
+<?php
+include_once('./_common.php');
+if(!$member[mb_id]) goto_url('../../bbs/login.php');
+//if($member[mb_level] < 10) goto_url('../../');
+
+
+if ($od_no) {
+   
+	$sql = "INSERT INTO app_order_delete (od_no, mb_id, od_datetime, od_stdate, od_endate, od_pack, od_kum, od_pv, od_ok, od_pay, od_ipkum, od_magam, od_finish)
+			SELECT od_no, mb_id, od_datetime, od_stdate, od_endate, od_pack, od_kum, od_pv, od_ok, od_pay, od_ipkum, od_magam, od_finish FROM app_order 
+			where od_no = '$od_no' ";              
+	sql_query($sql);
+	
+	
+	$sql = " delete from app_order
+		
+		where od_no = '$od_no' ";              
+	sql_query($sql);
+	
+
+		 alert('매출을 삭제하였습니다.');
+		
+ 
+	} else { 
+	 alert('매출정보가 없습니다.');
+	 
+	}?>

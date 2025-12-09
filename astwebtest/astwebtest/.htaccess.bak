@@ -1,0 +1,52 @@
+# AST 투자컨설팅 - 메인 .htaccess
+
+# UTF-8 인코딩
+AddDefaultCharset UTF-8
+
+# 디렉토리 인덱스 숨기기
+Options -Indexes
+
+# 에러 페이지 (추후 설정)
+# ErrorDocument 404 /ast/404.php
+# ErrorDocument 500 /ast/500.php
+
+# PHP 설정 (PHP-FPM 사용 시 주석 처리)
+# <IfModule mod_php.c>
+#     php_value upload_max_filesize 10M
+#     php_value post_max_size 10M
+#     php_value max_execution_time 300
+#     php_value max_input_time 300
+# </IfModule>
+
+# 보안 헤더
+<IfModule mod_headers.c>
+    # XSS 보호
+    Header set X-XSS-Protection "1; mode=block"
+
+    # 클릭재킹 방지
+    Header always append X-Frame-Options SAMEORIGIN
+
+    # MIME 타입 스니핑 방지
+    Header set X-Content-Type-Options "nosniff"
+
+    # Referrer 정책
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# 민감한 파일 접근 차단
+<FilesMatch "\.(sql|md|log|ini|sh|json)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# .git 디렉토리 접근 차단
+<DirectoryMatch "\.git">
+    Order allow,deny
+    Deny from all
+</DirectoryMatch>
+
+# RewriteEngine 활성화 (추후 사용)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /ast/
+</IfModule>

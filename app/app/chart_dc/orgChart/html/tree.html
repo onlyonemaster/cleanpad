@@ -1,0 +1,262 @@
+<?php
+	error_reporting( E_ALL );
+	ini_set( "display_errors", 1 );
+	//include_once('./_common.php');
+	$sql = sql_query("select mb_id, mb_name, mb_10, mb_datetime, mb_mysum, mb_recommend from g5_member where mb_no>20 and mb_recommend!='' order by mb_no asc;");
+	//$sql = sql_query("select * from g5_member order by mb_no asc;");
+	$topid = "btm04";
+	for ($i=0; $data=sql_fetch_array($sql); $i++) {
+		if ($i==0){
+			$arr_data='{ key: "'.strtolower($data["mb_id"]).'", name: "'.strtolower($data["mb_name"]).'", nation: "'.$data["mb_10"].'", title: "'.strtolower($data["mb_id"]).'", Regdate: "'.substr($data["mb_datetime"],2,8).'"  , Mysum:"'.number_format($data["mb_mysum"]).'"}';
+		}else{		
+			$arr_data.=', { key: "'.strtolower($data["mb_id"]).'", boss: "'.strtolower($data["mb_recommend"]).'", name: "'.$data["mb_name"].'", nation: "'.$data["mb_10"].'", title: "'.strtolower($data["mb_id"]).'", Regdate: "'.substr($data["mb_datetime"],2,8).'" , Mysum:"'.number_format($data["mb_mysum"]).'"}';
+		}	
+	}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"/>
+<meta name="description" content="A larger org chart with an Overview and searching capability."/> 
+<link rel="stylesheet" href="./orgChart/assets/css/style.css"/> 
+<!-- Copyright 1998-2021 by Northwoods Software Corporation. -->
+<title>Org Chart Static</title>
+</head>
+
+<body>
+    <!-- * * * * * * * * * * * * * -->
+    <!-- Start of GoJS sample code -->
+    
+    <script src="./orgChart/release/go.js"></script>
+    <div class="p-4 w-full">
+
+  <style type="text/css">
+    #myOverviewDiv {
+      position: absolute;
+      width: 200px;
+      height: 100px;
+      top: 50px;
+      left: 10px;
+      background-color: #f2f2f2;
+      z-index: 300; /* make sure its in front */
+      border: solid 1px #7986cb;
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css?family=Roboto:400,500" rel="stylesheet" type="text/css">
+    <script id="code">
+    function init() {
+      var $ = go.GraphObject.make;  // for conciseness in defining templates
+
+      // some constants that will be reused within templates
+      var mt8 = new go.Margin(8, 0, 0, 0);
+      var mr8 = new go.Margin(0, 8, 0, 0);
+      var ml8 = new go.Margin(0, 0, 0, 8);
+      var roundedRectangleParams = {
+        parameter1: 2,  // set the rounded corner
+        spot1: go.Spot.TopLeft, spot2: go.Spot.BottomRight  // make content go all the way to inside edges of rounded corners
+      };
+
+      myDiagram =
+        $(go.Diagram, "myDiagramDiv",  // the DIV HTML element
+          {
+            // Put the diagram contents at the top center of the viewport
+            initialDocumentSpot: go.Spot.Top,
+            initialViewportSpot: go.Spot.Top,
+            // OR: Scroll to show a particular node, once the layout has determined where that node is
+            // "InitialLayoutCompleted": function(e) {
+            //  var node = e.diagram.findNodeForKey(28);
+            //  if (node !== null) e.diagram.commandHandler.scrollToPart(node);
+            // },
+            layout:
+              $(go.TreeLayout,  // use a TreeLayout to position all of the nodes
+                {
+                  isOngoing: false,  // don't relayout when expanding/collapsing panels
+                  //treeStyle: go.TreeLayout.StyleLastParents,
+                  // properties for most of the tree:
+                  angle: 90,
+                  layerSpacing: 50,
+                  // properties for the "last parents":	
+                  alternateAngle: 0,
+                  alternateAlignment: go.TreeLayout.AlignmentStart,
+                  alternateNodeIndent: 15,
+                  alternateNodeIndentPastParent: 1,
+                  alternateNodeSpacing: 15,
+                  alternateLayerSpacing: 40,
+                  alternateLayerSpacingParentOverlap: 1,
+                  alternatePortSpot: new go.Spot(0.001, 1, 20, 0),
+                  alternateChildPortSpot: go.Spot.Top
+                })
+          });
+
+      // This function provides a common style for most of the TextBlocks.
+      // Some of these values may be overridden in a particular TextBlock.
+      function textStyle(field) {
+        return [
+          {
+            font: "12px Roboto, sans-serif", stroke: "rgba(0, 0, 0, .60)",
+            visible: false  // only show textblocks when there is corresponding data for them
+          },
+          new go.Binding("visible", field, function(val) { return val !== undefined; })
+        ];
+      }
+
+      // define Converters to be used for Bindings
+      function theNationFlagConverter(nation) {
+        return "/m/flag/" + nation + ".png";
+        //return "https://www.nwoods.com/images/emojiflags/" + nation + ".png";
+      }
+
+      // define the Node template
+      myDiagram.nodeTemplate =
+        $(go.Node, "Auto",
+          {
+            locationSpot: go.Spot.Top,
+            isShadowed: true, shadowBlur: 1,
+            shadowOffset: new go.Point(0, 1),
+            shadowColor: "rgba(0, 0, 0, .14)",
+            selectionAdornmentTemplate:  // selection adornment to match shape of nodes
+              $(go.Adornment, "Auto",
+                $(go.Shape, "RoundedRectangle", roundedRectangleParams,
+                  { fill: null, stroke: "#7986cb", strokeWidth: 3 }
+                ),
+                $(go.Placeholder)
+              )  // end Adornment
+          },
+          $(go.Shape, "RoundedRectangle", roundedRectangleParams,
+            { name: "SHAPE", fill: "#ffffff", strokeWidth: 0 },
+            // gold if highlighted, white otherwise
+            new go.Binding("fill", "isHighlighted", function(h) { return h ? "gold" : "#ffffff"; }).ofObject()
+          ),
+          $(go.Panel, "Vertical",
+            $(go.Panel, "Horizontal",
+              { margin: 8 },
+              $(go.Picture,  // flag image, only visible if a nation is specified
+                { margin: mr8, visible: false, desiredSize: new go.Size(30, 20) },
+                new go.Binding("source", "nation", theNationFlagConverter),
+                new go.Binding("visible", "nation", function(nat) { return nat !== undefined; })
+              ),
+              $(go.Panel, "Table",
+                $(go.TextBlock,
+                  {
+                    row: 0, alignment: go.Spot.Left,
+                    font: "16px Roboto, sans-serif",
+                    stroke: "rgba(0, 0, 0, .87)",
+                    maxSize: new go.Size(160, NaN)
+                  },
+                  new go.Binding("text", "name")
+                ),
+                $(go.TextBlock, textStyle("title"),
+                  {
+                    row: 1, alignment: go.Spot.Left,
+                    maxSize: new go.Size(160, NaN)
+                  },
+                  new go.Binding("text", "title")
+                ),
+                $("PanelExpanderButton", "INFO",
+                  { row: 0, column: 1, rowSpan: 2, margin: ml8 }
+                )
+              )
+            ),
+            $(go.Shape, "LineH",
+              {
+                stroke: "rgba(0, 0, 0, .60)", strokeWidth: 1,
+                height: 1, stretch: go.GraphObject.Horizontal
+              },
+              new go.Binding("visible").ofObject("INFO")  // only visible when info is expanded
+            ),
+            $(go.Panel, "Vertical",
+              {
+                name: "INFO",  // identify to the PanelExpanderButton
+                stretch: go.GraphObject.Horizontal,  // take up whole available width
+                margin: 8,
+                defaultAlignment: go.Spot.Left,  // thus no need to specify alignment on each element
+              },
+              $(go.TextBlock, textStyle("headOf"),
+                new go.Binding("text", "headOf", function(head) { return "Head of: " + head; })
+              ),
+              $(go.TextBlock, textStyle("Regdate"),
+                new go.Binding("text", "Regdate", function(regdate) { return "가입일: " + regdate; })
+              ),
+              $(go.TextBlock, textStyle("boss"),
+                new go.Binding("margin", "headOf", function(head) { return mt8; }), // some space above if there is also a headOf value
+                new go.Binding("text", "boss", function(boss) {
+                  var boss = myDiagram.model.findNodeDataForKey(boss);
+                  if (boss !== null) {
+                    return "추천인: " + boss.name;
+                  }
+                  return false;
+                })
+              ),
+              $(go.TextBlock, textStyle("Mysum"),
+                new go.Binding("text", "Mysum", function(mysum) { return "몸값: " + mysum; })
+              )
+            )
+          )
+        );
+
+      // define the Link template, a simple orthogonal line
+      myDiagram.linkTemplate =
+        $(go.Link, go.Link.Orthogonal,
+          { corner: 3, selectable: false },
+          $(go.Shape, { strokeWidth: 2, stroke: "#666666" }));  // dark gray, rounded corner links
+
+
+      // set up the nodeDataArray, describing each person/position
+      var nodeDataArray = [<?=$arr_data?>];
+
+      // create the Model with data for the tree, and assign to the Diagram
+      myDiagram.model =
+        $(go.TreeModel,
+          {
+            nodeParentKeyProperty: "boss",  // this property refers to the parent node data
+            nodeDataArray: nodeDataArray
+          });
+
+      // Overview
+      myOverview =
+        $(go.Overview, "myOverviewDiv",  // the HTML DIV element for the Overview
+          { observed: myDiagram, contentAlignment: go.Spot.Center });   // tell it which Diagram to show and pan
+    }
+
+    // the Search functionality highlights all of the nodes that have at least one data property match a RegExp
+    function searchDiagram() {  // called by button
+      var input = document.getElementById("mySearch");
+      if (!input) return;
+      myDiagram.focus();
+
+      myDiagram.startTransaction("highlight search");
+
+      if (input.value) {
+        // search four different data properties for the string, any of which may match for success
+        // create a case insensitive RegExp from what the user typed
+        var regex = new RegExp(input.value, "i");
+        var results = myDiagram.findNodesByExample({ name: regex },
+          { nation: regex },
+          { title: regex },
+          { headOf: regex });
+        myDiagram.highlightCollection(results);
+        // try to center the diagram at the first node that was found
+        if (results.count > 0) myDiagram.centerRect(results.first().actualBounds);
+      } else {  // empty string only clears highlighteds collection
+        myDiagram.clearHighlighteds();
+      }
+
+      myDiagram.commitTransaction("highlight search");
+    }
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+
+<div id="sample" style="position: relative;">
+  결과내검색 : <input type="search" id="mySearch" onkeypress="if (event.keyCode === 13) searchDiagram()" />
+  <button onclick="searchDiagram()">Search</button>
+  <div id="myDiagramDiv" style="background-color: #f2f2f2; border: solid 1px black; width: 100%; min-height:1000px; height:100%;"></div>
+  <div id="myOverviewDiv"></div> 
+</div>
+    </div>
+    <!-- * * * * * * * * * * * * * -->
+    <!--  End of GoJS sample code  -->
+  </div>
+</body>
+</html>

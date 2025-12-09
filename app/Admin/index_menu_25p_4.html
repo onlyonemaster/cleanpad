@@ -1,0 +1,155 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+ // include_once("_db_info.php"); 
+  
+  $page_title="트랜스퍼 등록"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  
+ if($_POST[mode]=="input"){		//회원가입	시작
+	
+	//		
+		//$CTN=sql_fetch("select mb_id from g5_member where mb_id = '$cnt_own_id'");
+		//if(!$CTN[mb_id]) alert('센터 소유자 아이디는 등록된 회원 아이디 이어야 합니다.');
+		$datetime=date("Y-m-d H:i:s");
+		$sd_memo='[TR]';
+		/**/
+			$key="sd_datetime,     	  mb_id,     sd_kum,     sd_code,     od_no,       sd_memo		";
+				$value="'$datetime',  '$mb_id',  '$sd_kum',  '$sd_code',  '$od_no',   '$sd_memo' 	";
+				$query="insert into app_bns_0 ($key) values ($value)";
+			$result=sql_query($query,false);
+		
+		/*echo(" 
+					<script>
+						alert('센터를 등록하였습니다. 창을 닫습니다.');
+						window.open('','_self').close();
+						//window.close();
+					</script>
+				"); */
+		alert('트랜스퍼를 등록하였습니다.');
+
+} else {
+  
+?>
+
+<script type="text/javascript">
+		function openCheckIds(){
+		var mb_id=document.all.mb_id.value;
+		if(mb_id){
+		url="./_join_idcheck_regs.php?mb_id="+mb_id;
+		window.open(url,"chkid","width=640,height=480,menubar=no,toolbar=no");
+		}else{
+		alert(<?php echo $LANB[pg5_014];?>"아이디를 입력하세요!");
+		}
+		}
+		function chkForm(){
+		var mb_id=document.all.mb_id.value;
+		if(mb_id==0){
+		alert("ID Check Duplication!");
+		return false;
+		}
+		return true;
+		}
+	</script>
+
+
+	<?php // include_once('index_header.html'); ?>
+ 	<!-- Main content -->
+ 	<section class="content p-1">
+ 		<div class="container-fluid">
+ 			<div class="row">
+ 				<div class="col-12">
+ 					<!-- general form elements -->
+ 					<div class="card card-primary">
+ 						<div class="card-header">
+ 							<h3 class="card-title"><?=$page_title?> &nbsp;&nbsp;
+								<a href='index_menu_910.html'>
+									<button type="button" class="btn btn-outline-secondary btn-xs"><i class="fa fa-align-justify"></i></button>
+								</a>	
+							</h3>
+ 						</div>
+						
+						<?php
+							
+							$mb=sql_fetch("select * from g5_member where mb_id='$mb_id'");
+							
+						?>
+
+						<form method=post action='#' class="form-horizontal r-separator">
+ 							<input type=hidden name=mode value=input>
+ 							<!--<input type="hidden" name="mb_id" value="<?= $mb_id ?>">-->
+
+ 							<div class="card-body">
+
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-2 text-right control-label col-form-label">아이디</label>
+ 									<div class="col-sm-9">
+ 										<table width=100%><tr>
+												<td width=50%><input name="mb_id" type="text" class="form-control" value="<?=$row[mb_id]?>" style="text-transform: lowercase;"></td>
+												<td width=50%><button type="button" class="btn btn-secondary btn-block" onClick="openCheckIds();">아이디 확인</button></td>
+											</tr></table>
+ 									</div>
+ 								</div>
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-2 text-right control-label col-form-label">포인트</label>
+ 									<div class="col-sm-9">
+ 										<input name="sd_kum" type="text" class="form-control" id="" placeholder="'-' 음수로 등록하면 차감됩니다." value='<?= $CNT[sd_kum] ?>'>
+ 									</div>
+ 								</div>
+								
+								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-2 text-right control-label col-form-label">종류</label>
+ 									<div class="col-sm-9">
+ 										<select  class="form-control" name="sd_code"  style="font-size:12px;">
+											 <option value=""> </option>
+											 <option value="total" 		<? if ($sd_code=='total' ) echo 'selected'; ?>>토탈 </option>
+											 <option value="daily" 		<? if ($sd_code=='daily' ) echo 'selected'; ?>>데일리 </option>
+											 <option value="rollup"    	<? if ($sd_code=='rollup' ) echo 'selected'; ?>>매칭 </option>
+											 <option value="referral" 	<? if ($sd_code=='referral' ) echo 'selected'; ?>>추천 </option>
+											 
+										</select>	
+ 									</div>
+ 								</div>
+								
+								
+								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-2 text-right control-label col-form-label">등록일자</label>
+ 									<div class="col-sm-9">
+										<?php $od_date = date("Y-m-d H:i:s", time()); ?>
+											<div class="form-group">
+												<input type="date" class="form-control" value="<?=$od_date?>" name="sd_datetime">
+											</div>
+ 									</div>
+ 								</div>
+								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-2 text-right control-label col-form-label">비고</label>
+ 									<div class="col-sm-9">
+ 										<input name="sd_memo" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $CNT[mb_hp] ?>'>
+ 									</div>
+ 								</div>
+								
+
+
+ 							</div>
+ 							<!-- /.card-body -->
+
+ 							<div class="card-footer">
+ 								<button type="submit" class="btn btn-info btn-lg btn-block">트랜스퍼 등록</button>
+ 							</div>
+ 						</form>
+ 					</div>
+ 					<!-- /.card -->
+
+ 				</div>
+ 			</div>
+ 		</div><!-- /.container-fluid -->
+ 	</section>
+ 	<!-- /.content -->
+
+	</div>	
+<?php } ?>	
+<?php include_once("index_footer_new.html"); ?>

@@ -1,0 +1,4 @@
+# AST - Simple htaccess
+DirectoryIndex index.php
+Options -Indexes
+AddDefaultCharset UTF-8

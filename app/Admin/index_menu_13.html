@@ -1,0 +1,63 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../../bbs/login.php');  
+  include_once("_db_info.php");
+  
+  $page_title="후원 조직도"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  if ($search_ids) { $search_id=$search_ids; }
+  
+  $mb  = sql_fetch("select mb_id, mb_chu from g5_member where mb_id = '$search_id' ");
+  $chu = sql_fetch("select mb_id from g5_member where mb_chu = '$search_id' ");
+  
+  if (!$chu[mb_id]) {  $search_id=$mb[mb_chu]; } else {  $search_id='appid'; }
+  
+ // if (!$mb[mb_id]) { $search_id='ljy'; } else {  $search_id=$mb[mb_id]; }		// $texts = ' 올바른 아이디를 입력하세요!';
+  
+  // 추천산하 없는 아이디면 추천상위 아이디로 검색
+    
+?>
+<!-- App Capsule -->
+    <div id="appCapsule">
+	<div style="height:2px;"></div>
+		<div style="height:34px;">
+		  <form method=post action='./index_menu_13.html'>
+			&nbsp;&nbsp; <input type="text" name="search_id"  style="height:33px" value="<?=$search_id?>">
+			 <button type="submit" style="height:33px">회원검색</button>
+			<?=$texts?>
+			<!--<input type="button" value="정보변경" onclick="window.open('./index_menu_12_mod.html?mb_id=<?=$search_id?>', '팝업창 이름1a', 'width=600, height=1200')">
+			<input type="button" value="ID 변경" onclick="window.open('', '팝업창 이름1a', 'width=600, height=1200')">
+			<a href='tree_u_update.php' ><button style="height:33px">업데이트</button></a>
+			-->
+			<input type="button" value="매출 업데이트" style="height:33px" onclick="window.open('./index_menu_13_update.html', '팝업창 이름1a', 'width=600, height=150')">
+			
+		  </form>
+		</div>
+		<!--begin::Menu-->
+	<?php if ($mb[mb_id]) { ?>	
+		<iframe id="embeded-content" name=frm_lvtest src="/app/chart/tree_uu_adm.php?search_id=<?=$search_id?>"  width='100%' height='1100' scrolling='no' frameborder="0"></iframe>
+	<?php }  ?>	
+		
+		<!--<script type="text/javascript">
+		function resize_frame(id) {
+			var frm = document.getElementById("embeded-content");
+			function resize() {
+				frm.style.height = "auto";	// set default height for Opera
+				contentHeight = frm.contentWindow.document.documentElement.scrollHeight;
+				frm.style.height = contentHeight + 23 "px";	// 23px for IE7
+			}
+			if (frm.addEventListener) {
+				frm.addEventListener('load', resize, false);
+			} else {
+				frm.attachEvent('onload', resize);
+			}
+		}
+		resize_frame('embeded-content');
+		</script>-->
+
+     </div>
+    <!-- * App Capsule --> 
+	
+	<?php include_once("index_footer_new.html"); ?>

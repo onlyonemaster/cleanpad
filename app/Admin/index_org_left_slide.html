@@ -1,0 +1,344 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../../bbs/login.php');  
+  include_once("_db_info.php");
+  
+  $page_title="회원 조회"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  $od=sql_fetch("select sum(od_pack) as sm from $ORDER where od_ok = 'ok'  ");
+  $odba=sql_fetch("select sum(od_pack) as sm from $ORDER where od_ok = 'ok'  and mb_id = '$srch_id' ");
+  $mys=sql_fetch("select sum(mb_mysum) as sm from $MEMBER where mb_chu = '$srch_id' ");
+  $chu=sql_fetch("select count(mb_chu) as ct from $MEMBER where mb_chu = '$srch_id' ");
+  $mleg=sql_fetch("select * from $MEMBER where mb_id = '$srch_id' ");
+  
+?>
+<link href="./assets/libs/chartist/dist/chartist.min.css" rel="stylesheet">
+    <link href="./dist/js/pages/chartist/chartist-init.css" rel="stylesheet">
+    <link href="./assets/libs/chartist-plugin-tooltips/dist/chartist-plugin-tooltip.css" rel="stylesheet">
+    <link href="./assets/extra-libs/css-chart/css-chart.css" rel="stylesheet">
+    <link href="./assets/extra-libs/c3/c3.min.css" rel="stylesheet">
+	<!-- ============================================================== -->
+	<!-- Container fluid  -->
+	<!-- ============================================================== -->
+	
+	<div class="container-fluid">
+				<div class="row">
+                <div class="col-lg-4 col-md-4">	
+               
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="d-flex no-block align-items-center">
+                                        <div>
+                                            
+                                            <p class="font-16 m-b-5">총 회원 수</p>
+                                        </div>
+                                        <div class="ml-auto">
+                                            <h2 class="font-light text-right"><?=number_format($_Member_nums)?></h1>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="progress">
+                                        <div class="progress-bar bg-info" role="progressbar" style="width: 0%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+				</div>	
+                <div class="col-lg-4 col-md-4">	
+               
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="d-flex no-block align-items-center">
+                                        <div>
+                                            
+                                            <p class="font-16 m-b-5 text-danger">총 매출</p>
+                                        </div>
+                                        <div class="ml-auto">
+                                            <h2 class="font-light text-right text-danger"><?=number_format($_Order_sum)?></h1>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="progress">
+                                        <div class="progress-bar bg-info" role="progressbar" style="width: 0%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+				</div>	
+				
+				<div class="col-lg-4 col-md-4">	
+               
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="d-flex no-block align-items-center">
+                                        <div>
+                                            
+                                            <p class="font-16 m-b-5 text-info"><b>총 포인트</b></p>
+                                        </div>
+                                        <div class="ml-auto">
+                                            <h2 class="font-light text-right text-info"><?=number_format($_Pnt_add_sum)?></h1>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="progress">
+                                        <div class="progress-bar bg-secondary" role="progressbar" style="width: 0%; height: 6px;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+				</div>	
+                    <!-- Column -->
+                    <!-- Column -->
+                    
+                </div>
+				
+				
+				
+				
+                <!-- ============================================================== -->
+                <!-- Sales chart -->
+                <!-- ============================================================== -->
+                <!-- ============================================================== -->
+                <!-- Email campaign chart -->
+                <!-- ============================================================== -->
+				
+				
+				<div class="row">
+                    <div class="col-lg-4 ">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">오늘 회원 정보</h4>
+									<div class="col text-center align-self-center">
+                                        <div data-label="55%" class="css-bar m-b-0 css-bar-primary css-bar-55"><i class="mdi mdi-account-circle"></i></div>
+                                    </div>
+								</div>
+                                <!-- row -->
+								<p align=center>
+								
+										<a href='#'><button type="button" class="btn waves-effect waves-light btn- btn-primary">View Members</button></a>
+									
+								</p>
+								
+                                <div class="row text-center text-lg-left">
+                                    <!-- column -->
+                                    <div class="col-6">
+                                        <h4 class="m-b-0 font-medium text-center"><?=number_format($_Member_nums_today)?></h4>
+                                        <p align=center><span class="text-center ">Today ( <?=$too_date?> )</span></p>
+                                    </div>
+                                    
+                                    <!-- column -->
+                                    <div class="col-6">
+                                        <h4 class="m-b-0 font-medium text-center"><?=number_format($_Member_nums)?></h4>
+                                        <p align=center><span class="text-center ">All Members</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                 
+					
+					
+                    <div class="col-lg-4 ">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">매출 정보</h4>
+                               
+							
+                                 <div class="col text-center align-self-center">
+                                        <div data-label="55%" class="css-bar m-b-0 css-bar-danger css-bar-55"><i class="mdi mdi-briefcase-check"></i></div>
+                                    </div>
+									
+								</div>
+                                <!-- row -->
+								<p align=center>
+								
+										<a href='#'><button type="button" class="btn waves-effect waves-light btn- btn-danger">View Members</button></a>
+									
+								</p>
+								
+                                <div class="row text-center text-lg-left">
+                                    <!-- column -->
+                                    <div class="col-6">
+                                        <h4 class="m-b-0 font-medium text-center"><?=number_format($_Member_nums_today)?></h4>
+                                        <p align=center><span class="text-center ">Today ( <?=$too_date?> )</span></p>
+                                    </div>
+                                    
+                                    <!-- column -->
+                                    <div class="col-6">
+                                        <h4 class="m-b-0 font-medium text-center"><?=number_format($_Member_nums)?></h4>
+                                        <p align=center><span class="text-center ">All Sales</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                   
+					<div class="col-lg-4 ">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">포인트 정보</h4>
+                               
+								 <div class="col text-center align-self-center">
+                                        <div data-label="55%" class="css-bar m-b-0 css-bar-info css-bar-55"><i class="mdi mdi-star-circle"></i></div>
+                                    </div>
+                                
+									
+									
+								</div>
+                                <!-- row -->
+								<p align=center>
+								
+										<button type="button" class="btn waves-effect waves-light btn- btn-info">View Points Info</button>
+									
+								</p>
+								
+                                <div class="row text-center text-lg-left">
+                                    <!-- column -->
+                                    <div class="col-6">
+                                        <h4 class="m-b-0 font-medium text-center"><?=number_format($_Member_nums_today)?></h4>
+                                        <p align=center><span class="text-center ">Today ( <?=$too_date?> )</span></p>
+                                    </div>
+                                    
+                                    <!-- column -->
+                                    <div class="col-6">
+                                        <h4 class="m-b-0 font-medium text-center"><?=number_format($_Member_nums)?></h4>
+                                        <p align=center><span class="text-center ">All Points</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+				
+
+		<!-- ============================================================== -->
+		<!-- Sales chart -->
+		<!-- ============================================================== -->  
+		
+	</div>
+	<!-- ============================================================== -->
+	<!-- End Container fluid  -->
+	<!-- ============================================================== -->
+	<!-- ============================================================== -->
+	<!-- footer -->
+	<!-- ============================================================== - ->
+	<footer class="footer text-center">
+		All Rights Reserved by Nice admin. Designed and Developed by
+		<a href="https://wrappixel.com">WrapPixel</a>.
+	</footer>
+	<!-- ============================================================== -->
+	<!-- End footer -->
+	<!-- ============================================================== -->
+	</div>
+        <!-- ============================================================== -->
+        <!-- End Page wrapper  -->
+        <!-- ============================================================== -->
+    </div>
+    <!-- ============================================================== -->
+    <!-- End Wrapper -->
+    <!-- ============================================================== -->
+    <!-- ============================================================== -->
+    <!-- customizer Panel -->
+    <!-- ============================================================== -->
+   
+    <div class="chat-windows"></div>
+    <!-- ============================================================== -->
+    <!-- All Jquery - ->
+    <!-- ============================================================== -- >
+    <script src="/_admin/assets/libs/jquery/dist/jquery.min.js"></script>
+    <!-- Bootstrap tether Core JavaScript - ->
+    <script src="/_admin/assets/libs/popper.js/dist/umd/popper.min.js"></script>
+    <script src="/_admin/assets/libs/bootstrap/dist/js/bootstrap.min.js"></script>
+    <!-- apps - ->
+    <script src="/_admin/dist/js/app.min.js"></script>
+    <script src="/_admin/dist/js/app.init.js"></script>
+    <script src="/_admin/dist/js/app-style-switcher.js"></script>
+    <!-- slimscrollbar scrollbar JavaScript - ->
+    <script src="/_admin/assets/libs/perfect-scrollbar/dist/perfect-scrollbar.jquery.min.js"></script>
+    <script src="/_admin/assets/extra-libs/sparkline/sparkline.js"></script>
+    <!--Wave Effects -- >
+    <script src="/_admin/dist/js/waves.js"></script>
+    <!--Menu sidebar - ->
+    <script src="/_admin/dist/js/sidebarmenu.js"></script>
+    <!--Custom JavaScript - ->
+    <script src="/_admin/dist/js/custom.min.js"></script>
+    <!--This page JavaScript -->
+    <!--chartis chart- ->
+    <script src="/_admin/assets/libs/chartist/dist/chartist.min.js"></script>
+    <script src="/_admin/assets/libs/chartist-plugin-tooltips/dist/chartist-plugin-tooltip.min.js"></script>
+    <!--c3 charts - ->
+    <script src="/_admin/assets/extra-libs/c3/d3.min.js"></script>
+    <script src="/_admin/assets/extra-libs/c3/c3.min.js"></script>
+    <script src="/_admin/assets/extra-libs/jvector/jquery-jvectormap-2.0.2.min.js"></script>
+    <script src="/_admin/assets/extra-libs/jvector/jquery-jvectormap-world-mill-en.js"></script>
+    <script src="/_admin/dist/js/pages/dashboards/dashboard1.js"></script>
+	
+	<!--c3 charts --><!--c3 charts --><!--c3 charts --><!--c3 charts --><!--c3 charts --><!--c3 charts --><!--c3 charts --><!--c3 charts --><!--c3 charts -->
+	
+	<!-- ============================================================== -->
+    <!-- All Jquery -->
+    <!-- ============================================================== -->
+    <script src="/_admin/assets/libs/jquery/dist/jquery.min.js"></script>
+    <!-- Bootstrap tether Core JavaScript -->
+    <script src="/_admin/assets/libs/popper.js/dist/umd/popper.min.js"></script>
+    <script src="/_admin/assets/libs/bootstrap/dist/js/bootstrap.min.js"></script>
+    <!-- apps -->
+    <script src="/_admin/dist/js/app.min.js"></script>
+    <!-- minisidebar -->
+    <script>
+        $(function() {
+            "use strict";
+            $("#main-wrapper").AdminSettings({
+                Theme: false, // this can be true or false ( true means dark and false means light ),
+                Layout: 'vertical',
+                LogoBg: 'skin5', // You can change the Value to be skin1/skin2/skin3/skin4/skin5/skin6 
+                NavbarBg: 'skin6', // You can change the Value to be skin1/skin2/skin3/skin4/skin5/skin6
+                SidebarType: 'mini-sidebar', // You can change it full / mini-sidebar / iconbar / overlay
+                SidebarColor: 'skin5', // You can change the Value to be skin1/skin2/skin3/skin4/skin5/skin6
+                SidebarPosition: false, // it can be true / false ( true means Fixed and false means absolute )
+                HeaderPosition: false, // it can be true / false ( true means Fixed and false means absolute )
+                BoxedLayout: false, // it can be true / false ( true means Boxed and false means Fluid ) 
+            });
+        });
+    </script>
+	<!-- slimscrollbar scrollbar JavaScript -->
+    <script src="/_admin/dist/js/app-style-switcher.js"></script>
+    <!-- slimscrollbar scrollbar JavaScript -->
+    <script src="/_admin/assets/libs/perfect-scrollbar/dist/perfect-scrollbar.jquery.min.js"></script>
+    <!--<script src="/_admin/assets/extra-libs/sparkline/sparkline.js"></script>-->
+    <!--Wave Effects -->
+    <script src="/_admin/dist/js/waves.js"></script>
+    <!--Menu sidebar -->
+    <script src="/_admin/dist/js/sidebarmenu.js"></script>
+    <!--Custom JavaScript -->
+    <script src="/_admin/dist/js/custom.js"></script>
+    <!--This page JavaScript -->
+    <!--chartis chart-->
+    <script src="/_admin/assets/libs/chartist/dist/chartist.min.js"></script>
+    <script src="/_admin/assets/libs/chartist-plugin-tooltips/dist/chartist-plugin-tooltip.min.js"></script>
+    <!--c3 charts -->
+    <script src="/_admin/assets/extra-libs/c3/d3.min.js"></script>
+    <script src="/_admin/assets/extra-libs/c3/c3.min.js"></script>
+    <script src="/_admin/assets/extra-libs/jvector/jquery-jvectormap-2.0.2.min.js"></script>
+    <script src="/_admin/assets/extra-libs/jvector/jquery-jvectormap-world-mill-en.js"></script>
+    <script src="/_admin/dist/js/pages/dashboards/dashboard1.js"></script>
+	 <!--c3 charts -->
+	 
+	 
+	 
+</body>
+
+</html>

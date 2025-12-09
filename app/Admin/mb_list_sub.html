@@ -1,0 +1,86 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('/bbs/login.php');  
+  include_once("_db_info.php");
+  
+  $page_title=$mtitle." 회원 리스트";	
+  include_once("index_header_no.html"); 
+?>
+		<!-- ============================================================== -->
+	<!-- End Bread crumb and right sidebar toggle -->
+	<!-- ============================================================== -->
+	<!-- ============================================================== -->
+	<!-- Container fluid  -->
+	<!-- ============================================================== -->
+	
+			<div class="col-12">
+				<div class="card">
+					<div class="card-body">
+						<h3 class="card-title"><?=$mtitle?> 회원 리스트</h4>
+						<!--<h6 class="card-subtitle">Exporting : You can refer full documentation from here <a href="https://datatables.net/">Datatables</a></h6>-->
+						<div class="table-responsive">
+							<table id="file_export" class="table table-striped table-bordered display">
+								<thead>
+									<tr>
+										<th> No </th> 
+										<th width=60> 가입일 </th>
+										<th> 아이디 </th>
+										<th> 성명 </th>
+										<th> 추천ID </th>
+										<th> 후원ID </th>											
+										<th> 회원 </th>
+										<th> 좌측 </th>
+										<th> 우측 </th>
+										<th> 정보 </th>	
+									</tr>
+								</thead>
+								<tbody>
+							   <?php
+									$sql = sql_query("select * from $MEMBER where mb_id = '$srch_id' order by mb_id");
+									$no_num = 0;
+									for ($i=0; $data=sql_fetch_array($sql); $i++) {
+										$no_num = $no_num + 1;
+										$pg_num = $no_num + $from_record;
+									
+										$chu=sql_fetch("select mb_name from $MEMBER where mb_id = '$data[mb_chu]'");
+										$who=sql_fetch("select mb_name from $MEMBER where mb_id = '$data[mb_tree]'");
+										$mb=sql_fetch("select mb_hp from $MEMBER where mb_id = '$data[mb_id]'");	
+								?>
+								
+									<tr>
+										<td align=center><?=$pg_num?></td>
+										<td align=center><?=substr($data[mb_datetime],2,8)?></td>
+										<td align=center><?=$data[mb_id]?></td>
+										<td align=center><?=$data[mb_name]?></td>
+										<td align=center><?=$data[mb_chu]?> </td>	
+										<td align=center><?=$data[mb_tree]?></td>
+										<td align=center><?=number_format($data[mb_mysum])?></td>
+										<td align=center><?=number_format($data[mb_lesum])?></td>
+										<td align=center><?=number_format($data[mb_risum])?></td>
+										<td align=center>
+											<a href='mb_list_sub.html?srch_id=<?=$data[mb_id]?>'>선택</a>
+											<!--<input type="button" class="btn btn- btn-info" value="수정" onclick="window.open('../_member_modify.php?mb_id=<?=$data[mb_id]?>', '팝업창 이름', 'width=650, height=800')">-->
+										</td>
+									</tr>
+									<? } ?>	
+									
+								</tbody>
+								
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+			
+			
+	
+		
+		<!-- ============================================================== -->
+		<!-- End PAge Content -->
+		<!-- ============================================================== -->
+
+	</div>
+
+
+            
+<?php include_once("index_footer.html"); ?>

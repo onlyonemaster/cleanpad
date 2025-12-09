@@ -1,0 +1,306 @@
+<?php include_once('_common.php'); 
+  include_once('../_db_info.php');
+  
+  $page_title='회원가입';
+  include_once('../_header_no.html');
+
+if($_POST[mode]=="input"){		//회원가입	시작
+	
+		//if($userid) $mb_id = $userid;
+		$mb_id = strtolower($mb_id);
+		//$mb_tree = strtolower($mb_tree);
+		//if($cid)  $mb_chu = $cid; 
+		
+		
+		$leg=sql_fetch("select mb_id from $members where mb_id='$mb_id'");
+	//if($trid[mb_id]) alert('이미 등록된 아이디입니다.  매출을 입력하세요'); //아이디 중복오류입니다.
+	
+	if($trid[mb_id] && $leg[mb_id]) alert('이미 회원등록, 레그등록이 완료된 회원입니다. 로그인해서 확인하세요'); 
+	
+	$treeCheck=sql_fetch("select * from $members where mb_tree='$mb_tree' and mb_tree_check = '$mb_tree_check'");
+	if($treeCheck[mb_id]) alert($LANB["menb00"]); //레그지정이 중복오류입니다
+	
+	$tree=sql_fetch("select * from $members where mb_id='$mb_tree'");
+	if(!$tree[mb_id]) alert('후원아이디를 확인하세요!'); //아이디 중복오류입니다.
+
+	//회원등록
+	$mb_depth = $tree[mb_depth] + 1;
+	$mb_datetime = date("Y-m-d H:i:s", time());
+	//$mb_chu = $member[mb_id];	
+	//$mb_name='';
+	$mb_id = preg_replace("/\s+/", "", $mb_id);
+	$mb_id = strtolower($mb_id);
+	
+		if($mb_id && !$trid[mb_id]){		
+		$key="mb_id,       mb_password,                               mb_datetime,        mb_hp,     mb_email,    mb_chu,     mb_tree,     mb_tree_check,     mb_name,     mb_depth,   mb_1,     mb_2,    mb_3,     mb_level"; 
+		$value="'$mb_id', '".get_encrypt_string($mb_password)."', '$mb_datetime',   '$mb_hp', '$mb_email', '$mb_chiu',  '$mb_treie',  '$mb_tree_check',  '$mb_name',  '$mb_depth', '$mb_1',  '$mb_2', '$mb_3',   '2' ";
+		$query="insert into g5_member ($key) values ($value)";
+		$result=sql_query($query,false);
+	}	
+	
+	if($mb_id){		
+		$key1="mb_id,      mb_datetime,      mb_name,     mb_chu,      mb_tree,     mb_tree_check,    mb_depth "; 
+		$value1="'$mb_id', '$mb_datetime',  '$mb_name',  '$mb_chu',   '$mb_tree',  '$mb_tree_check',  '$mb_depth' ";
+		$query1="insert into $members ($key1) values ($value1)";
+		$result=sql_query($query1,false);
+	}	
+	
+	//alert($mb_join03); // 회원등록 실패
+
+} else {
+	if($id) { $mb_chu = $id; } else { $mb_chu = strtolower($member[mb_id]); }
+?>
+
+	<!-- App Capsule -->
+    <div id="appCapsule">
+
+        <div class="section mt-2 text-center">
+            <h1><?=$page_title?></h1>
+           <!-- <h4>Create an account</h4>-->
+        </div>
+        <div class="section mb-5 p-2">
+            <form name=mailinglist method=post action='#' >
+				<input type="hidden" name="mode" value="input">
+				<input type="hidden" name="agree" value="1">
+				<input type="hidden" name="agree2" value="1">
+                <div class="card">
+                    <div class="card-body">
+                        <!--<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <label class="label" for="email1">추천 아이디</label>
+                                <input type="text" class="form-control" name="mb_chu" id="email1"  value='<?=$mb_chu?>'>
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>-->
+						
+						 <!--end::Input group=-->
+							<div class="input-group">
+								<input placeholder="후원 아이디" name="mb_tree" type="text" required autocomplete="off" class="form-control bg-transparent" />
+								<select class="form-control custom-select" id="select4b" name="mb_tree_check" aria-label="Select example">
+									<option>좌우 선택 &nbsp;&nbsp; ▽</option>
+									<option value="1">좌측</option>
+									<option value="2">우측</option>
+								</select>
+							</div>				
+						<!--end::Input group=-->
+						<div style="height:10px;"></div>
+						
+						<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <label class="label" for="email1">추천 아이디</label>
+                                <input type="text" class="form-control" name="mb_chu" id="email1"  value='<?=$mb_chu?>'>
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+						
+						<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <!--<label class="label" for="email1">아이디</label>-->
+                                <input type="text" class="form-control" name="mb_id" id="email1" placeholder="아이디" value=''>
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+
+                        <div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <!--<label class="label" for="password1">비밀번호</label>-->
+                                <input type="password" class="form-control" name="mb_password" id="password1" autocomplete="off"
+                                    placeholder="비밀번호">
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+						
+						<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <!--<label class="label" for="password1">비밀번호 확인</label>-->
+                                <input type="password" class="form-control" name="mb_password2" id="password1" autocomplete="off"
+                                    placeholder="비밀번호 확인">
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+
+                        <div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <!--<label class="label" for="mb_name">이름</label>-->
+                                <input type="text" class="form-control" name="mb_name" id="mb_name" autocomplete="off"
+                                    placeholder="이름">
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+						<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <!--<label class="label" for="mb_name">휴대폰</label>-->
+                                <input type="text" class="form-control" name="mb_hp" id="mb_hp" autocomplete="off"
+                                    placeholder="휴대폰">
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+						<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <!--<label class="label" for="mb_name">휴대폰</label>-->
+                                <input type="text" class="form-control" name="mb_email" id="mb_email" autocomplete="off"
+                                    placeholder="이메일">
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+						
+						<!--
+						<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <label class="label" for="mb_name">은행명</label>
+                                <input type="text" class="form-control" name="mb_1" id="mb_wallet_edt" autocomplete="off"
+                                    placeholder="은행명">
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+						<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control" name="mb_2" id="mb_wallet_edt" autocomplete="off"
+                                    placeholder="계좌번호">
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+						<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <input type="text" class="form-control" name="mb_3" id="mb_wallet_edt" autocomplete="off"
+                                    placeholder="에금주">
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+						
+						<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <label class="label" for="mb_name">USDT(TRC20) 월렛</label>
+                                <input type="text" class="form-control" name="mb_wallet_usdt" id="mb_wallet_usdt" autocomplete="off"
+                                    placeholder="USDT(TRC20) 웰렛">
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+						
+						<div class="form-group boxed">
+                            <div class="input-wrapper">
+                                <label class="label" for="mb_name">EDT 월렛</label>
+                                <input type="text" class="form-control" name="mb_wallet_edt" id="mb_wallet_edt" autocomplete="off"
+                                    placeholder="EDT 월렛">
+                                <i class="clear-input">
+                                    <ion-icon name="close-circle"></ion-icon>
+                                </i>
+                            </div>
+                        </div>
+						
+						
+						
+						
+						<!-- <div class="form-group boxed">
+                            <div class="input-wrapper">
+								<label class="label" for="mb_name">국적</label>
+                               <select name="mb_nation"  data-control="select"  class="form-control custom-select">
+									<option value="">국적 선택</option>
+									<option value="SouthKorea" 		<? if ($od_type== 'SouthKorea') 	echo 'selected'; ?>>한국</option>
+									<option value="USA" 			<? if ($od_type== 'USA') 			echo 'selected'; ?>>USA</option>
+									<option value="Philippines" 	<? if ($od_type== 'Philippines') 	echo 'selected'; ?>>Philippines</option>
+									<option value="Canada" 			<? if ($od_type== 'Canada') 		echo 'selected'; ?>>Canada</option>
+									<option value="China" 			<? if ($od_type== 'China') 			echo 'selected'; ?>>China</option>
+									<option value="Japan" 			<? if ($od_type== 'Japan') 			echo 'selected'; ?>>Japan</option>
+									<option value="Indonesia" 		<? if ($od_type== 'Indonesia') 		echo 'selected'; ?>>Indonesia</option>
+									<option value="Vietnam" 		<? if ($od_type== 'Vietnam') 		echo 'selected'; ?>>Vietnam</option>
+									<option value="Malaysia" 		<? if ($od_type== 'Malaysia') 		echo 'selected'; ?>>Malaysia</option>
+								</select>
+                            </div>
+                        </div>
+
+                        <div class="custom-control custom-checkbox ">
+                            <div class="form-check"><br>
+                                <input type="checkbox" class="form-check-input" id="customCheckb1">
+                                <label class="form-check-label" for="customCheckb1">
+                                    <a href="/app/_role1/" data-bs-toggle="modal" data-bs-target="#termsModal">회원가입 약관</a> 동의합니다.
+                                    
+                                </label>
+                            </div>
+                        </div>-->
+
+                    </div>
+                </div>
+				
+				<!--<div class="custom-control custom-checkbox mt-2 mb-1">
+					<div class="form-check">
+						
+
+						<input type="checkbox" class="form-check-input" id="customCheckb1" ckecked>
+						<label class="form-check-label" for="customCheckb1">
+							<a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">I agree to </a> Terms of Service
+						</label>
+					</div>
+				</div>-->
+
+				<div style="height:20px;">&nbsp;</div>
+				<!--<p>&nbsp;</p>-->
+                <div class=" transparent">
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Register</button>
+                </div>
+
+            </form>
+        </div>
+		
+		<!--<div class="custom-control custom-checkbox mt-2 mb-1">
+			<div class="form-check">
+				<input type="checkbox" class="form-check-input" id="customCheckb1">
+				<label class="form-check-label" for="customCheckb1">
+					I agree <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">terms and
+						conditions</a>
+				</label>
+			</div>
+		</div>-->
+
+
+    </div>
+    <!-- * App Capsule --> 
+
+	<!-- Terms Modal -->
+    <div class="modal fade modalbox" id="termsModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <!--<div class="modal-header">
+                    <h5 class="modal-title">이용약관</h5>
+                    <a href="#" data-bs-dismiss="modal">닫기</a>
+                </div>-->
+                <div class="modal-body">
+                    <p>
+                       <font color=black>이용약관<br><br>
+
+
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- * Terms Modal -->	
+               
+<?php 
+	} 
+	include_once('../_footer_no.html'); 
+?>

@@ -1,0 +1,196 @@
+<?php include_once('_common.php'); 
+  include_once('../_db_info.php');
+  
+  $page_title='나의 사이트';
+  //include_once('../_header_no.html');
+?>
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#000000">
+    <title><?=$page_title?></title>
+    <meta name="description" content="Finapp HTML Mobile Template">
+    <meta name="keywords" content="bootstrap, wallet, banking, fintech mobile template, cordova, phonegap, mobile, html, responsive" />
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png" sizes="32x32">
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/icon/192x192.png">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="manifest" href="__manifest.json">
+</head>
+
+<body class="bg-white">
+
+    <!-- loader -->
+    <div id="loader">
+        <img src="../assets/img/loading-icon.png" alt="icon" class="loading-icon">
+    </div>
+    <!-- * loader -->
+
+    <!-- App Header -->
+    <div class="appHeader">
+        <div class="left">
+            <a href="#" class="headerButton goBack">
+                <ion-icon name="chevron-back-outline"></ion-icon>
+            </a>
+        </div>
+        <div class="pageTitle">
+            <?=$page_title?>
+        </div>
+        <div class="right">
+            <a href="<?=$ulink?>" class="headerButton" onclick="toastbox('toast-example-1', 3000)">
+                <ion-icon name="home-outline"></ion-icon>
+            </a>
+        </div>
+    </div>
+    <!-- * App Header -->
+
+
+    <!-- App Capsule -->
+    <div id="appCapsule">
+        <div class="section full">
+            <ul class="listview image-listview flush">
+                
+				<?php 
+					if($mab[mb_id]) { 
+					$ABP=sql_fetch("select sum(od_pack) as sm from aleonet_order where mb_id='$member[mb_id]'and od_ok = 'ok' ");	
+				?>
+					<li class="active">
+						<a href="/alb/" class="item">
+							<div class="icon-box bg-primary">
+								<ion-icon name="arrow-forward-outline"></ion-icon>
+							</div>
+							<div class="in">
+								<div>
+									<div class="mb-05"><strong><font size=4>Aleo B</font></strong></div>
+									<div class="text-small mb-05"><font size=3>Mining Power :</font><font size=3 color=blue> <?=number_format($ABP[sm])?> PPS</font></div>
+									<div class="text-xsmall"><font size=3>Website URL :</font><font size=3 color=blue> aleoclub.net</font></div>
+									
+								</div>
+								<span class="badge badge-primary"></span>
+							</div>
+						</a>
+					</li>
+				<?php } ?>
+				
+				<?php 
+					if($mau[mb_id]) { 
+					$AUP=sql_fetch("select sum(od_pack) as sm from aleo_order where mb_id='$member[mb_id]'and od_ok = 'ok' ");	
+				?>
+					<li class="active">
+						<a href="/alu/" class="item">
+							<div class="icon-box bg-primary">
+								<ion-icon name="arrow-forward-outline"></ion-icon>
+							</div>
+							<div class="in">
+								<div>
+									<div class="mb-05"><strong><font size=4>Aleo Uni</font></strong></div>
+									<div class="text-small mb-05"><font size=3>Mining Power :</font><font size=3 color=blue> <?=number_format($AUP[sm])?> PPS</font></div>
+									<div class="text-xsmall"><font size=3>Website URL :</font><font size=3 color=blue> aleoclub.co.kr</font></div>
+									
+								</div>
+								<span class="badge badge-primary"></span>
+							</div>
+						</a>
+					</li>
+				<?php } ?>
+				
+				<?php 
+					if($msb[mb_id]) { 
+					$SBP=sql_fetch("select sum(od_pack) as sm from aspdao_order where mb_id='$member[mb_id]'and od_ok = 'ok' ");	
+				?>
+					<li class="active">
+						<a href="/flb/" class="item">
+							<div class="icon-box bg-info">
+								<ion-icon name="arrow-forward-outline"></ion-icon>
+							</div>
+							<div class="in">
+								<div>
+									<div class="mb-05"><strong><font size=4>SP·DAO B</font></strong></div>
+									<div class="text-small mb-05"><font size=3>Mining Power :</font><font size=3 color=#05d0a4> <?=number_format($SBP[sm])?> TiB</font></div>
+									<div class="text-xsmall"><font size=3>Website URL :</font><font size=3 color=#05d0a4> sp-dao.com</font></div>									
+								</div>
+								<span class="badge badge-primary"></span>
+							</div>
+						</a>
+					</li>
+				<?php } ?>
+				
+				<?php 
+					if($msb[mb_id]) { 
+					$SBU=sql_fetch("select sum(od_pack) as sm from aleosp_order where mb_id='$member[mb_id]'and od_ok = 'ok' ");	
+				?>
+					<li class="active">
+						<a href="/flu/" class="item">
+							<div class="icon-box bg-info">
+								<ion-icon name="arrow-forward-outline"></ion-icon>
+							</div>
+							<div class="in">
+								<div>
+									<div class="mb-05"><strong><font size=4>SP·DAO Uni</font></strong></div>
+									<div class="text-small mb-05"><font size=3>Mining Power :</font><font size=3 color=#05d0a4> <?=number_format($SBU[sm])?> TiB</font></div>
+									<div class="text-xsmall"><font size=3>Website URL :</font><font size=3 color=#05d0a4> sp-dao.co.kr</font></div>									
+								</div>
+								<span class="badge badge-primary"></span>
+							</div>
+						</a>
+					</li>
+				<?php } ?>
+				
+				<?php 
+					if($msb[mb_id]) { 
+					$S5P=sql_fetch("select sum(od_pack) as sm from aspd50_order where mb_id='$member[mb_id]'and od_ok = 'ok' ");	
+				?>
+					<li class="active">
+						<a href="/fl5/" class="item">
+							<div class="icon-box bg-info">
+								<ion-icon name="arrow-forward-outline"></ion-icon>
+							</div>
+							<div class="in">
+								<div>
+									<div class="mb-05"><strong><font size=4>SP·DAO 5</font></strong></div>
+									<div class="text-small mb-05"><font size=3>Mining Power :</font><font size=3 color=#05d0a4> <?=number_format($S5P[sm])?> TiB</font></div>
+									<div class="text-xsmall"><font size=3>Website URL :</font><font size=3 color=#05d0a4> spdao.kr</font></div>									
+								</div>
+								<span class="badge badge-primary"></span>
+							</div>
+						</a>
+					</li>
+				<?php } ?>
+				
+				<!--<?php 
+					if($ztp[mb_id]) { 
+					$ZTP=sql_fetch("select sum(od_pack) as sm from g4_mb_zettpool_order where mb_id='$member[mb_id]'and od_ok = 'v' ");	
+				?>
+					<li class="active">
+						<a href="http://zettapool.pw/app/" class="item">
+							<div class="icon-box bg-warning">
+								<ion-icon name="arrow-forward-outline"></ion-icon>
+							</div>
+							<div class="in">
+								<div>
+									<div class="mb-05"><strong><font size=4>ZettaPool</font></strong></div>
+									<div class="text-small mb-05"><font size=3>Mining Power :</font><font size=3 color=orange> <?=number_format($ZTP[sm])?> TiB</font></div>
+									<div class="text-xsmall"><font size=3>Website URL :</font><font size=3 color=orange> zettapool.pw</font></div>									
+								</div>
+								<span class="badge badge-primary"></span>
+							</div>
+						</a>
+					</li>
+				<?php } ?>-->
+				
+
+            </ul>
+
+        </div>
+
+    </div>
+    <!-- * App Capsule -->
+
+
+
+<?php include_once('../_footer_no.html'); ?>

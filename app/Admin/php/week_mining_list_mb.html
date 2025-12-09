@@ -1,0 +1,173 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('/bbs/login.php');  
+  include_once("_db_info.php");
+  
+  $page_title=$mtitle." 회원 리스트";	
+  include_once("index_header_no.html"); 
+?>
+		<!-- ============================================================== -->
+	<!-- End Bread crumb and right sidebar toggle -->
+	<!-- ============================================================== -->
+	<!-- ============================================================== -->
+	<!-- Container fluid  -->
+	<!-- ============================================================== -->
+	<div class="container-fluid">
+		<!-- ============================================================== -->
+		<!-- Start Page Content -->
+		<!-- ============================================================== -->
+		<!-- File export -->
+		<div class="row ">
+			<div class="col-sm-12">			
+				
+				 <table width=100%><tr>
+				 
+					<!--1 /.card-body -->
+					
+					<!--1 /.card-body -->					 
+					<td valign=top width=25%>
+					<h4 class="m-0">&nbsp; 데일리 보너스 <a href="./week_mining_list_mb1.html?stdate=<?=$stdate?>&todate=<?=$todate?>&too_date=<?=$too_date?>&mgtag=<?=$mgtag?>" target="frm_lvtest" class="btn  btn- btn-outline-info" onclick="return confirm('시간이 1분이상 걸립니다. 참고하세요!');">회원별 정산</a></h4>	
+					  <div class="card-body">
+						<iframe id="embeded-content" name=frm_lvtest src=""  width="25%" scrolling="no" frameborder="0"></iframe>
+						<script type="text/javascript">
+							function resize_frame(id) {
+								var frm = document.getElementById("embeded-content");
+								function resize() {
+									frm.style.height = "auto";	// set default height for Opera
+									contentHeight = frm.contentWindow.document.documentElement.scrollHeight;
+									frm.style.height = contentHeight + "px";	// 23px for IE7
+								}
+								if (frm.addEventListener) {
+									frm.addEventListener('load', resize, false);
+								} else {
+									frm.attachEvent('onload', resize);
+								}
+							}
+							resize_frame('embeded-content');
+						</script>		
+					  </div>
+					<!--2 /.card-body -->
+					</td>
+					<!--2 /.card-body -->
+					
+					<!--3 /.card-body -->
+					<td valign=top width=25%>
+					 <h4 class="m-0">&nbsp; 추천 보너스 <a href="./week_mining_list_mb2.html?stdate=<?=$stdate?>&todate=<?=$todate?>&too_date=<?=$too_date?>&mgtag=<?=$mgtag?>" target="frm_lvtest2" class="btn  btn- btn-outline-info" onclick="return confirm('시간이 1분이상 걸립니다. 참고하세요!');">회원별 정산</a></h4>	
+					  <div class="card-body">
+						<iframe id="embeded-content" name=frm_lvtest2 src=""  width="25%" scrolling="no" frameborder="0"></iframe>
+						<script type="text/javascript">
+							function resize_frame(id) {
+								var frm = document.getElementById("embeded-content");
+								function resize() {
+									frm.style.height = "auto";	// set default height for Opera
+									contentHeight = frm.contentWindow.document.documentElement.scrollHeight;
+									frm.style.height = contentHeight + "px";	// 23px for IE7
+								}
+								if (frm.addEventListener) {
+									frm.addEventListener('load', resize, false);
+								} else {
+									frm.attachEvent('onload', resize);
+								}
+							}
+							resize_frame('embeded-content');
+						</script>		
+					  </div>
+					<!--2 /.card-body -->
+					</td>
+					<!--3 /.card-body -->
+					
+					<!--4 /.card-body -->
+					<td valign=top width=25%>
+					<h4 class="m-0">&nbsp; 후원 보너스</h4>	
+					  <div class="card-body">
+						<?php
+							$sql = sql_query("select * from aspd50_sudang_m3 where sd_datetime = '$too_date' ");
+						?>
+						<table id="example00" class="table table-bordered table-hover" width=50%>
+						  <thead>
+						   <tr>
+								<th> No </th> 
+							 <th> Date </th>
+							 <th> ID</th>
+							 <th> sd_kum </th>
+							 
+						  </tr>
+						  </thead>
+						  <tbody>
+						 <?
+							$no_num = 0;
+							for ($i=0; $data=sql_fetch_array($sql); $i++) {
+								$no_num = $no_num + 1;
+								$pg_num = $no_num + $from_record;
+						?>                
+
+									
+							<tr>
+								<td  align=center><?=$pg_num?></td>
+								<td  align=center><?=substr($data[sd_datetime],0,10)?></td>
+								<td align=center ><?=$data[mb_id]?></td>
+								<td  align=center><?=number_format($data[sd_kum],6)?></td>
+								</tr>
+							<? } ?>	
+						
+						</tbody>
+						</table>		
+					  </div>
+					</td>
+					<!--4 /.card-body -->
+					
+					<!--5 /.card-body -->
+					<td valign=top width=25%>
+					<h4 class="m-0">&nbsp; 후원매칭</h4>		 
+					  <div class="card-body">
+						<?php
+							$sql = sql_query("select * from aspd50_sudang_m4 where sd_datetime = '$too_date' ");
+						?>
+						<table id="example11" class="table table-bordered table-hover" width=50%>
+						  <thead>
+						   <tr>
+								<th> No </th> 
+							 <th> Date </th>
+							 <th> ID</th>
+							 <th> sd_kum </th>
+						  </tr>
+						  </thead>
+						  <tbody>
+						 <?
+							$no_num = 0;
+							for ($i=0; $data=sql_fetch_array($sql); $i++) {
+								$no_num = $no_num + 1;
+								$pg_num = $no_num + $from_record;
+						?>                
+
+									
+							<tr>
+								<td  align=center><?=$pg_num?></td>
+								<td  align=center><?=substr($data[sd_datetime],0,10)?></td>
+								<td align=center ><?=$data[mb_id]?></td>
+								<td  align=center><?=number_format($data[sd_kum],6)?></td>
+								</tr>
+							<? } ?>	
+						
+						</tbody>
+						</table>		
+					  </div>
+					</td>
+					<!--5 /.card-body -->
+				
+				  <!-- /.card-body -->
+				  </tr></table>
+			 </div>
+			
+		</div>
+		
+		<!-- ============================================================== -->
+		<!-- End PAge Content -->
+		<!-- ============================================================== -->
+
+	</div>
+	</div>
+
+
+            
+<?php include_once("index_footer.html"); ?>

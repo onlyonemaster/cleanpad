@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/talknote-app/sw.js', { scope: '/talknote-app/' })})}

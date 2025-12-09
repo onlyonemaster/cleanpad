@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>통합 캘린더 - My Calendar</title>
+    
+    <!-- FullCalendar CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .header {
+            background: #4285f4;
+            color: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 500;
+        }
+        
+        .container {
+            display: flex;
+            height: calc(100vh - 70px);
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: white;
+            padding: 20px;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+        }
+        
+        .main-calendar {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .calendar-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .event-list {
+            margin-top: 20px;
+        }
+        
+        .event-list h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .event-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #4285f4;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .event-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            transform: translateX(2px);
+        }
+        
+        .event-item.email { border-left-color: #ea4335; }
+        .event-item.sms { border-left-color: #34a853; }
+        .event-item.memo { border-left-color: #fbbc04; }
+        .event-item.calendar { border-left-color: #4285f4; }
+        .event-item.sns { border-left-color: #9c27b0; }
+        .event-item.call { border-left-color: #ff6f00; }
+        
+        .event-type-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        
+        .event-type-badge.email { background: #fce8e6; color: #ea4335; }
+        .event-type-badge.sms { background: #e6f4ea; color: #34a853; }
+        .event-type-badge.memo { background: #fef7e0; color: #f9ab00; }
+        .event-type-badge.calendar { background: #e8f0fe; color: #1967d2; }
+        .event-type-badge.sns { background: #f3e5f5; color: #9c27b0; }
+        .event-type-badge.call { background: #fff3e0; color: #ff6f00; }
+        
+        .event-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #333;
+        }
+        
+        .event-meta {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .event-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+        
+        .add-event-btn {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 20px;
+            transition: background 0.2s;
+        }
+        
+        .add-event-btn:hover {
+            background: #1967d2;
+        }
+        
+        .filter-section {
+            margin-bottom: 20px;
+        }
+        
+        .filter-section h4 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .filter-checkbox {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+        
+        .filter-checkbox input {
+            margin-right: 8px;
+        }
+        
+        .filter-checkbox label {
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .stats-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .stats-box h4 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            font-size: 20px;
+            color: #333;
+        }
+        
+        .close-btn {
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background: #4285f4;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1967d2;
+        }
+        
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+        
+        .timeline-view {
+            margin-top: 20px;
+        }
+        
+        .no-events {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="header">        <h1>📅 통합 캘린더</h1>        <div class="header-right" id="headerRight">            <div class="auth-buttons" id="authButtons" style="display: none;">                <a href="signup.html" class="btn-signup">회원가입</a>                <a href="login.html" class="btn-login">로그인</a>            </div>            <div class="user-menu" id="userMenu" style="display: none;">                <span class="user-name" id="userName">사용자</span>                <div class="dropdown">                    <button class="btn-dropdown" onclick="toggleDropdown()">⚙️</button>                    <div class="dropdown-content" id="dropdownMenu">                        <a href="admin.html" id="adminLink" style="display: none;">관리자 페이지</a>                        <a href="#" onclick="handleLogout()">로그아웃</a>                    </div>                </div>            </div>        </div>    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <button class="add-event-btn" onclick="openAddEventModal()">+ 이벤트 추가</button>
+            
+            <div class="stats-box">
+                <h4>오늘의 활동</h4>
+                <div id="todayStats">
+                    <div class="stat-item">
+                        <span>이메일</span>
+                        <span id="stat-email">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>문자</span>
+                        <span id="stat-sms">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>메모</span>
+                        <span id="stat-memo">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>일정</span>
+                        <span id="stat-calendar">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>SNS</span>
+                        <span id="stat-sns">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>통화</span>
+                        <span id="stat-call">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="filter-section">
+                <h4>이벤트 필터</h4>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="filter-email" value="email" checked onchange="filterEvents()">
+                    <label for="filter-email">이메일</label>
+                </div>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="filter-sms" value="sms" checked onchange="filterEvents()">
+                    <label for="filter-sms">문자</label>
+                </div>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="filter-memo" value="memo" checked onchange="filterEvents()">
+                    <label for="filter-memo">메모</label>
+                </div>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="filter-calendar" value="calendar" checked onchange="filterEvents()">
+                    <label for="filter-calendar">일정</label>
+                </div>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="filter-sns" value="sns" checked onchange="filterEvents()">
+                    <label for="filter-sns">SNS</label>
+                </div>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="filter-call" value="call" checked onchange="filterEvents()">
+                    <label for="filter-call">통화</label>
+                </div>
+            </div>
+            
+            <div class="event-list">
+                <h3 id="selectedDateTitle">선택된 날짜의 이벤트</h3>
+                <div id="eventListContainer">
+                    <div class="no-events">날짜를 선택하세요</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-calendar">
+            <div class="calendar-wrapper">
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Event Modal -->
+    <div id="addEventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>이벤트 추가</h2>
+                <button class="close-btn" onclick="closeAddEventModal()">&times;</button>
+            </div>
+            <form id="addEventForm" onsubmit="submitEvent(event)">
+                <div class="form-group">
+                    <label for="eventType">이벤트 유형</label>
+                    <select id="eventType" required>
+                        <option value="email">이메일</option>
+                        <option value="sms">문자</option>
+                        <option value="memo">메모</option>
+                        <option value="calendar">일정</option>
+                        <option value="sns">SNS</option>
+                        <option value="call">통화</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="eventTitle">제목</label>
+                    <input type="text" id="eventTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventContent">내용</label>
+                    <textarea id="eventContent"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="eventDate">날짜 및 시간</label>
+                    <input type="datetime-local" id="eventDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventSender">발신자/보낸 사람</label>
+                    <input type="text" id="eventSender">
+                </div>
+                <div class="form-group">
+                    <label for="eventReceiver">수신자/받는 사람</label>
+                    <input type="text" id="eventReceiver">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddEventModal()">취소</button>
+                    <button type="submit" class="btn btn-primary">저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- FullCalendar & Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    
+    <script>
+        let calendar;
+        let currentUserId = 1; // 실제로는 로그인 시스템과 연동
+        let allEvents = [];
+        let filteredEventTypes = ['email', 'sms', 'memo', 'calendar', 'sns', 'call'];
+        
+        // 이벤트 타입별 색상
+        const eventColors = {
+            email: '#ea4335',
+            sms: '#34a853',
+            memo: '#fbbc04',
+            calendar: '#4285f4',
+            sns: '#9c27b0',
+            call: '#ff6f00'
+        };
+        
+        // 이벤트 타입 한글명
+        const eventTypeNames = {
+            email: '이메일',
+            sms: '문자',
+            memo: '메모',
+            calendar: '일정',
+            sns: 'SNS',
+            call: '통화'
+        };
+        
+        // 캘린더 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            const calendarEl = document.getElementById('calendar');
+            
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'ko',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                buttonText: {
+                    today: '오늘',
+                    month: '월',
+                    week: '주',
+                    day: '일'
+                },
+                editable: true,
+                selectable: true,
+                selectMirror: true,
+                dayMaxEvents: true,
+                weekends: true,
+                
+                dateClick: function(info) {
+                    loadEventsByDate(info.dateStr);
+                },
+                
+                eventClick: function(info) {
+                    showEventDetail(info.event);
+                },
+                
+                datesSet: function(info) {
+                    loadEvents(info.startStr, info.endStr);
+                }
+            });
+            
+            calendar.render();
+            loadTodayStats();
+            
+            // 현재 날짜 설정
+            document.getElementById('eventDate').value = new Date().toISOString().slice(0, 16);
+        });
+        
+        // 이벤트 로드
+        async function loadEvents(startDate, endDate) {
+            try {
+                const response = await fetch(`api.php?action=get_events&user_id=${currentUserId}&start_date=${startDate}&end_date=${endDate}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    allEvents = result.data;
+                    updateCalendarEvents();
+                }
+            } catch (error) {
+                console.error('Error loading events:', error);
+            }
+        }
+        
+        // 캘린더 이벤트 업데이트
+        function updateCalendarEvents() {
+            calendar.removeAllEvents();
+            
+            const filtered = allEvents.filter(event => filteredEventTypes.includes(event.event_type));
+            
+            const calendarEvents = filtered.map(event => ({
+                id: event.event_id,
+                title: event.title,
+                start: event.event_date,
+                backgroundColor: eventColors[event.event_type],
+                borderColor: eventColors[event.event_type],
+                extendedProps: event
+            }));
+            
+            calendar.addEventSource(calendarEvents);
+        }
+        
+        // 특정 날짜의 이벤트 로드
+        async function loadEventsByDate(date) {
+            try {
+                const response = await fetch(`api.php?action=get_events_by_date&user_id=${currentUserId}&date=${date}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayEventList(result.data, date);
+                }
+            } catch (error) {
+                console.error('Error loading events by date:', error);
+            }
+        }
+        
+        // 이벤트 리스트 표시
+        function displayEventList(events, date) {
+            const container = document.getElementById('eventListContainer');
+            const titleEl = document.getElementById('selectedDateTitle');
+            
+            titleEl.textContent = `${date} 이벤트`;
+            
+            if (events.length === 0) {
+                container.innerHTML = '<div class="no-events">이벤트가 없습니다</div>';
+                return;
+            }
+            
+            const filtered = events.filter(event => filteredEventTypes.includes(event.event_type));
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="no-events">필터된 이벤트가 없습니다</div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(event => `
+                <div class="event-item ${event.event_type}" onclick="showEventDetail(${JSON.stringify(event).replace(/"/g, '&quot;')})">
+                    <div>
+                        <span class="event-type-badge ${event.event_type}">${eventTypeNames[event.event_type]}</span>
+                        <div class="event-title">${event.title || '(제목 없음)'}</div>
+                        <div class="event-meta">
+                            ${event.sender ? `보낸 사람: ${event.sender}` : ''}
+                            ${event.receiver ? ` → ${event.receiver}` : ''}
+                        </div>
+                        <div class="event-time">${event.event_time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 오늘 통계 로드
+        async function loadTodayStats() {
+            const today = new Date().toISOString().split('T')[0];
+            try {
+                const response = await fetch(`api.php?action=get_stats&user_id=${currentUserId}&date=${today}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    result.data.forEach(stat => {
+                        const el = document.getElementById(`stat-${stat.event_type}`);
+                        if (el) el.textContent = stat.count;
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // 이벤트 필터
+        function filterEvents() {
+            filteredEventTypes = [];
+            document.querySelectorAll('.filter-checkbox input:checked').forEach(checkbox => {
+                filteredEventTypes.push(checkbox.value);
+            });
+            updateCalendarEvents();
+            
+            // 현재 선택된 날짜가 있으면 다시 로드
+            const selectedDate = calendar.getDate().toISOString().split('T')[0];
+            loadEventsByDate(selectedDate);
+        }
+        
+        // 모달 열기/닫기
+        function openAddEventModal() {
+            document.getElementById('addEventModal').style.display = 'block';
+            document.getElementById('addEventForm').reset();
+            document.getElementById('eventDate').value = new Date().toISOString().slice(0, 16);
+        }
+        
+        function closeAddEventModal() {
+            document.getElementById('addEventModal').style.display = 'none';
+        }
+        
+        // 이벤트 추가
+        async function submitEvent(e) {
+            e.preventDefault();
+            
+            const eventData = {
+                user_id: currentUserId,
+                event_type: document.getElementById('eventType').value,
+                title: document.getElementById('eventTitle').value,
+                content: document.getElementById('eventContent').value,
+                event_date: document.getElementById('eventDate').value,
+                sender: document.getElementById('eventSender').value,
+                receiver: document.getElementById('eventReceiver').value
+            };
+            
+            try {
+                const response = await fetch('api.php?action=add_event', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(eventData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('이벤트가 추가되었습니다!');
+                    closeAddEventModal();
+                    calendar.refetchEvents();
+                    loadTodayStats();
+                } else {
+                    alert('오류: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error adding event:', error);
+                alert('이벤트 추가 중 오류가 발생했습니다.');
+            }
+        }
+        
+        // 이벤트 상세 보기
+        function showEventDetail(event) {
+            const eventData = event.extendedProps || event;
+            alert(`
+이벤트 상세 정보
+
+유형: ${eventTypeNames[eventData.event_type]}
+제목: ${eventData.title || '(제목 없음)'}
+내용: ${eventData.content || '(내용 없음)'}
+${eventData.sender ? '발신자: ' + eventData.sender : ''}
+${eventData.receiver ? '수신자: ' + eventData.receiver : ''}
+            `);
+        }
+        
+        // 모달 외부 클릭시 닫기
+        window.onclick = function(event) {
+            const modal = document.getElementById('addEventModal');
+            if (event.target === modal) {
+                closeAddEventModal();
+            }
+        }
+    </script>
+</body>
+</html>
+<script>
+// Gmail 연동 안내 추가
+window.addEventListener('load', function() {
+    const sidebar = document.querySelector('.sidebar');
+    const gmailInfo = document.createElement('div');
+    gmailInfo.style.cssText = 'background: #e8f5e9; padding: 15px; border-radius: 8px; margin-top: 20px; border-left: 4px solid #34a853;';
+    gmailInfo.innerHTML = `
+        <h4 style="font-size: 14px; color: #2e7d32; margin-bottom: 10px;">📧 Gmail 연동</h4>
+        <p style="font-size: 12px; color: #666; margin-bottom: 10px;">Gmail 이메일을 클릭 한 번으로 가져오세요!</p>
+        <a href="gmail_bookmarklet.php" style="display: inline-block; background: #34a853; color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: 500;">북마클릿 설치하기 →</a>
+    `;
+    
+    const filterSection = sidebar.querySelector('.filter-section');
+    if (filterSection) {
+        filterSection.parentNode.insertBefore(gmailInfo, filterSection);
+    }
+});
+</script>
+<style>
+/* 헤더 스타일 업데이트 */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-signup, .btn-login {
+    padding: 8px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.btn-signup {
+    background: white;
+    color: #4285f4;
+    border: 2px solid white;
+}
+
+.btn-signup:hover {
+    background: transparent;
+    color: white;
+}
+
+.btn-login {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 2px solid white;
+}
+
+.btn-login:hover {
+    background: white;
+    color: #4285f4;
+}
+
+.user-menu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-name {
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.dropdown {
+    position: relative;
+}
+
+.btn-dropdown {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    font-size: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-dropdown:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 45px;
+    background: white;
+    min-width: 180px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border-radius: 8px;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.dropdown-content.show {
+    display: block;
+    animation: fadeIn 0.2s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-content a {
+    color: #333;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    transition: background 0.2s;
+}
+
+.dropdown-content a:hover {
+    background: #f5f5f5;
+}
+</style>
+
+<script>
+// 로그인 상태 확인 및 UI 업데이트
+async function checkAuthStatus() {
+    try {
+        const response = await fetch('auth.php?action=check');
+        const result = await response.json();
+        
+        const authButtons = document.getElementById('authButtons');
+        const userMenu = document.getElementById('userMenu');
+        const userName = document.getElementById('userName');
+        const adminLink = document.getElementById('adminLink');
+        
+        if (result.logged_in && result.user) {
+            // 로그인 상태
+            authButtons.style.display = 'none';
+            userMenu.style.display = 'flex';
+            userName.textContent = result.user.name || result.user.email;
+            
+            // 관리자면 관리자 링크 표시
+            if (result.user.role === 'admin' || result.user.role === 'super_admin') {
+                adminLink.style.display = 'block';
+            }
+            
+            // 전역 사용자 ID 설정
+            currentUserId = result.user.user_id;
+        } else {
+            // 비로그인 상태
+            authButtons.style.display = 'flex';
+            userMenu.style.display = 'none';
+            
+            // 기본 사용자 ID (게스트)
+            currentUserId = 1;
+        }
+    } catch (error) {
+        console.error('Auth check failed:', error);
+        // 에러 시 비로그인 상태로 처리
+        document.getElementById('authButtons').style.display = 'flex';
+        document.getElementById('userMenu').style.display = 'none';
+        currentUserId = 1;
+    }
+}
+
+// 드롭다운 토글
+function toggleDropdown() {
+    const dropdown = document.getElementById('dropdownMenu');
+    dropdown.classList.toggle('show');
+}
+
+// 드롭다운 외부 클릭 시 닫기
+window.addEventListener('click', function(event) {
+    if (!event.target.matches('.btn-dropdown')) {
+        const dropdown = document.getElementById('dropdownMenu');
+        if (dropdown && dropdown.classList.contains('show')) {
+            dropdown.classList.remove('show');
+        }
+    }
+});
+
+// 로그아웃
+async function handleLogout() {
+    try {
+        await fetch('auth.php?action=logout');
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('user');
+        alert('로그아웃되었습니다.');
+        window.location.reload();
+    } catch (error) {
+        console.error('Logout failed:', error);
+        alert('로그아웃 중 오류가 발생했습니다.');
+    }
+}
+
+// 페이지 로드 시 인증 상태 확인
+document.addEventListener('DOMContentLoaded', function() {
+    checkAuthStatus();
+});
+</script>

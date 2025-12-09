@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>아이콘 플레이스홀더</title>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            padding: 2rem;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #4F46E5;
+        }
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .icon-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        canvas {
+            border-radius: 20%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .size {
+            margin-top: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .download-btn {
+            margin-top: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #4F46E5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .download-btn:hover {
+            background: #4338CA;
+        }
+        .info {
+            background: #E0E7FF;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>📱 AI 스케줄러 아이콘</h1>
+    
+    <div class="info">
+        <p><strong>안내:</strong> 아래 아이콘들은 PWA 설치를 위한 플레이스홀더입니다.</p>
+        <p>실제 프로덕션에서는 디자이너가 제작한 고품질 아이콘을 사용하세요.</p>
+        <p>각 아이콘을 다운로드하여 프로젝트 루트에 저장하세요.</p>
+    </div>
+    
+    <div class="icon-grid" id="iconGrid"></div>
+
+    <script>
+        const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+        
+        function drawIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = size;
+            canvas.height = size;
+            
+            // 그라디언트 배경
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#4F46E5');
+            gradient.addColorStop(1, '#6366F1');
+            
+            // 둥근 사각형 배경
+            const radius = size * 0.2;
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, radius);
+            ctx.fill();
+            
+            // 캘린더 아이콘
+            const scale = size / 512;
+            const calX = 100 * scale;
+            const calY = 80 * scale;
+            const calW = 312 * scale;
+            const calH = 290 * scale;
+            
+            // 캘린더 본체
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.beginPath();
+            ctx.roundRect(calX, calY + 60 * scale, calW, calH, 20 * scale);
+            ctx.fill();
+            
+            // 캘린더 헤더
+            ctx.fillStyle = '#E0E7FF';
+            ctx.fillRect(calX, calY + 100 * scale, calW, 40 * scale);
+            
+            // 링
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.roundRect(calX + 60 * scale, calY + 30 * scale, 30 * scale, 50 * scale, 15 * scale);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.roundRect(calX + 222 * scale, calY + 30 * scale, 30 * scale, 50 * scale, 15 * scale);
+            ctx.fill();
+            
+            // 날짜 점들
+            const dates = [
+                { x: 50, y: 180, color: '#4F46E5' },
+                { x: 110, y: 180, color: '#93C5FD' },
+                { x: 170, y: 180, color: '#93C5FD' },
+                { x: 230, y: 180, color: '#93C5FD' },
+                { x: 50, y: 240, color: '#93C5FD' },
+                { x: 110, y: 240, color: '#93C5FD' },
+                { x: 170, y: 240, color: '#10B981' },
+                { x: 230, y: 240, color: '#93C5FD' },
+            ];
+            
+            dates.forEach(date => {
+                ctx.fillStyle = date.color;
+                ctx.beginPath();
+                ctx.arc(calX + date.x * scale, calY + date.y * scale, 12 * scale, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            // AI 배지
+            ctx.fillStyle = '#10B981';
+            ctx.beginPath();
+            ctx.arc(360 * scale, 460 * scale, 60 * scale, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // AI 텍스트
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${48 * scale}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('AI', 360 * scale, 460 * scale);
+        }
+        
+        const iconGrid = document.getElementById('iconGrid');
+        
+        sizes.forEach(size => {
+            const item = document.createElement('div');
+            item.className = 'icon-item';
+            
+            const canvas = document.createElement('canvas');
+            drawIcon(canvas, size);
+            
+            const sizeLabel = document.createElement('div');
+            sizeLabel.className = 'size';
+            sizeLabel.textContent = `${size}×${size}px`;
+            
+            const downloadBtn = document.createElement('button');
+            downloadBtn.className = 'download-btn';
+            downloadBtn.textContent = '다운로드';
+            downloadBtn.onclick = () => {
+                const link = document.createElement('a');
+                link.download = `icon-${size}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            };
+            
+            item.appendChild(canvas);
+            item.appendChild(sizeLabel);
+            item.appendChild(downloadBtn);
+            iconGrid.appendChild(item);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+ // include_once("_db_info.php"); 
+  
+  $page_title="매출 등록"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  
+ if($_POST[mode]=="input"){		//회원가입	시작
+	
+		$mb_id = strtolower($mb_id);
+		$od_datetime = date("Y-m-d H:i:s", time());
+	
+	//유니레벨 뎁스
+	if ($od_chuis==1) {
+		$mbc=sql_fetch("select mb_chu, mb_depth, mb_center from g5_member where mb_id='$mb_id'");
+	}	
+	
+	   $mbcn=sql_fetch("select mb_center from g5_member where mb_id='$mb_id'");
+	   
+	//유니레벨 뎁스
+	//$chu=sql_fetch("select mb_id from g5_member where mb_id='$mb_chu'");
+	//if(!$chu[mb_id]) alert('추천인 아이디를 바르게 입력하세요.');
+	
+	
+	
+	//od_chuis 
+	
+	//회원등록
+	//$mb_depth = $mbu[mb_depth] + 1;
+	//$mb_datetime = date("Y-m-d H:i:s", time());
+	//$mb_chu = $member[mb_id];	
+	//$mb_name='';
+	$mb_id = preg_replace("/\s+/", "", $mb_id);
+	$mb_id = strtolower($mb_id);
+	
+	//if(!$mb_id || !$mb_password || !$mb_chu || !$mb_name ) alert('필수 입력항목을 확인하세요.');
+	
+	$odno=sql_fetch("select max(od_no) as mx from app_order ");
+	$odno_new=$odno[mx]+1;
+	//$od_kum=$od_pum*1100000*$od_pack_num;
+	//$od_pv=$od_pum*1000000*$od_pack_num;
+	if($mb_id){
+
+		//$key="mb_id,       od_datetime,    od_pack,       od_chu,     od_usd,     od_txid,    od_memo,   od_type ";
+		//$value="'$mb_id', '$nowDate',     '$od_pack',    '$od_chu', '$od_dvc',  '$od_txid', '$od_memo', '$od_type' ";
+		$key="mb_id,       od_datetime,    od_pum, 	   od_pack, 	  	od_kum,     od_pv, 	  od_magam,		 od_ipkum,	  mb_center,	   		od_no	  ";
+		$value="'$mb_id', '$od_datetime',  '$od_pum',  '$od_pack_num',  '$od_kum',  '$od_pv', '$od_magam',	'$od_ipkum',  '$mbcn[mb_center]',	'$odno_new'	 ";
+		$query="insert into app_order ($key) values ($value)";
+		$result=sql_query($query,false);
+	}
+	
+	
+	 //추천수당 정상지급
+	
+		// 추천수당 = 데일리2% * $step_rate
+		$sd_kum2 = ($od_pv * 0.1); 		
+		
+		/*
+		//// 추천 보너스 배정 at_sudang3
+		if($mbc[mb_chu]){
+
+			if($sd_kum2 > 0) {
+			
+				$tmrr_date = strtotime($od_datetime.'+1 days'); // 내일
+				$tmrr_date = date('Y-m-d', $tmrr_date);
+				
+				$key="sd_datetime,     mb_id,     		sd_kum,	      bmb_id,    sd_code,    	sd_step,   	 	sd_pack,   	     	od_no 			";
+				$value="'$tmrr_date', '$mbc[mb_chu]',   '$sd_kum2',  '$mb_id',   'refferal',	'$chu_step',	'$od_pack_num',  	'$odno_new'	 ";
+				$query1="insert into app_bns_3 ($key) values ($value)";
+				$result=sql_query($query1,false);
+				if($result){
+					//
+				}
+					
+			}				
+		
+		} */
+	
+	
+	
+	
+	
+	//if($od_magam==1) {
+		
+		include_once('tree_u_update.php');
+	//}
+	
+	alert('매출등록이 완료되었습니다.1'); // 회원등록 실패
+
+} else {
+  
+?>
+
+	<script type="text/javascript">
+		function openCheckIdid(){
+		var mb_id=document.all.mb_id.value;
+		if(mb_id){
+		url="./_join_idcheck_reg_id.php?mb_id="+mb_id;
+		window.open(url,"chkid","width=640,height=480,menubar=no,toolbar=no");
+		}else{
+		alert(<?php echo $LANB[pg5_014];?>"아이디를 입력하세요!");
+		}
+		}
+		function chkForm(){
+		var mb_id=document.all.mb_id.value;
+		if(mb_id==0){
+		alert("ID Check Duplication!");
+		return false;
+		}
+		return true;
+		}
+	</script>
+
+
+	<?php // include_once('index_header.html'); ?>
+ 	<!-- Main content -->
+ 	<section class="content p-1">
+ 		<div class="container-fluid">
+ 			<div class="row">
+ 				<div class="col-4">
+ 					<!-- general form elements -->
+ 					<div class="card card-primary">
+ 						<div class="card-header">
+ 							<h3 class="card-title">휴일 지정 &nbsp;&nbsp;
+								<a href='index_menu_20.html'>
+									<button type="button" class="btn btn-outline-secondary btn-xs"><i class="fa fa-align-justify"></i></button>
+								</a>	
+							</h3>
+ 						</div>
+						
+						<iframe id="embeded-content" name=frm_lvtest src="/bbs/board.php?bo_table=calendar"  width='100%' height='520' scrolling='no' frameborder="0"></iframe>
+						
+						<?php
+							
+							$mb=sql_fetch("select * from g5_member where mb_id='$mb_id'");
+							
+						?>
+
+
+ 						
+ 					</div>
+ 					<!-- /.card -->
+
+ 				</div>
+ 			</div>
+ 		</div><!-- /.container-fluid -->
+ 	</section>
+ 	<!-- /.content -->
+
+	</div>	
+<?php } ?>	
+<?php include_once("index_footer_new.html"); ?>

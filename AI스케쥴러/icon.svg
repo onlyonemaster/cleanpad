@@ -1,0 +1,45 @@
+<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4F46E5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6366F1;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- 배경 -->
+  <rect width="512" height="512" rx="120" fill="url(#grad)"/>
+  
+  <!-- 캘린더 아이콘 -->
+  <g transform="translate(100, 80)">
+    <!-- 캘린더 본체 -->
+    <rect x="0" y="60" width="312" height="290" rx="20" fill="white" opacity="0.95"/>
+    
+    <!-- 캘린더 헤더 -->
+    <rect x="0" y="60" width="312" height="80" rx="20" fill="white"/>
+    <rect x="0" y="100" width="312" height="40" fill="#E0E7FF"/>
+    
+    <!-- 링 -->
+    <rect x="60" y="30" width="30" height="50" rx="15" fill="white"/>
+    <rect x="222" y="30" width="30" height="50" rx="15" fill="white"/>
+    
+    <!-- 날짜 표시 (간단한 점들) -->
+    <circle cx="50" cy="180" r="12" fill="#4F46E5"/>
+    <circle cx="110" cy="180" r="12" fill="#93C5FD"/>
+    <circle cx="170" cy="180" r="12" fill="#93C5FD"/>
+    <circle cx="230" cy="180" r="12" fill="#93C5FD"/>
+    
+    <circle cx="50" cy="240" r="12" fill="#93C5FD"/>
+    <circle cx="110" cy="240" r="12" fill="#93C5FD"/>
+    <circle cx="170" cy="240" r="12" fill="#10B981"/>
+    <circle cx="230" cy="240" r="12" fill="#93C5FD"/>
+    
+    <circle cx="50" cy="300" r="12" fill="#93C5FD"/>
+    <circle cx="110" cy="300" r="12" fill="#93C5FD"/>
+  </g>
+  
+  <!-- AI 표시 -->
+  <g transform="translate(360, 380)">
+    <circle cx="0" cy="0" r="60" fill="#10B981"/>
+    <text x="0" y="10" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="white" text-anchor="middle">AI</text>
+  </g>
+</svg>

@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>쌩얼 올인원 클렌징 드라이 패드 - 물 없이 한 장으로 끝!</title>
+    <meta name="description" content="세안이 귀찮은 당신을 위한 혁명적 클렌징! 물 없이, 세안 없이, 한 장으로 끝나는 올인원 드라이 패드">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="white">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="naver-site-verification" content="naver-site-verification">
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 관리자 버튼 (오른쪽 상단) -->
+    <div class="admin-button-container">
+        <a href="admin_login.html" class="admin-button" title="관리자 페이지">
+            <i class="fas fa-cog"></i>
+            <span>관리자</span>
+        </a>
+    </div>
+
+    <!-- 하단 고정 구매 바 -->
+    <div class="sticky-purchase-bar" id="stickyBar">
+        <div class="container">
+            <div class="sticky-content">
+                <div class="sticky-info">
+                    <span class="sticky-discount">🔥 오늘까지 80% 폭탄세일</span>
+                    <span class="sticky-price">56,000원 (10박스)</span>
+                </div>
+                <button class="sticky-btn" onclick="goToCheckout('10box', 56000)">
+                    지금 구매하기 <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 1: HERO -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    🌙 '쌩얼 자신감'은<br>
+                    이렇게 완성됩니다.
+                </h1>
+                <p class="hero-subtitle">
+                    물 없이, 세안 없이, 한 장으로 끝나는 올인원 클렌징.<br>
+                    지금, 당신의 피부 루틴을 바꿀 새로운 방식.
+                </p>
+                <button class="cta-button pulse" onclick="goToCheckout('1box', 7300)">
+                    <span>구매하기</span>
+                    <i class="fas fa-shopping-cart"></i>
+                </button>
+                
+                <div class="hero-image">
+                    <img src="images/product_main.png" alt="쌩얼 올인원 클렌징 드라이 패드">
+                </div>
+
+                <div class="hero-features">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>물 없이 세안</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>자극 제로</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>올인원 케어</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIDEO SECTION 1: 제품 소개 영상 -->
+    <section class="video-section intro-video fade-in">
+        <div class="container">
+            <h2 class="section-title">물 없이 한 장으로 끝! 쌩얼 클렌징의 비밀</h2>
+            <div class="video-wrapper">
+                <div class="video-container">
+                    <video width="100%" height="100%" controls style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 20px;">
+                        <source src="/videos/product_intro.mp4" type="video/mp4">
+                        당신의 브라우저는 HTML5 비디오를 지원하지 않습니다.
+                    </video>
+                </div>
+            </div>
+            <p class="video-caption">30초 만에 알아보는 드라이 클렌징 혁명</p>
+        </div>
+    </section>
+
+    <!-- SECTION 2: PROBLEM OPENING -->
+    <section class="problem-section fade-in">
+        <div class="container">
+            <h2 class="section-title">당신의 쌩얼은 지쳐 있습니다.</h2>
+            
+            <div class="problem-grid">
+                <div class="problem-card">
+                    <div class="problem-icon">😫</div>
+                    <h3>하루 끝, 세안하기 너무 귀찮죠?</h3>
+                    <p>피곤한 하루 끝에 복잡한 세안 루틴은 부담스럽습니다.</p>
+                </div>
+                
+                <div class="problem-card">
+                    <div class="problem-icon">⏰</div>
+                    <h3>출근 전, 아침 세안에 시간 뺏기죠?</h3>
+                    <p>바쁜 아침, 세안에만 10분을 쓸 수는 없습니다.</p>
+                </div>
+                
+                <div class="problem-card">
+                    <div class="problem-icon">🏃</div>
+                    <h3>헬스장·외출 후 클렌징이 번거롭죠?</h3>
+                    <p>운동 후, 여행 중에는 세안 자체가 어렵습니다.</p>
+                </div>
+            </div>
+
+            <div class="problem-quote">
+                <p>"세안이 귀찮아서 그냥 잔 적 있으신가요?"</p>
+                <span>그러면 피부는 다음날 바로 티 내기 시작합니다.</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: 기존 클렌징 방식의 한계 -->
+    <section class="limitation-section fade-in">
+        <div class="container">
+            <h2 class="section-title">기존 클렌징 방식의 한계</h2>
+            
+            <div class="limitation-grid">
+                <div class="limitation-item">
+                    <div class="limitation-icon">❌</div>
+                    <h3>클렌징 폼</h3>
+                    <ul>
+                        <li>물 필요 + 자극 + 건조</li>
+                        <li>휴대 불편</li>
+                        <li>시간 소요</li>
+                    </ul>
+                </div>
+                
+                <div class="limitation-item">
+                    <div class="limitation-icon">❌</div>
+                    <h3>클렌징 워터</h3>
+                    <ul>
+                        <li>솜 필요 + 자극 + 잔여물</li>
+                        <li>여러 단계 필요</li>
+                        <li>번거로운 과정</li>
+                    </ul>
+                </div>
+                
+                <div class="limitation-item">
+                    <div class="limitation-icon">❌</div>
+                    <h3>습식 패드</h3>
+                    <ul>
+                        <li>마르기 쉬움</li>
+                        <li>이동성 떨어짐</li>
+                        <li>보관 불편</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="gap-message">
+                <p>아무리 좋은 제품이어도 <strong>"매번 챙겨야 하는 방식"</strong>은 지속성이 떨어집니다.</p>
+                <div class="arrow-down">⬇</div>
+                <h3>그래서 '드라이 패드'가 필요한 이유가 생깁니다.</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: NEW SOLUTION -->
+    <section class="solution-section fade-in">
+        <div class="container">
+            <div class="solution-header">
+                <span class="badge">NEW SOLUTION</span>
+                <h2 class="section-title">"드라이 클렌징"</h2>
+                <p class="solution-subtitle">완전히 새로운 클렌징 카테고리</p>
+            </div>
+
+            <div class="solution-content">
+                <div class="solution-image">
+                    <img src="images/product_box1.jpg" alt="쌩얼 드라이 클렌징 패드">
+                </div>
+                
+                <div class="solution-text">
+                    <h3>물 X, 자극 X, 번거로움 X</h3>
+                    <p class="big-text">한 장으로 세안 + 클렌징 + 각질 정리 + 피부결 케어까지.</p>
+                    
+                    <div class="solution-highlights">
+                        <div class="highlight-item">
+                            <i class="fas fa-star"></i>
+                            <span>즉시 사용 가능</span>
+                        </div>
+                        <div class="highlight-item">
+                            <i class="fas fa-star"></i>
+                            <span>어디서나 편리</span>
+                        </div>
+                        <div class="highlight-item">
+                            <i class="fas fa-star"></i>
+                            <span>피부 자극 ZERO</span>
+                        </div>
+                    </div>
+
+                    <blockquote>
+                        "올인원 패드의 진짜 기준은 이제 바뀝니다."
+                    </blockquote>
+
+                    <button class="cta-button" onclick="goToCheckout('4box', 16000)">
+                        <span>지금 체험하기</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: 핵심 기능 4단 설계 -->
+    <section class="features-section fade-in">
+        <div class="container">
+            <h2 class="section-title">4가지 핵심 기능</h2>
+            
+            <div class="features-grid">
+                <!-- 기능 1 -->
+                <div class="feature-box">
+                    <div class="feature-number">01</div>
+                    <h3>"드라이"의 강점</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> 마르지 않음</li>
+                        <li><i class="fas fa-check"></i> 휴대성 최강</li>
+                        <li><i class="fas fa-check"></i> 언제 어디서든 즉시 세안</li>
+                        <li><i class="fas fa-check"></i> 기내·캠핑·운동·오피스 최적화</li>
+                    </ul>
+                </div>
+
+                <!-- 기능 2 -->
+                <div class="feature-box">
+                    <div class="feature-number">02</div>
+                    <h3>자연 유래 저자극 포뮬러</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> 피부과 테스트 완료</li>
+                        <li><i class="fas fa-check"></i> 20가지 유해성분 무첨가</li>
+                        <li><i class="fas fa-check"></i> 민감성도 안전한 클렌징</li>
+                        <li><i class="fas fa-check"></i> EWG 그린등급 원료</li>
+                    </ul>
+                </div>
+
+                <!-- 기능 3 -->
+                <div class="feature-box">
+                    <div class="feature-number">03</div>
+                    <h3>올인원 기능</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> 세안</li>
+                        <li><i class="fas fa-check"></i> 메이크업 제거</li>
+                        <li><i class="fas fa-check"></i> 각질·노폐물 제거</li>
+                        <li><i class="fas fa-check"></i> 피부결 정돈</li>
+                        <li><i class="fas fa-check"></i> 스킨 토너 역할까지</li>
+                    </ul>
+                </div>
+
+                <!-- 기능 4 -->
+                <div class="feature-box">
+                    <div class="feature-number">04</div>
+                    <h3>장벽 강화 기능</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> 세안 직후 당김 ZERO</li>
+                        <li><i class="fas fa-check"></i> 피부결이 매끈해지는 느낌</li>
+                        <li><i class="fas fa-check"></i> 즉각적 진정효과</li>
+                        <li><i class="fas fa-check"></i> 수분막 형성</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: 시각적 증거 -->
+    <section class="evidence-section fade-in">
+        <div class="container">
+            <h2 class="section-title">과학적으로 입증된 효과</h2>
+            
+            <div class="evidence-grid">
+                <div class="evidence-card">
+                    <div class="evidence-number">98%</div>
+                    <p>미세먼지 세정력</p>
+                </div>
+                
+                <div class="evidence-card">
+                    <div class="evidence-number">95%</div>
+                    <p>잔여물 제거</p>
+                </div>
+                
+                <div class="evidence-card">
+                    <div class="evidence-number">0.00</div>
+                    <p>피부 자극도 등급</p>
+                </div>
+                
+                <div class="evidence-card">
+                    <div class="evidence-number">42%</div>
+                    <p>수분 유지력 개선</p>
+                </div>
+            </div>
+
+            <div class="certification-badges">
+                <div class="badge-item">
+                    <i class="fas fa-certificate"></i>
+                    <span>피부과 테스트 완료</span>
+                </div>
+                <div class="badge-item">
+                    <i class="fas fa-leaf"></i>
+                    <span>비건 인증</span>
+                </div>
+                <div class="badge-item">
+                    <i class="fas fa-flask"></i>
+                    <span>저자극 테스트 완료</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIDEO SECTION 2: 사용법 시연 영상 -->
+    <section class="video-section demo-video fade-in">
+        <div class="container">
+            <h2 class="section-title">이렇게 사용하세요! 실제 사용 모습</h2>
+            <div class="video-wrapper">
+                <div class="video-container">
+                    <video width="100%" height="100%" controls style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 20px;">
+                        <source src="/videos/usage_demo.mp4" type="video/mp4">
+                        당신의 브라우저는 HTML5 비디오를 지원하지 않습니다.
+                    </video>
+                </div>
+            </div>
+            <p class="video-caption">누구나 쉽게, 어디서나 빠르게</p>
+            <button class="cta-button" onclick="goToCheckout('3box', 19200)">
+                지금 체험하기 <i class="fas fa-shopping-cart"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- SECTION 7: BEFORE & AFTER -->
+    <section class="before-after-section fade-in">
+        <div class="container">
+            <h2 class="section-title">"어제의 피부와 오늘의 피부가 다릅니다."</h2>
+            
+            <div class="comparison-grid">
+                <div class="comparison-item">
+                    <div class="before">
+                        <span class="label">Before</span>
+                        <p>칙칙함</p>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="after">
+                        <span class="label">After</span>
+                        <p>광채</p>
+                    </div>
+                </div>
+
+                <div class="comparison-item">
+                    <div class="before">
+                        <span class="label">Before</span>
+                        <p>건조함</p>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="after">
+                        <span class="label">After</span>
+                        <p>촉촉함</p>
+                    </div>
+                </div>
+
+                <div class="comparison-item">
+                    <div class="before">
+                        <span class="label">Before</span>
+                        <p>모공 잔여물</p>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="after">
+                        <span class="label">After</span>
+                        <p>클린</p>
+                    </div>
+                </div>
+
+                <div class="comparison-item">
+                    <div class="before">
+                        <span class="label">Before</span>
+                        <p>각질 들뜸</p>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="after">
+                        <span class="label">After</span>
+                        <p>매끈결</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="user-stat">
+                <p>실사용자 <strong>70%</strong>가 <span class="highlight">'세안 대체 가능'</span>이라고 응답</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: 사용 시나리오 -->
+    <section class="scenario-section fade-in">
+        <div class="container">
+            <h2 class="section-title">이럴 때 꼭 필요해요!</h2>
+            
+            <div class="scenario-grid">
+                <div class="scenario-card">
+                    <div class="scenario-icon">🌅</div>
+                    <h3>아침</h3>
+                    <p>세안 대신 한 장으로 끝<br>메이크업 밀착력 ↑</p>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="scenario-icon">🏃</div>
+                    <h3>운동 후</h3>
+                    <p>땀·노폐물 즉각 제거<br>상쾌한 피부</p>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="scenario-icon">🧳</div>
+                    <h3>여행·캠핑</h3>
+                    <p>물 없이 즉시 해결<br>간편한 휴대</p>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="scenario-icon">🛏</div>
+                    <h3>밤 늦은 귀가</h3>
+                    <p>귀찮아도 한 장이면 끝<br>피부 트러블 예방</p>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="scenario-icon">✈️</div>
+                    <h3>기내·이동 중</h3>
+                    <p>장시간 이동 시 리프레시<br>최적의 휴대성</p>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="scenario-icon">💼</div>
+                    <h3>오피스</h3>
+                    <p>점심 후 간편 세안<br>화장 수정 전 필수</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 9: 비교표 -->
+    <section class="comparison-table-section fade-in">
+        <div class="container">
+            <h2 class="section-title">가성비가 아니라 '가치비'가 다릅니다</h2>
+            
+            <div class="table-wrapper">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>항목</th>
+                            <th>클렌징폼</th>
+                            <th>습식패드</th>
+                            <th>클렌징워터</th>
+                            <th class="highlight-col">드라이 클렌징 패드</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>물 필요</td>
+                            <td>O</td>
+                            <td>X</td>
+                            <td>O</td>
+                            <td class="highlight-col"><strong>X</strong></td>
+                        </tr>
+                        <tr>
+                            <td>휴대성</td>
+                            <td>△</td>
+                            <td>△</td>
+                            <td>X</td>
+                            <td class="highlight-col"><strong>최강</strong></td>
+                        </tr>
+                        <tr>
+                            <td>자극도</td>
+                            <td>△</td>
+                            <td>△</td>
+                            <td>△</td>
+                            <td class="highlight-col"><strong>저자극</strong></td>
+                        </tr>
+                        <tr>
+                            <td>기능</td>
+                            <td>세정 1개</td>
+                            <td>세정</td>
+                            <td>세정</td>
+                            <td class="highlight-col"><strong>세정+스킨+각질+결정리</strong></td>
+                        </tr>
+                        <tr>
+                            <td>유지력</td>
+                            <td>O</td>
+                            <td>X</td>
+                            <td>O</td>
+                            <td class="highlight-col"><strong>오래감</strong></td>
+                        </tr>
+                        <tr>
+                            <td>편의성</td>
+                            <td>낮음</td>
+                            <td>보통</td>
+                            <td>낮음</td>
+                            <td class="highlight-col"><strong>최고</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIDEO SECTION 3: 고객 후기 영상 -->
+    <section class="video-section testimonial-video fade-in">
+        <div class="container">
+            <h2 class="section-title">실제 사용자들의 솔직한 후기</h2>
+            <div class="video-wrapper">
+                <div class="video-container">
+                    <video width="100%" height="100%" controls style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 20px;">
+                        <source src="/videos/customer_review.mp4" type="video/mp4">
+                        당신의 브라우저는 HTML5 비디오를 지원하지 않습니다.
+                    </video>
+                </div>
+            </div>
+            <p class="video-caption">"세안이 이렇게 편할 줄 몰랐어요!"</p>
+        </div>
+    </section>
+
+    <!-- SECTION 10: 사용자 후기 -->
+    <section class="reviews-section fade-in">
+        <div class="container">
+            <h2 class="section-title">리얼 사용자 후기</h2>
+            
+            <div class="rating-summary">
+                <div class="rating-number">4.8</div>
+                <div class="stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                </div>
+                <p>2,847개의 리뷰</p>
+            </div>
+
+            <div class="reviews-grid">
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="review-date">2024.11.28</span>
+                    </div>
+                    <p class="review-text">"세안이 귀찮아서 매번 대충 했는데 이제 한 장이면 돼요. 피부도 좋아진 것 같고 정말 편해요!"</p>
+                    <div class="reviewer">김** 님</div>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="review-date">2024.11.25</span>
+                    </div>
+                    <p class="review-text">"운동 후 필수템 됐어요. 피부가 덜 자극돼서 좋아요. 헬스장 갈 때마다 챙겨갑니다!"</p>
+                    <div class="reviewer">박** 님</div>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="review-date">2024.11.22</span>
+                    </div>
+                    <p class="review-text">"여행 갈 때 진짜 편합니다. 올인원이라 파우치가 가벼워짐. 이제 이거 없이는 못 다녀요."</p>
+                    <div class="reviewer">이** 님</div>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="review-date">2024.11.20</span>
+                    </div>
+                    <p class="review-text">"민감성 피부인데 자극 없어서 좋아요. 각질도 정리되고 피부결이 매끄러워졌어요."</p>
+                    <div class="reviewer">최** 님</div>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="review-date">2024.11.18</span>
+                    </div>
+                    <p class="review-text">"아침에 세안 안 하고 이것만 써요. 시간 엄청 절약되고 피부 상태도 더 좋아졌어요."</p>
+                    <div class="reviewer">정** 님</div>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="review-date">2024.11.15</span>
+                    </div>
+                    <p class="review-text">"캠핑 갈 때 이거 하나면 끝! 물 없이도 얼굴이 깔끔해져요. 강추합니다!"</p>
+                    <div class="reviewer">강** 님</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 11: 구매 압박 구간 -->
+    <section class="urgency-section fade-in">
+        <div class="container">
+            <h2 class="section-title">⏰ 오늘 구매해야 하는 이유</h2>
+            
+            <div class="urgency-grid">
+                <div class="urgency-card">
+                    <div class="urgency-icon">🔥</div>
+                    <h3>재고 한정</h3>
+                    <p>이번 생산 수량 <strong>완판 시</strong><br>다음 입고 <span class="highlight">3주 소요</span></p>
+                    <div class="stock-bar">
+                        <div class="stock-fill" style="width: 23%"></div>
+                    </div>
+                    <p class="stock-text">현재 재고 <strong>23%</strong> 남음</p>
+                </div>
+
+                <div class="urgency-card">
+                    <div class="urgency-icon">⏰</div>
+                    <h3>월동준비 65% 폭탄세일</h3>
+                    <p>특별 기획 <strong>65% 할인</strong></p>
+                    <div class="countdown" id="countdown">
+                        <div class="countdown-item">
+                            <span id="hours">00</span>
+                            <small>시간</small>
+                        </div>
+                        <div class="countdown-item">
+                            <span id="minutes">00</span>
+                            <small>분</small>
+                        </div>
+                        <div class="countdown-item">
+                            <span id="seconds">00</span>
+                            <small>초</small>
+                        </div>
+                    </div>
+                    <p class="urgency-text">오늘 자정 마감</p>
+                </div>
+
+                <div class="urgency-card">
+                    <div class="urgency-icon">💰</div>
+                    <h3>가격 대비 효과</h3>
+                    <p><strong>1장당 233원</strong></p>
+                    <p class="comparison-text">1회 폼클렌징 가격보다 저렴한 세안</p>
+                    <p class="benefit-text">오늘 안 사면,<br>내일 다시 <span class="highlight">정가로 돌아갑니다.</span></p>
+                </div>
+            </div>
+
+            <button class="cta-button large pulse" onclick="goToCheckout('10box', 32000)">
+                <span>지금 특별가로 구매하기</span>
+                <i class="fas fa-bolt"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- SECTION 12: 최종 구매 섹션 -->
+    <section class="final-purchase-section fade-in">
+        <div class="container">
+            <h2 class="section-title">🌕 당신의 쌩얼 루틴, 오늘 바꿔보세요.</h2>
+            <p class="section-subtitle">하루 한 장이면 충분합니다.<br>피부가 달라지고, 삶이 편해지는 경험.</p>
+            
+            <div class="product-image-final">
+                <img src="images/product_box2.jpg" alt="쌩얼 클렌징 드라이 패드 - 모든 패키지">
+            </div>
+
+            <div class="package-grid">
+                <!-- 패키지 1 -->
+                <div class="package-card">
+                    <div class="package-badge">입문용</div>
+                    <h3>1박스</h3>
+                    <p class="package-desc">24매 (약 1개월 사용)</p>
+                    <div class="price-box">
+                        <span class="original-price">16,000원</span>
+                        <span class="sale-price">7,200원</span>
+                        <span class="discount-badge">55% OFF</span>
+                    </div>
+                    <ul class="package-benefits">
+                        <li><i class="fas fa-check"></i> 배송비 2,500원</li>
+                        <li><i class="fas fa-check"></i> 1장당 300원</li>
+                        <li><i class="fas fa-check"></i> 최종금액 9,700원</li>
+                    </ul>
+                    <button class="package-button" onclick="goToCheckout('1box', 9700)">
+                        구매하기
+                    </button>
+                </div>
+
+                <!-- 패키지 2 - 인기 -->
+                <div class="package-card popular">
+                    <div class="package-badge popular-badge">🔥 BEST</div>
+                    <h3>3박스</h3>
+                    <p class="package-desc">72매 (약 3개월 사용)</p>
+                    <div class="price-box">
+                        <span class="original-price">48,000원</span>
+                        <span class="sale-price">19,200원</span>
+                        <span class="discount-badge">60% OFF</span>
+                    </div>
+                    <ul class="package-benefits">
+                        <li><i class="fas fa-check"></i> 무료배송</li>
+                        <li><i class="fas fa-check"></i> 1개당 6,500원</li>
+
+                    </ul>
+                    <button class="package-button popular-button" onclick="goToCheckout('3box', 19200)">
+                        지금 구매하기
+                    </button>
+                </div>
+
+                <!-- 패키지 3 -->
+                <div class="package-card">
+                    <div class="package-badge">최대할인</div>
+                    <h3>10박스</h3>
+                    <p class="package-desc">240매 (약 8개월 사용)</p>
+                    <div class="price-box">
+                        <span class="original-price">160,000원</span>
+                        <span class="sale-price">56,000원</span>
+                        <span class="discount-badge">65% OFF</span>
+                    </div>
+                    <ul class="package-benefits">
+                        <li><i class="fas fa-check"></i> 무료배송</li>
+                        <li><i class="fas fa-check"></i> 1개당 5,600원</li>
+
+                    </ul>
+                    <button class="package-button" onclick="goToCheckout('10box', 56000)">
+                        구매하기
+                    </button>
+                </div>
+            </div>
+
+            <div class="purchase-benefits">
+                <div class="benefit-item">
+                    <i class="fas fa-truck"></i>
+                    <span>4박스 이상 무료배송</span>
+                </div>
+                <div class="benefit-item">
+                    <i class="fas fa-undo"></i>
+                    <span>30일 환불 보장</span>
+                </div>
+                <div class="benefit-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>100% 정품 보장</span>
+                </div>
+                <div class="benefit-item">
+                    <i class="fas fa-headset"></i>
+                    <span>24시간 고객지원</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 13: 리마인더 -->
+    <section class="reminder-section fade-in">
+        <div class="container">
+            <div class="reminder-box">
+                <h2>"수량이 부족할 수 있습니다."</h2>
+                <p>지금 구매하면 <strong>'오늘 출고'</strong> 가능합니다.</p>
+                <button class="cta-button large" onclick="goToCheckout('4box', 16000)">
+                    <span>지금 바로 구매하기</span>
+                    <i class="fas fa-shipping-fast"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>쌩얼 (SANG-UL)</h3>
+                    <p>물 없이 한 장으로 끝나는<br>올인원 클렌징 혁명</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>고객센터</h4>
+                    <p>Tel: 02-500-8088</p>
+                    <p>Email: help@powerfulx.com</p>
+                    <p>평일 09:00 - 18:00</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>회사정보</h4>
+                    <p>(주)파워풀엑스</p>
+                    <p>대표: 박인철</p>
+                    <p>사업자등록번호: 261-81-21313</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>주소</h4>
+                    <p>서울특별시 강남구 논현로115길 13<br>(논현동, 파워풀엑스빌딩)</p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>COPYRIGHT © (주)파워풀엑스 Corp ALL RIGHTS RESERVED</p>
+                <div class="footer-links">
+                    <a href="#">이용약관</a>
+                    <a href="#"><strong>개인정보처리방침</strong></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/track_click.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#4F46E5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AI 스케줄러">
+    <meta name="description" content="통화녹음 AI 요약과 스마트 일정관리">
+    
+    <!-- PWA 설정 -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- 아이콘 -->
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    
+    <!-- 스타일 -->
+    <style>
+        /* 긴급 모바일 수정 - 모든 기기에 적용 */
+        * {
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+        }
+        
+        html {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+            padding: 0;
+            display: block;
+            visibility: visible;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        
+        .app-main {
+            flex: 1;
+            width: 100%;
+            display: block;
+            visibility: visible;
+            margin-top: 60px;
+            margin-bottom: 70px;
+            padding: 1rem;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        
+        .page {
+            display: none;
+            width: 100%;
+        }
+        
+        .page.active {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* 모바일 전용 강화 */
+        @media (max-width: 767px) {
+            .page.active,
+            .page.active * {
+                visibility: visible !important;
+            }
+            
+            #calendar-view,
+            .calendar-view,
+            .page-header,
+            .view-switcher,
+            .calendar-controls {
+                display: block !important;
+                visibility: visible !important;
+            }
+        }
+        
+        /* 통화녹음/회의록 버튼 박스 크기 최적화 */
+        .recording-actions,
+        .meeting-actions {
+            display: inline-flex !important;
+            width: auto !important;
+            max-width: 100% !important;
+            gap: 0.35rem !important;
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+        }
+    </style>
+    <link rel="stylesheet" href="css/style.css?v=20251208-4">
+<link rel="stylesheet" href="css/file-upload-styles.css?v=20251208-6">
+    
+    <!-- 폰트 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
+    <title>AI 스케줄러</title>
+</head>
+<body>
+    <!-- 설치 프롬프트 배너 -->
+    <div id="install-prompt" class="install-prompt hidden">
+        <div class="install-prompt-content">
+            <i class="fas fa-mobile-alt"></i>
+            <div class="install-prompt-text">
+                <h3>홈 화면에 추가</h3>
+                <p>앱처럼 빠르게 접근하세요</p>
+            </div>
+            <button id="install-button" class="btn-install">설치</button>
+            <button id="install-close" class="btn-close-prompt">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 로딩 스피너 -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p id="loading-text" style="color: white; margin-top: 1rem; font-size: 14px;"></p>
+    </div>
+    
+
+
+    <!-- 메인 컨테이너 -->
+    <div class="app-container">
+        <!-- 헤더 -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">
+                    <i class="fas fa-calendar-check"></i>
+                    AI 스케줄러
+                </h1>
+                <div class="header-actions">
+                    <button id="notification-btn" class="icon-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge" id="notification-badge">0</span>
+                    </button>
+                    <button id="menu-btn" class="icon-btn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="app-main">
+            <!-- 캘린더 페이지 -->
+            <div id="calendar-page" class="page active">
+                <!-- 캘린더 헤더 -->
+                <div class="calendar-header-section">
+                    <div class="calendar-title-row">
+                        <h2 class="calendar-title">캘린더</h2>
+                        <div class="view-switcher">
+                            <button class="view-btn active" data-view="month">
+                                <i class="fas fa-calendar"></i>
+                                <span>월간</span>
+                            </button>
+                            <button class="view-btn" data-view="week">
+                                <i class="fas fa-calendar-week"></i>
+                                <span>주간</span>
+                            </button>
+                            <button class="view-btn" data-view="day">
+                                <i class="fas fa-calendar-day"></i>
+                                <span>일간</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="calendar-controls">
+                        <button id="prev-period" class="nav-btn">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <h3 id="current-period">2024년 1월</h3>
+                        <button id="next-period" class="nav-btn">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <button id="today-btn" class="btn-today">오늘</button>
+                    </div>
+                </div>
+                
+                <div id="calendar-view" class="calendar-view">
+                    <!-- 캘린더가 여기에 동적으로 생성됩니다 -->
+                </div>
+            </div>
+
+            <!-- 통화녹음 페이지 -->
+            <div id="recordings-page" class="page">
+                <div class="page-header">
+                    <h2>통화녹음</h2>
+                    <button id="upload-recording-btn" class="btn-primary">
+                        <i class="fas fa-upload"></i> 녹음 업로드
+                    </button>
+                </div>
+                
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="recording-search" placeholder="녹음 파일 검색...">
+                </div>
+                
+                <div id="recordings-list" class="recordings-list">
+                    <!-- 녹음 목록이 여기에 표시됩니다 -->
+                </div>
+            </div>
+
+            <!-- 회의록 페이지 -->
+            <div id="meetings-page" class="page">
+                <div class="page-header">
+                    <h2>회의록</h2>
+                    <div class="header-actions">
+                        <button id="quick-recording-btn" class="btn-secondary">
+                            <i class="fas fa-microphone"></i> 회의 녹음
+                        </button>
+                        <button id="new-meeting-btn" class="btn-primary">
+                            <i class="fas fa-plus"></i> 새 회의록
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="meeting-search" placeholder="회의록 검색...">
+                </div>
+                
+                <div id="meetings-list" class="meetings-list">
+                    <!-- 회의록 목록이 여기에 표시됩니다 -->
+                </div>
+            </div>
+
+            <!-- 약속 리스트 페이지 -->
+            <div id="tasks-page" class="page">
+                <div class="page-header">
+                    <h2>약속 리스트</h2>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">
+                            전체 <span class="count">0</span>
+                        </button>
+                        <button class="filter-btn" data-filter="pending">
+                            대기 <span class="count">0</span>
+                        </button>
+                        <button class="filter-btn" data-filter="completed">
+                            완료 <span class="count">0</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="tasks-list" class="tasks-list">
+                    <!-- 약속 목록이 여기에 표시됩니다 -->
+                </div>
+            </div>
+
+            <!-- 메모장 페이지 -->
+            <div id="memos-page" class="page">
+                <div class="page-header">
+                    <h2>메모장</h2>
+                    <button id="new-memo-btn" class="btn-primary">
+                        <i class="fas fa-plus"></i> 새 메모
+                    </button>
+                </div>
+                
+                <div class="memo-filters">
+                    <button class="filter-btn active" data-filter="all">
+                        <i class="fas fa-th"></i> 전체
+                    </button>
+                    <button class="filter-btn" data-filter="일반">
+                        <i class="fas fa-sticky-note"></i> 일반
+                    </button>
+                    <button class="filter-btn" data-filter="업무">
+                        <i class="fas fa-briefcase"></i> 업무
+                    </button>
+                    <button class="filter-btn" data-filter="개인">
+                        <i class="fas fa-user"></i> 개인
+                    </button>
+                    <button class="filter-btn" data-filter="아이디어">
+                        <i class="fas fa-lightbulb"></i> 아이디어
+                    </button>
+                </div>
+                
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="memo-search" placeholder="메모 검색...">
+                </div>
+                
+                <div id="memos-grid" class="memos-grid">
+                    <!-- 메모 카드들이 여기에 표시됩니다 -->
+                </div>
+            </div>
+
+            <!-- 결제 페이지 -->
+            <div id="pricing-page" class="page">
+                <div class="page-header">
+                    <h2>요금제</h2>
+                </div>
+                
+                <div class="pricing-intro">
+                    <p>AI 스케줄러로 더 스마트한 일정관리를 시작하세요</p>
+                </div>
+                
+                <div class="pricing-cards">
+                    <!-- 무료 체험 -->
+                    <div class="pricing-card trial">
+                        <div class="card-badge">14일 무료</div>
+                        <h3>무료 체험</h3>
+                        <div class="price">
+                            <span class="amount">₩0</span>
+                        </div>
+                        <ul class="features">
+                            <li><i class="fas fa-check"></i> 14일간 무료 사용</li>
+                            <li><i class="fas fa-check"></i> AI 토큰 5,000 토큰</li>
+                            <li><i class="fas fa-check"></i> 파일 업로드 200MB</li>
+                            <li><i class="fas fa-check"></i> 회의녹음 저장 2시간</li>
+                            <li><i class="fas fa-check"></i> 통화내용 자동 요약</li>
+                            <li><i class="fas fa-check"></i> 캘린더 자동 연동</li>
+                            <li><i class="fas fa-check"></i> 알림 기능</li>
+                            <li><i class="fas fa-check"></i> 문자 전송 기능</li>
+                        </ul>
+                        <button class="btn-select">시작하기</button>
+                    </div>
+
+                    <!-- 베이직 -->
+                    <div class="pricing-card">
+                        <h3>베이직</h3>
+                        <div class="price">
+                            <span class="amount">₩9,900</span>
+                            <span class="period">/월</span>
+                        </div>
+                        <ul class="features">
+                            <li><i class="fas fa-check"></i> 무료 체험의 모든 기능</li>
+                            <li><i class="fas fa-check"></i> AI 토큰 20,000 토큰</li>
+                            <li><i class="fas fa-check"></i> 파일 업로드 1GB</li>
+                            <li><i class="fas fa-check"></i> 회의녹음 저장 10시간</li>
+                        </ul>
+                        <button class="btn-select">선택하기</button>
+                    </div>
+
+                    <!-- 프로 -->
+                    <div class="pricing-card popular">
+                        <div class="card-badge popular-badge">인기</div>
+                        <h3>프로</h3>
+                        <div class="price">
+                            <span class="amount">₩19,900</span>
+                            <span class="period">/월</span>
+                        </div>
+                        <ul class="features">
+                            <li><i class="fas fa-check"></i> 베이직의 모든 기능</li>
+                            <li><i class="fas fa-check"></i> AI 토큰 100,000 토큰</li>
+                            <li><i class="fas fa-check"></i> 파일 업로드 5GB</li>
+                            <li><i class="fas fa-check"></i> 회의녹음 저장 50시간</li>
+                            <li><i class="fas fa-check"></i> 회의록 AI 자동 요약</li>
+                        </ul>
+                        <button class="btn-select primary">선택하기</button>
+                    </div>
+
+                    <!-- 프리미엄 -->
+                    <div class="pricing-card premium">
+                        <h3>프리미엄</h3>
+                        <div class="price">
+                            <span class="amount">₩29,000</span>
+                            <span class="period">/월</span>
+                        </div>
+                        <ul class="features">
+                            <li><i class="fas fa-check"></i> 프로의 모든 기능</li>
+                            <li><i class="fas fa-check"></i> AI 토큰 300,000 토큰</li>
+                            <li><i class="fas fa-check"></i> 파일 업로드 20GB</li>
+                            <li><i class="fas fa-check"></i> 회의녹음 저장 200시간</li>
+                            <li><i class="fas fa-check"></i> 우선 고객 지원</li>
+                            <li><i class="fas fa-check"></i> 무제한 알림</li>
+                        </ul>
+                        <button class="btn-select">선택하기</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 설정 페이지 -->
+            <div id="settings-page" class="page">
+                <div class="page-header">
+                    <h2>설정</h2>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>알림 설정</h3>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="enable-notifications" checked>
+                            <span>알림 활성화</span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            미리 알림 시간
+                            <select id="reminder-time">
+                                <option value="5">5분 전</option>
+                                <option value="10">10분 전</option>
+                                <option value="15" selected>15분 전</option>
+                                <option value="30">30분 전</option>
+                                <option value="60">1시간 전</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>앱 정보</h3>
+                    <div class="setting-item">
+                        <p>버전: 1.0.0</p>
+                        <p>오프라인 모드 지원</p>
+                        <button id="clear-cache-btn" class="btn-secondary">캐시 삭제</button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>PWA 설치</h3>
+                    <div class="setting-item">
+                        <p>홈 화면에 AI 스케줄러를 추가하면 앱처럼 사용할 수 있습니다.</p>
+                        <button id="trigger-install-btn" class="btn-primary">
+                            <i class="fas fa-download"></i> 홈 화면에 추가
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 하단 네비게이션 -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="calendar">
+                <i class="fas fa-calendar-alt"></i>
+                <span>캘린더</span>
+            </button>
+            <button class="nav-item" data-page="recordings">
+                <i class="fas fa-microphone"></i>
+                <span>통화녹음</span>
+            </button>
+            <button class="nav-item" data-page="meetings">
+                <i class="fas fa-file-alt"></i>
+                <span>회의록</span>
+            </button>
+            <button class="nav-item" data-page="tasks">
+                <i class="fas fa-tasks"></i>
+                <span>약속</span>
+            </button>
+            <button class="nav-item" data-page="memos">
+                <i class="fas fa-sticky-note"></i>
+                <span>메모</span>
+            </button>
+            <button class="nav-item" data-page="pricing">
+                <i class="fas fa-crown"></i>
+                <span>요금제</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- 약속 상세 모달 -->
+    <!-- 일정 추가/수정 모달 -->
+    <div id="add-event-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="event-modal-title">일정 추가</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="event-form">
+                    <input type="hidden" id="event-id">
+                    
+                    <div class="form-group">
+                        <label for="event-title">제목 *</label>
+                        <input type="text" id="event-title" placeholder="일정 제목을 입력하세요" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-date">날짜 *</label>
+                        <input type="date" id="event-date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-time">시간</label>
+                        <input type="time" id="event-time">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-location">장소</label>
+                        <input type="text" id="event-location" placeholder="장소를 입력하세요">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-description">설명</label>
+                        <textarea id="event-description" rows="4" placeholder="일정에 대한 설명을 입력하세요"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-contact">연락처</label>
+                        <input type="tel" id="event-contact" placeholder="010-0000-0000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-contact-name">연락처 이름</label>
+                        <input type="text" id="event-contact-name" placeholder="이름">
+                    </div>
+                    
+                    <!-- 파일 업로드 영역 -->
+                    <div class="form-group">
+                        <label>파일 첨부</label>
+                        <div class="file-upload-area">
+                            <input type="file" id="event-file-input" multiple accept="*/*">
+                            <button type="button" class="btn-file-upload" onclick="document.getElementById('event-file-input').click()">
+                                <i class="fas fa-paperclip"></i>
+                                파일 선택
+                            </button>
+                            <span class="file-info">최대 5MB, 여러 파일 선택 가능</span>
+                        </div>
+                        
+                        <!-- 기존 파일 목록 -->
+                        <div id="event-existing-files" class="uploaded-files-list"></div>
+                        
+                        <!-- 새 파일 미리보기 -->
+                        <div id="event-new-files-preview"></div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary modal-close">취소</button>
+                        <button type="submit" class="btn-primary">저장</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div id="appointment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>약속 상세</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="appointment-detail">
+                <!-- 약속 상세 내용 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 녹음 업로드 모달 -->
+    <div id="upload-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>통화녹음 업로드</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="upload-form">
+                    <div class="form-group">
+                        <label>녹음 파일 (MP3, WAV, M4A)</label>
+                        <input type="file" id="recording-file" required style="display: none;">
+                        <button type="button" id="select-file-btn" class="btn-secondary" style="width: 100%; margin-bottom: 0.5rem;">
+                            <i class="fas fa-folder-open"></i> 기존 파일 선택
+                        </button>
+                        <div id="selected-file-name" style="padding: 0.75rem; background: #f0f0f0; border-radius: 6px; font-size: 0.875rem; color: #666; display: none;">
+                            <i class="fas fa-file-audio"></i> <span id="file-name-text">파일을 선택하세요</span>
+                        </div>
+                        
+                        <!-- 삼성폰 녹음 파일 안내 -->
+                        <details style="margin-top: 0.75rem; padding: 0.75rem; background: #e3f2fd; border-left: 4px solid #2196f3; border-radius: 6px;">
+                            <summary style="cursor: pointer; font-weight: 600; color: #1976d2; font-size: 0.875rem;">
+                                📱 삼성/통화 녹음 파일을 못 찾으시나요? (클릭)
+                            </summary>
+                            <div style="margin-top: 0.75rem; font-size: 0.8rem; line-height: 1.6; color: #555;">
+                                <!-- 중요 공지 -->
+                                <div style="margin-bottom: 1rem; padding: 0.75rem; background: #fff8e1; border: 2px solid #ffa726; border-radius: 6px;">
+                                    <p style="margin: 0; color: #e65100; font-weight: 600; font-size: 0.85rem;">
+                                        ⚠️ <strong>중요:</strong> 삼성 녹음 앱의 "공유" 기능으로는 웹 앱으로 직접 전달이 불가능합니다!
+                                    </p>
+                                    <p style="margin: 0.5rem 0 0 0; color: #666; font-size: 0.75rem;">
+                                        → 공유 목록에 네이티브 앱(카카오톡, Gmail 등)만 나타나며, 웹 앱은 표시되지 않습니다.<br>
+                                        → 아래 방법으로 <strong>파일을 다운로드 폴더에 저장</strong>한 후 업로드하세요!
+                                    </p>
+                                </div>
+                                
+                                <p style="margin-bottom: 0.5rem;"><strong>✨ 빠른 방법 (추천):</strong></p>
+                                <ol style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                                    <li>삼성 <strong>"녹음"</strong> 앱 열기</li>
+                                    <li>업로드할 파일 길게 누르기</li>
+                                    <li><strong>공유(⋮)</strong> 또는 <strong>보내기</strong> 클릭</li>
+                                    <li><strong>"파일로 저장"</strong> 또는 <strong>"Google Drive"</strong> 선택</li>
+                                    <li><strong>"다운로드"</strong> 폴더에 저장</li>
+                                    <li>여기 돌아와서 "기존 파일 선택" 클릭</li>
+                                    <li>파일 선택기에서 <strong>"최근"</strong> 또는 <strong>"다운로드"</strong> 선택</li>
+                                </ol>
+                                
+                                <p style="margin-top: 0.75rem; margin-bottom: 0.5rem;"><strong>🔍 대안 방법:</strong></p>
+                                <ol style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                                    <li><strong>"내 파일"</strong> 앱 열기</li>
+                                    <li><strong>"Recordings"</strong> 또는 <strong>"Voice Recorder"</strong> 폴더 찾기</li>
+                                    <li>파일을 <strong>"다운로드"</strong> 폴더로 복사/이동</li>
+                                    <li>여기서 "기존 파일 선택"으로 업로드</li>
+                                </ol>
+                                
+                                <p style="margin-top: 0.75rem; padding: 0.5rem; background: #fff3cd; border-radius: 4px; font-size: 0.75rem;">
+                                    💡 <strong>팁:</strong> 파일 선택기에서 <strong>"오디오"</strong> 또는 <strong>"최근"</strong> 탭을 확인하세요!
+                                </p>
+                                
+                                <p style="margin-top: 0.75rem; padding: 0.5rem; background: #e8f5e9; border-radius: 4px; font-size: 0.75rem;">
+                                    ⚡ <strong>더 빠른 방법:</strong> 통화가 아닌 회의/메모는 <strong>"회의록" 탭의 "회의 녹음"</strong> 기능을 사용하면 파일 저장 없이 바로 녹음+AI 분석이 가능합니다!
+                                </p>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="form-group">
+                        <label>제목</label>
+                        <input type="text" id="recording-title" placeholder="녹음 제목을 입력하세요">
+                    </div>
+                    <div class="form-group">
+                        <label>상대방 이름</label>
+                        <input type="text" id="contact-name" placeholder="예: 홍길동">
+                    </div>
+                    <div class="form-group">
+                        <label>연락처</label>
+                        <input type="tel" id="contact-phone" placeholder="010-1234-5678">
+                    </div>
+                    <div class="form-group">
+                        <label>통화 내용 요약 (선택)</label>
+                        <textarea id="recording-summary" rows="3" placeholder="예: 12월 25일 오후 3시에 강남역 카페에서 만나기로 했습니다.&#10;&#10;💡 약속 정보가 포함되면 자동으로 캘린더에 추가됩니다!" style="resize: vertical; font-family: inherit;"></textarea>
+                        <small style="color: #666; font-size: 0.8rem; margin-top: 0.25rem; display: block;">통화 내용을 간단히 입력하면 AI가 약속을 자동으로 추출합니다.</small>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary modal-close">취소</button>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-upload"></i> 업로드 및 AI 분석
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 녹음 파일 선택 모달 -->
+    <div id="recording-select-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>녹음 파일 선택</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="existing-recordings-list" class="existing-recordings-list">
+                    <div style="margin-bottom: 1rem;">
+                        <button id="select-new-file-btn" class="btn-primary" style="width: 100%; padding: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                            <i class="fas fa-upload"></i>
+                            <span>새 파일 업로드</span>
+                        </button>
+                    </div>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="recording-search-modal" placeholder="녹음 검색...">
+                    </div>
+                    <div id="recording-items-list" class="recording-items-list">
+                        <!-- 녹음 목록이 여기에 표시됩니다 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 빠른 녹음 모달 -->
+    <div id="quick-recording-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>회의 녹음</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 3rem 2rem;">
+                <div id="recording-status" class="recording-status">
+                    <div class="recording-icon">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                    <h3 id="recording-title">녹음 준비 중...</h3>
+                    <div id="recording-timer" class="recording-timer">00:00</div>
+                    <div id="recording-controls" class="recording-controls">
+                        <button id="quick-start-recording" class="btn-primary btn-large">
+                            <i class="fas fa-circle"></i> 녹음 시작
+                        </button>
+                    </div>
+                    <div id="recording-actions" class="recording-actions hidden">
+                        <button id="quick-stop-recording" class="btn-danger btn-large">
+                            <i class="fas fa-stop"></i> 녹음 중지
+                        </button>
+                    </div>
+                    <div id="recording-complete" class="recording-complete hidden">
+                        <p>녹음이 저장되었습니다.</p>
+                        <button id="generate-ai-summary" class="btn-primary">
+                            <i class="fas fa-magic"></i> AI 요약 생성
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 회의록 작성 모달 -->
+    <div id="meeting-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>회의록 작성</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="meeting-form">
+                    <div class="form-group">
+                        <label>회의 제목</label>
+                        <input type="text" id="meeting-title" placeholder="회의 제목" required>
+                    </div>
+                    <div class="form-group">
+                        <label>회의 날짜</label>
+                        <input type="datetime-local" id="meeting-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>참석자</label>
+                        <input type="text" id="meeting-participants" placeholder="홍길동, 김철수, ...">
+                    </div>
+                    <div class="form-group">
+                        <label>녹음 파일 (선택)</label>
+                        <input type="file" id="meeting-recording" style="display: none;">
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <button type="button" id="select-meeting-file-btn" class="btn-secondary" style="flex: 1; min-width: 150px;">
+                                <i class="fas fa-folder-open"></i> 기존 파일 선택
+                            </button>
+                            <button type="button" id="start-recording-btn" class="btn-secondary" style="flex: 1; min-width: 150px;">
+                                <i class="fas fa-microphone"></i> 새로 녹음하기
+                            </button>
+                        </div>
+                        <div id="selected-meeting-file-name" style="padding: 0.75rem; background: #f0f0f0; border-radius: 6px; font-size: 0.875rem; color: #666; display: none; margin-top: 0.5rem;">
+                            <i class="fas fa-file-audio"></i> <span id="meeting-file-name-text">파일을 선택하세요</span>
+                        </div>
+                        
+                        <!-- 파일 찾기 도움말 -->
+                        <details style="margin-top: 0.75rem; padding: 0.75rem; background: #f3e5f5; border-left: 4px solid #9c27b0; border-radius: 6px;">
+                            <summary style="cursor: pointer; font-weight: 600; color: #7b1fa2; font-size: 0.875rem;">
+                                💡 녹음 파일을 못 찾으시나요? (클릭)
+                            </summary>
+                            <div style="margin-top: 0.75rem; font-size: 0.8rem; line-height: 1.6; color: #555;">
+                                <!-- 중요 공지 -->
+                                <div style="margin-bottom: 1rem; padding: 0.75rem; background: #fff8e1; border: 2px solid #ffa726; border-radius: 6px;">
+                                    <p style="margin: 0; color: #e65100; font-weight: 600; font-size: 0.85rem;">
+                                        ⚠️ <strong>중요:</strong> 삼성 녹음 앱의 "공유" 기능으로는 웹 앱으로 직접 전달이 불가능합니다!
+                                    </p>
+                                    <p style="margin: 0.5rem 0 0 0; color: #666; font-size: 0.75rem;">
+                                        → 공유 목록에 네이티브 앱(카카오톡, Gmail 등)만 나타나며, 웹 앱은 표시되지 않습니다.
+                                    </p>
+                                </div>
+                                
+                                <p style="margin-bottom: 0.5rem;"><strong>✨ 삼성 녹음 앱 파일 업로드 방법:</strong></p>
+                                <ol style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                                    <li>삼성 <strong>"녹음"</strong> 앱 열기</li>
+                                    <li>파일 길게 누르기 → <strong>공유</strong> 클릭</li>
+                                    <li><strong>"파일로 저장"</strong> 선택</li>
+                                    <li><strong>"다운로드"</strong> 폴더에 저장</li>
+                                    <li>여기서 "기존 파일 선택" 클릭</li>
+                                    <li>파일 선택기에서 <strong>"최근"</strong> 또는 <strong>"다운로드"</strong> 선택</li>
+                                </ol>
+                                
+                                <p style="margin-top: 0.75rem; padding: 0.5rem; background: #e8f5e9; border-radius: 4px; font-size: 0.75rem;">
+                                    ⚡ <strong>더 쉬운 방법:</strong> 위의 <strong>"새로 녹음하기"</strong> 버튼을 클릭하면 파일 저장 없이 바로 녹음+AI 분석이 가능합니다!
+                                </p>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="form-group">
+                        <label>회의 내용</label>
+                        <textarea id="meeting-content" rows="6" placeholder="회의 내용을 입력하세요..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>파일 첨부</label>
+                        <input type="file" id="meeting-files" multiple accept="image/*,.pdf,.ppt,.pptx,.doc,.docx">
+                        <small>이미지, PDF, PPT, DOC 파일 지원</small>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary modal-close">취소</button>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> 저장
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 알림 패널 -->
+    <div id="notification-panel" class="notification-panel">
+        <div class="panel-header">
+            <h3>알림</h3>
+            <button class="panel-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="panel-body" id="notifications-list">
+            <!-- 알림 목록 -->
+        </div>
+    </div>
+
+    <!-- 사이드 메뉴 -->
+    <div id="side-menu" class="side-menu">
+        <div class="menu-header">
+            <h3>메뉴</h3>
+            <button class="menu-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <nav class="menu-nav">
+            <a href="#" data-page="calendar"><i class="fas fa-calendar-alt"></i> 캘린더</a>
+            <a href="#" data-page="recordings"><i class="fas fa-microphone"></i> 통화녹음</a>
+            <a href="#" data-page="meetings"><i class="fas fa-file-alt"></i> 회의록</a>
+            <a href="#" data-page="tasks"><i class="fas fa-tasks"></i> 약속 리스트</a>
+            <a href="#" data-page="memos"><i class="fas fa-sticky-note"></i> 메모장</a>
+            <a href="#" data-page="pricing"><i class="fas fa-crown"></i> 요금제</a>
+            <a href="#" data-page="settings"><i class="fas fa-cog"></i> 설정</a>
+        </nav>
+    </div>
+
+    <!-- 메모 작성 모달 -->
+    <div id="memo-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>메모 작성</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="memo-form">
+                    <div class="form-group">
+                        <label>제목</label>
+                        <input type="text" id="memo-title" placeholder="메모 제목" required>
+                    </div>
+                    <div class="form-group">
+                        <label>카테고리</label>
+                        <select id="memo-category" required>
+                            <option value="일반">일반</option>
+                            <option value="업무">업무</option>
+                            <option value="개인">개인</option>
+                            <option value="아이디어">아이디어</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>색상</label>
+                        <div class="color-picker">
+                            <button type="button" class="color-btn active" data-color="#FFF9C4" style="background-color: #FFF9C4;"></button>
+                            <button type="button" class="color-btn" data-color="#F8BBD0" style="background-color: #F8BBD0;"></button>
+                            <button type="button" class="color-btn" data-color="#BBDEFB" style="background-color: #BBDEFB;"></button>
+                            <button type="button" class="color-btn" data-color="#C8E6C9" style="background-color: #C8E6C9;"></button>
+                            <button type="button" class="color-btn" data-color="#D1C4E9" style="background-color: #D1C4E9;"></button>
+                            <button type="button" class="color-btn" data-color="#FFCCBC" style="background-color: #FFCCBC;"></button>
+                        </div>
+                        <input type="hidden" id="memo-color" value="#FFF9C4">
+                    </div>
+                    <div class="form-group">
+                        <label>내용</label>
+                        <textarea id="memo-content" rows="8" placeholder="메모 내용을 입력하세요..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>태그 (쉼표로 구분)</label>
+                        <input type="text" id="memo-tags" placeholder="예: 중요, 긴급, 검토필요">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="memo-pinned">
+                            <span>상단 고정</span>
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary modal-close">취소</button>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> 저장
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 결제 모달 -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>결제하기</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-summary">
+                    <div class="selected-plan">
+                        <h4 id="payment-plan-name">프로 플랜</h4>
+                        <div class="payment-price">
+                            <span id="payment-amount">₩19,900</span>
+                            <span id="payment-period">/월</span>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-features" id="payment-features">
+                        <!-- 선택한 플랜의 기능이 여기에 표시됩니다 -->
+                    </div>
+                </div>
+
+                <form id="payment-form">
+                    <div class="form-group">
+                        <label>이름</label>
+                        <input type="text" id="payment-name" placeholder="홍길동" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>이메일</label>
+                        <input type="email" id="payment-email" placeholder="example@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>휴대폰 번호</label>
+                        <input type="tel" id="payment-phone" placeholder="010-1234-5678" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>결제 방법</label>
+                        <div class="payment-methods">
+                            <label class="payment-method-option">
+                                <input type="radio" name="payment-method" value="card" checked>
+                                <span><i class="fas fa-credit-card"></i> 신용/체크카드</span>
+                            </label>
+                            <label class="payment-method-option">
+                                <input type="radio" name="payment-method" value="bank">
+                                <span><i class="fas fa-university"></i> 계좌이체</span>
+                            </label>
+                            <label class="payment-method-option">
+                                <input type="radio" name="payment-method" value="phone">
+                                <span><i class="fas fa-mobile-alt"></i> 휴대폰 결제</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="payment-agree" required>
+                            <span>서비스 이용약관 및 개인정보 처리방침에 동의합니다</span>
+                        </label>
+                    </div>
+                    
+                    <div class="payment-total">
+                        <div class="total-label">결제 금액</div>
+                        <div class="total-amount" id="payment-total">₩19,900</div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary modal-close">취소</button>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-credit-card"></i> 결제하기
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 스크립트 -->
+    <script>
+        // 스크립트 로딩 확인
+        console.log('스크립트 로딩 시작');
+        window.scriptLoadErrors = [];
+    </script>
+    <script src="js/utils.js?v=20251208-6" onerror="console.error('utils.js 로드 실패'); window.scriptLoadErrors.push('utils.js');"></script>
+    <script src="js/calendar.js?v=20251208-9" onerror="console.error('calendar.js 로드 실패'); window.scriptLoadErrors.push('calendar.js');"></script>
+    <script src="js/recordings.js?v=20251208-15" onerror="console.error('recordings.js 로드 실패'); window.scriptLoadErrors.push('recordings.js');"></script>
+    <script src="js/meetings.js?v=20251208-15" onerror="console.error('meetings.js 로드 실패'); window.scriptLoadErrors.push('meetings.js');"></script>
+    <script src="js/memos.js?v=20251208" onerror="console.error('memos.js 로드 실패'); window.scriptLoadErrors.push('memos.js');"></script>
+    <script src="js/pricing.js?v=20251208" onerror="console.error('pricing.js 로드 실패'); window.scriptLoadErrors.push('pricing.js');"></script>
+    <script src="js/app.js?v=20251208-5" onerror="console.error('app.js 로드 실패'); window.scriptLoadErrors.push('app.js');"></script>
+    <script>
+        console.log('스크립트 로딩 완료');
+        if (window.scriptLoadErrors.length > 0) {
+            console.error('로드 실패한 스크립트:', window.scriptLoadErrors);
+            alert('일부 스크립트 파일을 로드하지 못했습니다:\n' + window.scriptLoadErrors.join(', '));
+        }
+    </script>
+</body>
+</html>

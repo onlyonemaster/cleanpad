@@ -1,0 +1,40 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../../bbs/login.php');  
+  include_once("_db_info.php");
+  
+  $page_title="추천 조직도"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  $od=sql_fetch("select sum(od_pack) as sm from $ORDER where od_ok = 'ok'  ");
+  $odba=sql_fetch("select sum(od_pack) as sm from $ORDER where od_ok = 'ok'  and mb_id = '$srch_id' ");
+  $mys=sql_fetch("select sum(mb_mysum) as sm from $MEMBER where mb_chu = '$srch_id' ");
+  $chu=sql_fetch("select count(mb_chu) as ct from $MEMBER where mb_chu = '$srch_id' ");
+  $mleg=sql_fetch("select * from $MEMBER where mb_id = '$srch_id' ");
+  
+?>
+	
+	
+	<iframe id="embeded-content" name=frm_lvtest src="../ab_tree_chu.php?search_id=304478"  width="100%" height=1200 scrolling="no" frameborder="0"></iframe>
+						<!--<iframe id="embeded-content" name=frm_lvtest src="../bbs/_900_register_center_member.php"  width="100%" scrolling="no" frameborder="0"></iframe> original -->
+
+						<script type="text/javascript">
+							function resize_frame(id) {
+								var frm = document.getElementById("embeded-content");
+								function resize() {
+									frm.style.height = "auto";	// set default height for Opera
+									contentHeight = frm.contentWindow.document.documentElement.scrollHeight;
+									frm.style.height = contentHeight + "px";	// 23px for IE7
+								}
+								if (frm.addEventListener) {
+									frm.addEventListener('load', resize, false);
+								} else {
+									frm.attachEvent('onload', resize);
+								}
+							}
+							resize_frame('embeded-content');
+						</script>
+	
+	
+	<?php include_once("index_footer_new.html"); ?>

@@ -1,0 +1,2 @@
+# config 디렉토리 접근 차단 (Apache 2.4)
+Require all denied

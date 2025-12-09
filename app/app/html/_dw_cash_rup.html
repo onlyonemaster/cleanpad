@@ -1,0 +1,213 @@
+<?php include_once('_common.php'); 
+if(!$member[mb_id]) goto_url('/bbs/login.php');
+	if($member[mb_level]==10 ) {
+		if($srch_id) {
+			$member[mb_id] = $srch_id;
+		} else {
+			$goto_url ('/Admin');
+		}	
+	}
+
+$page_title='롤업현황';
+include_once('./_header_no.html');
+?>
+<?php include_once('_balance_mb.php'); ?>
+	<!-- App Capsule -->
+    <div id="appCapsule">
+
+        <!--<div class="listview-title mt-2"></div>
+		<ul class="listview simple-listview inset">
+            <li>공지사항</li> 
+        </ul>-->
+		<?php
+								$today_date = date('Y-m-d', $_SERVER['REQUEST_TIME']); // 오늘
+								$Yest_date = date('Ymd', $_SERVER['REQUEST_TIME']-86400); //어제
+								$Yes_date = date('Ymd', $_SERVER['REQUEST_TIME']); //어제
+								 $cur_y = substr($Yes_date,0,4);
+								 $cur_m = substr($Yes_date,4,2);
+								 $cur_d = substr($Yes_date,6,2);
+								 if(!$to_year) $to_year = $cur_y;
+								 if(!$to_month) $to_month = $cur_m;
+								 if(!$to_date) $to_date = $cur_d;
+								 $too_date = $to_year.'-'.$to_month.'-'.$to_date;
+								  
+								  //$yse_date = $to_date - 1;
+								  $yset_date = strtotime($too_date.'-1 days'); // 내일
+								  $yset_date = date('Ymd', $yset_date);
+									$yes_year = substr($yset_date,0,4);
+									$yes_month = substr($yset_date,4,2);
+									$yes_date = substr($yset_date,6,2);
+									
+								  //$tmr_date = $to_date + 1;
+								  //$tmr_date = strtotime($too_date.'+1 days'); // 내일
+								  $tmrr_date = strtotime($too_date.'+1 days'); // 내일
+								  $tmrr_date = date('Ymd', $tmrr_date);
+									$tmr_year = substr($tmrr_date,0,4);
+									$tmr_month = substr($tmrr_date,4,2);
+									$tmr_date = substr($tmrr_date,6,2);
+								 //if($today_date <= $too_date) alert('오늘 이후날짜 지정은 불가능합니다.');
+
+								  $today1_date = strtotime($today_date); // 내일
+								  $today_date = date('Ymd', $today1_date);
+									$tod_year = substr($today_date,0,4);
+									$tod_month = substr($today_date,4,2);
+									$tod_date = substr($today_date,6,2);	
+							
+							 ?>
+							 
+        <div class="section mb-5 p-2">
+			
+		 <div class="row"><br>
+                <!--<div class="col">
+					<a href='./_daily_view.html?to_year=<?=$yes_year?>&to_month=<?=$yes_month?>&to_date=<?=$yes_date?>&srch_id=<?=$srch_id?>'>
+						<button type="button" class="btn btn-primary btn-sm me-1 mb-1  btn-block">
+							<ion-icon name="add-circle-outline"></ion-icon>
+							이전 날
+						</button>
+					</a>
+                </div>-->
+                <div class="col">
+					
+							<table width=100%><tr>
+							<td align=center><a href='./_daily_view.html?to_year=<?=$yes_year?>&to_month=<?=$yes_month?>&to_date=<?=$yes_date?>&srch_id=<?=$srch_id?>'>이전</a>
+								</td>
+							<td width=70px>
+								<select name="to_year" style="height:25pt;" class="form-control" onchange="location.href='<?=$_SERVER[PHP_SELF]?>?to_year='+this.value" >;
+									<option value="2021" <? if ($to_year=='2021') echo 'selected'; ?>>2021</option>
+									<option value="2022" <? if ($to_year=='2022') echo 'selected'; ?>>2022</option>
+									<option value="2023" <? if ($to_year=='2023') echo 'selected'; ?>>2023</option>
+									<option value="2024" <? if ($to_year=='2024') echo 'selected'; ?>>2024</option>
+									<option value="2025" <? if ($to_year=='2025') echo 'selected'; ?>>2025</option>
+								<!--<?// echo select_year_start_end("2020", "2030", "2021");?>-->
+								</select>
+							</td>
+							 <td width=50px>
+								<select id="" name="to_month" style="height:25pt;" class="form-control" onchange="location.href='<?=$_SERVER[PHP_SELF]?>?to_year=<?=$to_year?>&to_month='+this.value" >;
+									<option value="01" <? if ($to_month=='01') echo 'selected'; ?>>01</option>
+									<option value="02" <? if ($to_month=='02') echo 'selected'; ?>>02</option>
+									<option value="03" <? if ($to_month=='03') echo 'selected'; ?>>03</option>
+									<option value="04" <? if ($to_month=='04') echo 'selected'; ?>>04</option>
+									<option value="05" <? if ($to_month=='05') echo 'selected'; ?>>05</option>
+									<option value="06" <? if ($to_month=='06') echo 'selected'; ?>>06</option>		
+									<option value="07" <? if ($to_month=='07') echo 'selected'; ?>>07</option>
+									<option value="08" <? if ($to_month=='08') echo 'selected'; ?>>08</option>
+									<option value="09" <? if ($to_month=='09') echo 'selected'; ?>>09</option>
+									<option value="10" <? if ($to_month=='10') echo 'selected'; ?>>10</option>
+									<option value="11" <? if ($to_month=='11') echo 'selected'; ?>>11</option>
+									<option value="12" <? if ($to_month=='12') echo 'selected'; ?>>12</option>
+								</select>
+							</td>
+							 <td width=50px>
+								<select id="" name="to_date" style="height:25pt;" class="form-control" onchange="location.href='<?=$_SERVER[PHP_SELF]?>?to_year=<?=$to_year?>&to_month=<?=$to_month?>&mb_id=<?=$mb_id?>&to_date='+this.value" >;
+									<option value="01" <? if ($to_date=='01') echo 'selected'; ?>>01</option>
+									<option value="02" <? if ($to_date=='02') echo 'selected'; ?>>02</option>
+									<option value="03" <? if ($to_date=='03') echo 'selected'; ?>>03</option>
+									<option value="04" <? if ($to_date=='04') echo 'selected'; ?>>04</option>
+									<option value="05" <? if ($to_date=='05') echo 'selected'; ?>>05</option>
+									<option value="06" <? if ($to_date=='06') echo 'selected'; ?>>06</option>		
+									<option value="07" <? if ($to_date=='07') echo 'selected'; ?>>07</option>
+									<option value="08" <? if ($to_date=='08') echo 'selected'; ?>>08</option>
+									<option value="09" <? if ($to_date=='09') echo 'selected'; ?>>09</option>
+									<option value="10" <? if ($to_date=='10') echo 'selected'; ?>>10</option>
+									<option value="11" <? if ($to_date=='11') echo 'selected'; ?>>11</option>
+									<option value="12" <? if ($to_date=='12') echo 'selected'; ?>>12</option>
+									<option value="13" <? if ($to_date=='13') echo 'selected'; ?>>13</option>
+									<option value="14" <? if ($to_date=='14') echo 'selected'; ?>>14</option>
+									<option value="15" <? if ($to_date=='15') echo 'selected'; ?>>15</option>
+									<option value="16" <? if ($to_date=='16') echo 'selected'; ?>>16</option>
+									<option value="17" <? if ($to_date=='17') echo 'selected'; ?>>17</option>
+									<option value="18" <? if ($to_date=='18') echo 'selected'; ?>>18</option>
+									<option value="19" <? if ($to_date=='19') echo 'selected'; ?>>19</option>
+									<option value="20" <? if ($to_date=='20') echo 'selected'; ?>>20</option>
+									<option value="21" <? if ($to_date=='21') echo 'selected'; ?>>21</option>
+									<option value="22" <? if ($to_date=='22') echo 'selected'; ?>>22</option>
+									<option value="23" <? if ($to_date=='23') echo 'selected'; ?>>23</option>
+									<option value="24" <? if ($to_date=='24') echo 'selected'; ?>>24</option>
+									<option value="25" <? if ($to_date=='25') echo 'selected'; ?>>25</option>
+									<option value="26" <? if ($to_date=='26') echo 'selected'; ?>>26</option>
+									<option value="27" <? if ($to_date=='27') echo 'selected'; ?>>27</option>
+									<option value="28" <? if ($to_date=='28') echo 'selected'; ?>>28</option>
+									<? if($to_month <> '02') { ?>
+									<option value="29" <? if ($to_date=='29') echo 'selected'; ?>>29</option>
+									<option value="30" <? if ($to_date=='30') echo 'selected'; ?>>30</option>
+									<? } ?>
+									<? if($to_month == '01' || $to_month == '03' || $to_month == '05' || $to_month == '07' || $to_month == '08' || $to_month == '10' || $to_month == '12') { ?>
+										<option value="31" <? if ($to_date=='31') echo 'selected'; ?>>31</option>
+									<? } ?>
+								</select>
+								</td>
+								<td  align=center><a href='./_daily_view.html?to_year=<?=$tmr_year?>&to_month=<?=$tmr_month?>&to_date=<?=$tmr_date?>&srch_id=<?=$srch_id?>'>다음</a>
+								</td>
+								</tr></table>
+                </div>
+				<!--<div class="col">
+					<a href='./_daily_view.html?to_year=<?=$tmr_year?>&to_month=<?=$tmr_month?>&to_date=<?=$tmr_date?>&srch_id=<?=$srch_id?>'>
+						<button type="button" class="btn btn-primary btn- me-1 mb-1  btn-block">
+							<ion-icon name="add-circle-outline"></ion-icon>
+							다음 날
+						</button>
+					</a>
+                </div>-->
+            </div>
+		
+		<div class="card">
+	
+		</div>
+		<br>
+			<div class="card">
+				<div class="card-body">
+					<table class="table table-bordered table-hover">
+			<thead>
+			  <tr>
+				 						 					
+			  </tr>
+			  </thead>
+			  <tbody>
+					
+					<?php // 1 출석체크 확인
+							//	$too_date='2023-12-01'; ?>
+					
+					 <div class="table-responsive">
+						<table class="table">
+							<thead>
+								<tr>
+									<td><font size=2>Date</font></td>
+									<td align=center>항목</td><td align=center>금액</td><td align=center>비고</td>
+								</tr>
+							</thead>
+							<tbody>
+							
+							<?php // 1 출석체크 확인
+								$sql1 = sql_query("select * from dmc_cashop_in_cb where mb_id = '$srch_id' and left(cs_datetime,10) = '$too_date' "); //limit $from_record, $rows
+								for ($i=0; $datan=sql_fetch_array($sql1); $i++) { 
+								if($datan[cs_ok]=='jkc') { $tag1 = 'R.포인트'; $tag1s = 'R.쇼핑'; $tag2=$datan[cs_memo]; } else {  $tag1 = 'D.포인트'; $tag1s = 'D.쇼핑'; $tag2='';}
+							?>
+								<tr>
+									<td><font size=2><?=substr($datan[cs_datetime],0,10)?><!--<br><?=substr($datan[cs_datetime],11,9)?>--></font></td>
+									<td align=center><?=$tag1?></td>
+									<td class="text-end text-primary"><?=number_format($datan[cs_cash_in],2)?></td>
+									<td align=center><font size=1><?=$tag2?></font></td>
+								</tr>
+								<tr>
+									<td><font size=2><?=substr($datan[cs_datetime],0,10)?></font></td>
+									<td align=center><?=$tag1s?></td>
+									<td class="text-end text-black"><?=number_format($datan[cs_shop_in],2)?></td>
+									<td align=center><font size=1><?=$tag2?></font></td>
+								</tr>	
+							<?php } ?>
+							
+							
+							
+							</tbody>
+						</table>
+								
+				</div>
+			</div>
+		</div>
+		
+    </div>
+	
+	
+    <!-- * App Capsule -->            
+               
+<?php include_once('./_footer_no.html'); ?>

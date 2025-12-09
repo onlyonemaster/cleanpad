@@ -1,0 +1,32 @@
+<?php
+include_once('./_common.php');
+if(!$member[mb_id]) goto_url('../../bbs/login.php');
+//if($member[mb_level] < 10) goto_url('../../');
+
+	$chu=sql_fetch("select mb_id from g5_member where mb_chu='$mb_id'");
+	if($chu[mb_id]) alert($mb_id.' 의 추천아이디를 먼저 삭제하세요.');
+	
+	$odr = sql_fetch("select mb_id from app_order where mb_id = '$mb_id' and od_pv > 0 ");
+	if($odr[mb_id]) alert($mb_id.' 의 매출내역을 먼저 삭제하세요.');
+
+if ($mb_id) {
+   
+	$sql = "INSERT INTO g5_member_delete (mb_no, mb_id, mb_name, mb_level, mb_chu, mb_chu_sil, mb_depth, mb_stop_tmup, mb_mysum, mb_myrate, mb_chusum, mb_legsum, mb_1, mb_2, mb_3, mb_center, mb_pass2, mb_password, mb_hp)
+			SELECT mb_no, mb_id, mb_name, mb_level, mb_chu, mb_chu_sil, mb_depth, mb_stop_tmup, mb_mysum, mb_myrate, mb_chusum, mb_legsum, mb_1, mb_2, mb_3, mb_center, mb_pass2, mb_password, mb_hp FROM g5_member 
+			where mb_id = '$mb_id' ";              
+	sql_query($sql);
+	
+	
+	$sql = " delete from g5_member
+		
+		where mb_id = '$mb_id' ";              
+	sql_query($sql);
+	
+
+		 alert('회원정보를 삭제하였습니다.');
+		
+ 
+	} else { 
+	 alert('회원정보가 없습니다.');
+	 
+	}?>

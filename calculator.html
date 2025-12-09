@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>다기능 계산기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: #f5f5f5;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .calculator {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .display {
+            width: 100%;
+            height: 80px;
+            font-size: 32px;
+            text-align: right;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f9f9f9;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 20px;
+            font-size: 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #f5f5f5;
+            color: #333;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .operator {
+            background: #667eea;
+            color: white;
+        }
+
+        .operator:hover {
+            background: #5568d3;
+        }
+
+        .equals {
+            background: #764ba2;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .equals:hover {
+            background: #653a8a;
+        }
+
+        .clear {
+            background: #ff6b6b;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .clear:hover {
+            background: #ee5a52;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .convert-btn,
+        .swap-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .convert-btn:hover,
+        .swap-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f7ff;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            text-align: center;
+        }
+
+        .exchange-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 15px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .swap-icon {
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .swap-icon:hover {
+            background: #667eea;
+            color: white;
+            transform: rotate(180deg);
+        }
+
+        .history-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .history-item.exchange {
+            border-left-color: #f39c12;
+        }
+
+        .history-item.crypto {
+            border-left-color: #e74c3c;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .history-type {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .history-type.exchange {
+            background: #f39c12;
+        }
+
+        .history-type.crypto {
+            background: #e74c3c;
+        }
+
+        .history-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .history-expression {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .history-result {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .history-controls button {
+            flex: 1;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .no-history {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .api-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            background: #4caf50;
+            color: white;
+            display: none;
+            z-index: 1000;
+        }
+
+        .api-status.error {
+            background: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('basic')">기본 계산기</button>
+            <button class="tab" onclick="switchTab('exchange')">환율 계산</button>
+            <button class="tab" onclick="switchTab('crypto')">코인 스왑</button>
+            <button class="tab" onclick="switchTab('history')">히스토리</button>
+        </div>
+
+        <div class="calculator">
+            <!-- 기본 계산기 -->
+            <div id="basic" class="tab-content active">
+                <input type="text" class="display" id="basicDisplay" readonly value="0">
+                <div class="buttons">
+                    <button class="clear" onclick="clearDisplay()">C</button>
+                    <button class="operator" onclick="appendOperator('/')">/</button>
+                    <button class="operator" onclick="appendOperator('*')">×</button>
+                    <button onclick="appendNumber('7')">7</button>
+                    <button onclick="appendNumber('8')">8</button>
+                    <button onclick="appendNumber('9')">9</button>
+                    <button class="operator" onclick="appendOperator('-')">-</button>
+                    <button onclick="appendNumber('4')">4</button>
+                    <button onclick="appendNumber('5')">5</button>
+                    <button onclick="appendNumber('6')">6</button>
+                    <button class="operator" onclick="appendOperator('+')">+</button>
+                    <button onclick="appendNumber('1')">1</button>
+                    <button onclick="appendNumber('2')">2</button>
+                    <button onclick="appendNumber('3')">3</button>
+                    <button class="equals" onclick="calculate()">=</button>
+                    <button onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
+                    <button onclick="appendNumber('.')">.</button>
+                </div>
+            </div>
+
+            <!-- 환율 계산기 -->
+            <div id="exchange" class="tab-content">
+                <div class="exchange-row">
+                    <div class="input-group">
+                        <label>From</label>
+                        <select id="fromCurrency">
+                            <option value="USD">USD (달러)</option>
+                            <option value="KRW" selected>KRW (원)</option>
+                            <option value="EUR">EUR (유로)</option>
+                            <option value="JPY">JPY (엔)</option>
+                            <option value="CNY">CNY (위안)</option>
+                            <option value="GBP">GBP (파운드)</option>
+                        </select>
+                    </div>
+                    <div class="swap-icon" onclick="swapCurrencies()">⇄</div>
+                    <div class="input-group">
+                        <label>To</label>
+                        <select id="toCurrency">
+                            <option value="USD" selected>USD (달러)</option>
+                            <option value="KRW">KRW (원)</option>
+                            <option value="EUR">EUR (유로)</option>
+                            <option value="JPY">JPY (엔)</option>
+                            <option value="CNY">CNY (위안)</option>
+                            <option value="GBP">GBP (파운드)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>금액</label>
+                    <input type="number" id="exchangeAmount" placeholder="금액을 입력하세요" value="10000">
+                </div>
+                <button class="convert-btn" onclick="convertCurrency()">환율 계산</button>
+                <div class="result" id="exchangeResult">환율 계산 결과가 여기 표시됩니다</div>
+            </div>
+
+            <!-- 코인 스왑 계산기 -->
+            <div id="crypto" class="tab-content">
+                <div class="exchange-row">
+                    <div class="input-group">
+                        <label>From</label>
+                        <select id="fromCrypto">
+                            <option value="BTC" selected>BTC (비트코인)</option>
+                            <option value="ETH">ETH (이더리움)</option>
+                            <option value="USDT">USDT (테더)</option>
+                            <option value="BNB">BNB (바이낸스코인)</option>
+                            <option value="XRP">XRP (리플)</option>
+                            <option value="ADA">ADA (에이다)</option>
+                            <option value="SOL">SOL (솔라나)</option>
+                        </select>
+                    </div>
+                    <div class="swap-icon" onclick="swapCryptos()">⇄</div>
+                    <div class="input-group">
+                        <label>To</label>
+                        <select id="toCrypto">
+                            <option value="BTC">BTC (비트코인)</option>
+                            <option value="ETH" selected>ETH (이더리움)</option>
+                            <option value="USDT">USDT (테더)</option>
+                            <option value="BNB">BNB (바이낸스코인)</option>
+                            <option value="XRP">XRP (리플)</option>
+                            <option value="ADA">ADA (에이다)</option>
+                            <option value="SOL">SOL (솔라나)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>수량</label>
+                    <input type="number" id="cryptoAmount" placeholder="수량을 입력하세요" value="1" step="0.00000001">
+                </div>
+                <button class="swap-btn" onclick="calculateCryptoSwap()">스왑 계산</button>
+                <div class="result" id="cryptoResult">스왑 계산 결과가 여기 표시됩니다</div>
+            </div>
+
+            <!-- 히스토리 -->
+            <div id="history" class="tab-content">
+                <div class="history-controls">
+                    <button onclick="loadHistory()">새로고침</button>
+                    <button onclick="filterHistory('basic')">기본 계산</button>
+                    <button onclick="filterHistory('exchange')">환율</button>
+                    <button onclick="filterHistory('crypto')">코인</button>
+                    <button onclick="filterHistory(null)">전체</button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="no-history">히스토리가 없습니다</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="api-status" id="apiStatus"></div>
+
+    <script>
+        let currentInput = '0';
+        let operator = null;
+        let previousInput = null;
+        let expressionDisplay = '';
+
+        // API 설정 - 서버 URL을 여기에 설정하세요
+        const API_URL = '/calc/api.php'; 
+        // 탭 전환
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            // 히스토리 탭으로 전환 시 자동 로드
+            if (tabName === 'history') {
+                loadHistory();
+            }
+        }
+
+        // API 호출 함수
+        async function callAPI(action, data = {}) {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ action, ...data })
+                });
+
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error('API Error:', error);
+                showAPIStatus('서버 연결 실패', true);
+                return { success: false, error: error.message };
+            }
+        }
+
+        // API 상태 표시
+        function showAPIStatus(message, isError = false) {
+            const status = document.getElementById('apiStatus');
+            status.textContent = message;
+            status.className = 'api-status' + (isError ? ' error' : '');
+            status.style.display = 'block';
+
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3000);
+        }
+
+        // 히스토리 저장
+        async function saveToHistory(calcType, expression, result, details = {}) {
+            const response = await callAPI('save', {
+                calc_type: calcType,
+                expression: expression,
+                result: result,
+                details: details
+            });
+
+            if (response.success) {
+                showAPIStatus('계산 기록 저장됨');
+            }
+        }
+
+        // 기본 계산기 함수
+        function appendNumber(num) {
+            if (currentInput === '0') {
+                currentInput = num;
+            } else {
+                currentInput += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (previousInput === null) {
+                previousInput = parseFloat(currentInput);
+                currentInput = '0';
+                operator = op;
+            } else if (operator) {
+                calculate();
+                operator = op;
+            }
+        }
+
+        function calculate() {
+            if (operator === null || previousInput === null) return;
+
+            const current = parseFloat(currentInput);
+            let result;
+            const expression = `${previousInput} ${operator} ${current}`;
+
+            switch(operator) {
+                case '+': result = previousInput + current; break;
+                case '-': result = previousInput - current; break;
+                case '*': result = previousInput * current; break;
+                case '/': result = previousInput / current; break;
+                default: return;
+            }
+
+            currentInput = result.toString();
+
+            // 히스토리에 저장
+            saveToHistory('basic', expression, result.toString());
+
+            operator = null;
+            previousInput = null;
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            operator = null;
+            previousInput = null;
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            document.getElementById('basicDisplay').value = currentInput;
+        }
+
+        // 환율 계산기 함수
+        const exchangeRates = {
+            'USD': 1,
+            'KRW': 1350,
+            'EUR': 0.92,
+            'JPY': 149.5,
+            'CNY': 7.24,
+            'GBP': 0.79
+        };
+
+        function convertCurrency() {
+            const amount = parseFloat(document.getElementById('exchangeAmount').value);
+            const from = document.getElementById('fromCurrency').value;
+            const to = document.getElementById('toCurrency').value;
+
+            if (isNaN(amount)) {
+                document.getElementById('exchangeResult').textContent = '올바른 금액을 입력하세요';
+                return;
+            }
+
+            const usdAmount = amount / exchangeRates[from];
+            const result = usdAmount * exchangeRates[to];
+
+            const resultText = `${amount.toLocaleString()} ${from} = ${result.toLocaleString(undefined, {maximumFractionDigits: 2})} ${to}`;
+            document.getElementById('exchangeResult').textContent = resultText;
+
+            // 히스토리에 저장
+            saveToHistory('exchange', `${amount} ${from} → ${to}`, resultText, {
+                from: from,
+                to: to,
+                amount: amount,
+                result: result
+            });
+        }
+
+        function swapCurrencies() {
+            const fromSelect = document.getElementById('fromCurrency');
+            const toSelect = document.getElementById('toCurrency');
+            const temp = fromSelect.value;
+            fromSelect.value = toSelect.value;
+            toSelect.value = temp;
+        }
+
+        // 코인 스왑 계산기 함수 (USD 기준 가격)
+        const cryptoPrices = {
+            'BTC': 65000,
+            'ETH': 3500,
+            'USDT': 1,
+            'BNB': 550,
+            'XRP': 0.62,
+            'ADA': 0.58,
+            'SOL': 145
+        };
+
+        function calculateCryptoSwap() {
+            const amount = parseFloat(document.getElementById('cryptoAmount').value);
+            const from = document.getElementById('fromCrypto').value;
+            const to = document.getElementById('toCrypto').value;
+
+            if (isNaN(amount) || amount <= 0) {
+                document.getElementById('cryptoResult').textContent = '올바른 수량을 입력하세요';
+                return;
+            }
+
+            const usdValue = amount * cryptoPrices[from];
+            const result = usdValue / cryptoPrices[to];
+
+            const resultText = `${amount} ${from} = ${result.toFixed(8)} ${to}\n(약 $${usdValue.toLocaleString()} USD)`;
+            document.getElementById('cryptoResult').textContent = resultText;
+
+            // 히스토리에 저장
+            saveToHistory('crypto', `${amount} ${from} → ${to}`, resultText, {
+                from: from,
+                to: to,
+                amount: amount,
+                result: result,
+                usdValue: usdValue
+            });
+        }
+
+        function swapCryptos() {
+            const fromSelect = document.getElementById('fromCrypto');
+            const toSelect = document.getElementById('toCrypto');
+            const temp = fromSelect.value;
+            fromSelect.value = toSelect.value;
+            toSelect.value = temp;
+        }
+
+        // 히스토리 로드
+        let currentFilter = null;
+
+        async function loadHistory() {
+            const response = await callAPI('get_recent', { limit: 50 });
+
+            if (!response.success) {
+                showAPIStatus('히스토리 로드 실패', true);
+                return;
+            }
+
+            displayHistory(response.data.history);
+        }
+
+        // 히스토리 필터링
+        async function filterHistory(type) {
+            currentFilter = type;
+
+            if (type === null) {
+                loadHistory();
+                return;
+            }
+
+            const response = await callAPI('get_history', {
+                calc_type: type,
+                page: 1,
+                limit: 50
+            });
+
+            if (response.success) {
+                displayHistory(response.data.history);
+            }
+        }
+
+        // 히스토리 표시
+        function displayHistory(history) {
+            const listEl = document.getElementById('historyList');
+
+            if (!history || history.length === 0) {
+                listEl.innerHTML = '<div class="no-history">히스토리가 없습니다</div>';
+                return;
+            }
+
+            let html = '';
+            history.forEach(item => {
+                const date = new Date(item.created_at);
+                const timeStr = date.toLocaleString('ko-KR');
+
+                const typeNames = {
+                    'basic': '기본 계산',
+                    'exchange': '환율 계산',
+                    'crypto': '코인 스왑'
+                };
+
+                html += `
+                    <div class="history-item ${item.calc_type}">
+                        <div class="history-header">
+                            <span class="history-type ${item.calc_type}">${typeNames[item.calc_type]}</span>
+                            <span class="history-time">${timeStr}</span>
+                        </div>
+                        <div class="history-expression">${item.expression}</div>
+                        <div class="history-result">${item.result}</div>
+                    </div>
+                `;
+            });
+
+            listEl.innerHTML = html;
+        }
+
+        // 페이지 로드 시 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            // 필요시 자동으로 히스토리 로드
+            // loadHistory();
+        });
+    </script>
+</body>
+</html>

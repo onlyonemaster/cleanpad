@@ -1,0 +1,112 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+  include_once("_db_info.php"); 
+  
+  $page_title="센터 리스트"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  $od=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  ");
+  $odba=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  and mb_id = '$srch_id' ");
+  $mys=sql_fetch("select sum(mb_mysum) as sm from $_Member where mb_chu = '$srch_id' ");
+  $chu=sql_fetch("select count(mb_chu) as ct from $_Member where mb_chu = '$srch_id' ");
+  $mleg=sql_fetch("select * from $_Member where mb_id = '$srch_id' ");
+  
+?>
+<br>
+	<div class="container-fluid p-0">
+		<div class="row">
+		
+			<div class="col-12">
+				<!-- Column -->
+				<div class="card">
+					<div class="card-body">	
+			
+					<h3 class="card-title" align=><?=$page_title?> &nbsp; 
+					<!--<?php if(!$excel) { ?>	
+						<a href='./index_menu_10.html?mb_menu=menu_10&srch_id=<?=$srch_id?>&b_tag1=b_tag1&to_year=<?=$to_year?>&to_month=<?=$to_month?>&to_date=<?=$to_date?>&excel=excel'><font size=3>[EXCEL]</font></a>
+					<?php } else { ?>
+						<a href='./index_menu_10.html?mb_menu=menu_10&srch_id=<?=$srch_id?>&b_tag1=b_tag1&to_year=<?=$to_year?>&to_month=<?=$to_month?>&to_date=<?=$to_date?>&excel='><font size=3>[초기화]</font></a>
+					<?php } ?>-->
+					</h3>
+					
+				
+
+					<div class="table-responsive">
+						<table id="file_export" class="table table-striped table-bordered display">
+							<thead>
+							   <tr>
+								<th> No </th> 
+								<th> 센터 아이디 </th>
+								<th> 센터명 </th>
+								 
+								 <th> 센터오너 아이디  </th>
+								 <th> 센터오너 성명 </th>
+								  
+								  <th> 센터추천 아이디  </th>
+								  <th> 센터추천 성명 </th>
+								  <th>등록 포인트</th>
+								  <th>총 회원수</th>
+								  <th>수정</th>
+								 
+							  </tr>
+							  </thead>
+							  <tbody>
+							 <?
+								$sql = sql_query("select * from app_center order by cnt_name ");
+								$no_num = 0;
+								for ($i=0; $data=sql_fetch_array($sql); $i++) {
+									$no_num++;
+									$pg_num = $no_num + $from_record;
+									
+									$mbo=sql_fetch("select mb_name from g5_member where mb_id = '$data[cnt_own_id]' ");
+									$mbc=sql_fetch("select mb_name from g5_member where mb_id = '$data[cnt_chu_id]' ");
+	
+									$cnt_sum = sql_fetch("select count(mb_center) as cnt from g5_member where mb_center = '$data[cnt_id]' or mb_id = '$data[cnt_own_id]' ");
+
+									
+							 ?>                
+								<tr>
+								<td align=center><?=$pg_num?></td>
+								
+								<td align=center><font color=137eff><?=$data[cnt_id]?></font></td>
+								<td align=center><font color=137eff><?=$data[cnt_name]?></font></td>
+								
+								<td align=center><?=$data[cnt_own_id]?></td>
+								<td align=center><?=$mbo[mb_name]?></td>
+								
+								<td align=center><?=$data[cnt_chu_id]?></td>
+								<td align=center><?=$mbc[mb_name]?></td>
+								
+								<td align=center><?php if($data[mb_leg_add]>0) { $fnt_col='<font color=137eff>'; } else { $fnt_col=''; } ?><?=$fnt_col?><?=$data[mb_leg_add]?></td>
+								<td align=center><?php if($cnt_sum[cnt]>0) { $cnt_ids='<font color=137eff>'.$cnt_sum[cnt]; } else { $cnt_ids=''; } ?><?=$cnt_ids?></td>
+								
+
+
+								<td align=center>
+									<!--<a href="./index_menu_12.html?mb_menu=menu_10&srch_id=&b_tag2=b_tag2&search_id=<?=$data[mb_id]?>">매출</a> &nbsp; / &nbsp;-->
+									<a href="./index_menu_910_mod.html?cnt_no=<?=$data[cnt_no]?>">수정</a>
+
+
+								</td>
+							</tr>
+								<? } ?>	
+							
+							</tbody>
+
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+			
+		
+		<!-- ============================================================== -->
+		<!-- End PAge Content -->
+		<!-- ============================================================== -->
+
+	
+
+	</div>	
+	<?php include_once("index_footer_new.html"); ?>

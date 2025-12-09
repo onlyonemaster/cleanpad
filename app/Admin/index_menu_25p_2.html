@@ -1,0 +1,48 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+  include_once("_db_info.php"); 
+  
+  $page_title="날짜별 회원지갑"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  $od=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  ");
+  $odba=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  and mb_id = '$srch_id' ");
+  $mys=sql_fetch("select sum(mb_mysum) as sm from $_Member where mb_chu = '$srch_id' ");
+  $chu=sql_fetch("select count(mb_chu) as ct from $_Member where mb_chu = '$srch_id' ");
+  $mleg=sql_fetch("select * from $_Member where mb_id = '$srch_id' ");
+  
+?>
+<br>
+	<div class="container-fluid p-0">
+		<div class="row">
+		
+			<div class="col-12">
+				<!-- Column -->
+				<div class="card">
+					<div class="card-body">	
+			
+					<h3 class="card-title" align=><?=$page_title?> &nbsp; 
+					<!--<?php if(!$excel) { ?>	
+						<a href='./index_menu_10.html?mb_menu=menu_10&srch_id=<?=$srch_id?>&b_tag1=b_tag1&to_year=<?=$to_year?>&to_month=<?=$to_month?>&to_date=<?=$to_date?>&excel=excel'><font size=3>[EXCEL]</font></a>
+					<?php } else { ?>
+						<a href='./index_menu_10.html?mb_menu=menu_10&srch_id=<?=$srch_id?>&b_tag1=b_tag1&to_year=<?=$to_year?>&to_month=<?=$to_month?>&to_date=<?=$to_date?>&excel='><font size=3>[초기화]</font></a>
+					<?php } ?>-->
+					</h3>
+					
+					
+						</div>
+					</div>
+				
+			
+		
+		<!-- ============================================================== -->
+		<!-- End PAge Content -->
+		<!-- ============================================================== -->
+
+				</div>
+			</div>
+
+	</div>	
+	<?php include_once("index_footer_new.html"); ?>

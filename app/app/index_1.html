@@ -1,0 +1,729 @@
+<?php include_once('_common.php'); 
+if(!$member[mb_id]) goto_url('/bbs/login.php');
+ //if($member[mb_level]==10) goto_url('/Aidmin/');
+  include_once('./_db_info.php');
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#000000">
+    <title><?=$title?></title>
+    <meta name="description" content=" HTML Mobile Template">
+    <meta name="keywords"
+        content="bootstrap, wallet, banking, fintech mobile template, cordova, phonegap, mobile, html, responsive" />
+	
+		
+    <link rel="icon" type="image/png" href="assets/img/favicon.png" sizes="32x32">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/img/icon/192x192.png">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="manifest" href="__manifest.json">
+</head>
+
+<body>
+    <!-- loader -->
+    <div id="loader">
+        <img src="assets/img/aleo_left.png" alt="icon" class="loading-icon">
+    </div>
+    <!-- * loader -->
+
+    <!-- App Header -->
+    <div class="appHeader bg-primary text-light">
+        <div class="left">
+            <a href="#" class="headerButton" data-bs-toggle="modal" data-bs-target="#sidebarPanel">
+                <ion-icon name="menu-outline"></ion-icon>
+            </a>
+        </div>
+        <div class="pageTitle">
+            <!--<a href='<?=$ulink?>'><img src="assets/img/logo.png" alt="logo" class="logo"></a>-->
+			<a href='<?=$ulink?>'><font size=5 color=dbdad9></font><font color=white size=5><?=$title?> <?=$title_sign?>  <!--<font Ⓧ color=dbdad9>B</font>--></font></a>
+        </div>
+        <div class="right">
+			<?php if($mbsite>1) { ?>
+				<!--<a href="<?=$ulink?>site/" class="headerButton">
+					<ion-icon class="icon" name="notifications-outline"></ion-icon>
+					<span class="badge badge-danger"><?=$mbsite?></span>
+				</a>-->
+            <?php } ?>
+			<a href="<?=$ulink?>mypage/" class="headerButton">
+				<ion-icon name="person-outline"></ion-icon>
+			</a>
+        </div>
+    </div>
+    <!-- * App Header -->
+
+    <!-- App Capsule -->
+    <div id="appCapsule">
+
+        <!-- Wallet Card -->
+        <div class="section wallet-card-section pt-1">
+            <div class="wallet-card">
+                <!-- Balance -->
+                <div class="balance">
+                    <div class="left">
+                        <span class="title"><?=$member[mb_id]?> 님</span>
+                        <p class="total">
+						<font size=5 color=gray><?=$title_sub?></font> <font size=5><?=number_format($min_hap,2)?></font></h1>
+						
+						<!--<span class="badge badge-primary"><?=number_format($ODP[sm])?> P/S</span>
+						<span class="badge badge-primary"><?=number_format($ODF[sm])?> </span>-->
+                    </div>
+                    <div class="right">
+                        <a href="./video.html" class="button" >
+                            <!--<ion-icon name="trending-up-outline"></ion-icon>-->
+							<img src="assets/img/mw_logo.png" width=45>
+                        </a>
+                    </div>
+                </div>
+				<?php
+					$mb_id = $member[mb_id];
+					// 
+					if($member[mb_id]=='292333') $member[mb_id]='313519';
+					$mb=sql_fetch("select * from aleo_member where mb_id = '$member[mb_id]'");
+					//본인 P/S
+					$mb_pack = $mb[mb_mysum];
+					$legsum = $mb[mb_legsum];
+					//직추천인 수
+					$chu_cnt = sql_fetch("select count(mb_id) as cc from aleo_member where mb_uni = '$member[mb_id]'  "); //and mb_mysum > 0
+					$chu_num = $chu_cnt[cc];
+					
+					//직추천 p/s합
+					$chu_sum = sql_fetch("select sum(od_pack) as pp from aleo_order where mb_id = '$member[mb_id]' and od_ok = 'ok' ");
+					$chu_pack = $chu_sum[pp];
+					
+					/*
+					//본인 레벨					
+					if($chu_pack == 1) 
+					
+					// 1조건 6유닛 이상 & 6추천 이상 => 20단계
+					if($chu_step ==1) {
+						
+						$rm_rate = 0.1;
+						// if($chu_pack >=1) { $rm_rate = 0.1; } else { $rm_rate = 0; }	
+						
+					} else if($chu_step == 2) {
+						
+						$rm_rate = 0.04;
+						//if($chu_pack >=1) { $rm_rate = 0.04; } else { $rm_rate = 0; }	
+						
+					} else if($chu_step == 3 || $chu_step == 4) {
+						
+						if($chu_num >= 1 || $chu_pack >= 2) { $rm_rate = 0.02; } else { $rm_rate = 0; } 
+						
+					} else if($chu_step == 5 || $chu_step == 6) {
+						
+						if($chu_num >= 3 || $chu_pack >= 4) { $rm_rate = 0.02; } else { $rm_rate = 0; }
+
+					} else if($chu_step == 7) {	//7 단계
+						
+						if($chu_num >= 4 || $chu_pack >= 6) { $rm_rate = 0.02; } else { $rm_rate = 0; }
+						
+					} else if($chu_step == 8) {	// 8 단계
+						
+						if($chu_num >= 4 || $chu_pack >= 6) { $rm_rate = 0.01; } else { $rm_rate = 0; }
+							
+					} else if($chu_step == 9 || $chu_step == 10) {	// 9 10 단계
+						
+						if($chu_pack >= 8 && ($chu_num >= 2 || $legsum >= 12)) { $rm_rate = 0.01; } else { $rm_rate = 0;  }
+						
+					} else if($chu_step == 11 || $chu_step == 12) {	// 11 12 단계
+						
+						if($chu_pack >= 10 && ($chu_num >= 2 || $legsum >= 16)) { $rm_rate = 0.01; } else { $rm_rate = 0;  }
+					
+					} else if($chu_step == 13 || $chu_step == 14) {	// 13 14 단계
+						
+						if($chu_pack >= 12 && ($chu_num >= 2 || $legsum >= 20)) { $rm_rate = 0.01; } else { $rm_rate = 0;  }
+					
+					} else if($chu_step == 15 || $chu_step == 16) {	// 15 16 단계
+						
+						if($chu_pack >= 14 && ($chu_num >= 3 || $legsum >= 28)) { $rm_rate = 0.01; } else { $rm_rate = 0;  }
+					
+					} else if($chu_step == 17 || $chu_step == 18) {	// 17 18 단계
+						
+						if($chu_pack >= 16 && ($chu_num >= 3 || $legsum >= 34)) { $rm_rate = 0.005; } else { $rm_rate = 0;  }
+					
+					} else if($chu_step == 19 || $chu_step == 20) {	// 19 이상 단계
+						
+						` { $rm_rate = 0.005; } else { $rm_rate = 0;  }
+						
+					} else if($chu_step > 20 && ($chu_up_id == '291893' || $chu_up_id == '287581')) {	// 19 이상 단계
+						$rm_rate = 0.005;
+					}
+					*/			
+
+					if($member[mb_id]=='287581' || $member[mb_id]=='291893') $mb_level=20;
+					$lv_p = ($mb_level/20)*100;
+					$lv_p1 = $lv_p/3;
+					$lv_p2 = $lv_p - $lv_p1; 
+				?>
+				<div class="progress mb-0">
+                        <div class="progress-bar" role="progressbar" style="width: <?=$lv_p1?>%" aria-valuenow="15" aria-valuemin="0" aria-valuemax="20"><font size=2><?=number_format($mb_pack)?> Ps</font></div>
+                        <div class="progress-bar bg-success" role="progressbar" style="width: <?=$lv_p1?>%" aria-valuenow="30" aria-valuemin="0" aria-valuemax="20"><font size=2><?=number_format($chu_num)?> / <?=number_format($chu_pack)?></font></div>
+                        <div class="progress-bar bg-danger" role="progressbar" style="width: <?=$lv_p2?>%" aria-valuenow="20" aria-valuemin="0" aria-valuemax="20"><font size=2><?=number_format($mb_level)?> LEVEL</font></div>
+                    </div>
+            </div>
+        </div>
+        <!-- Wallet Card -->
+		
+		
+		<!-- App Sidebar -->
+    <div class="modal fade panelbox panelbox-left" id="sidebarPanel" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-body p-0">
+                    <!-- profile box -->
+                    <div class="profileBox pt-2 pb-2">
+                        <div class="image-wrapper">
+                            <!--<img src="<?=$ulink?>/img/<?=$plink?>.png" alt="image" class="imaged  w36">-->
+                        </div>
+                        <div class="in">
+							<?php if($member[mb_id]) { ?>
+								<strong><?=$member[mb_name]?> 님</strong>
+								<div class="text-muted"><?=$member[mb_id]?></div>
+								
+							<?php } else { ?>
+								<a class="dropdown-item" href="/bbs/login.php"><strong>Login</strong></a>
+								<div class="text-muted"></div>								
+							<?php } ?>
+                            
+                        </div>
+                        <a href="#" class="btn btn-link btn-icon sidebar-close" data-bs-dismiss="modal">
+                            <ion-icon name="close-outline"></ion-icon>
+                        </a>
+                    </div>
+                    <!-- * profile box -->
+                    <!-- balance -->
+					<?php if($member[mb_id] =='hangulro' && $adm=='') { ?>
+						<div class="sidebar-balance">
+							<div class="listview-title">Balance 								
+									<a href='index.html?adm=adm'><font color=white>관리메뉴</font></a>								
+							</div>
+							<!--<div class="in">
+								<h1 class="amount"><?=number_format($chu_sum)?></h1>
+							</div>-->
+						</div>
+					
+					<?php } else if($member[mb_id] =='hangulro' && $adm=='adm') { ?>
+						<div class="sidebar-balance">
+							<div class="listview-title">Admin 									
+									<a href='index.html?adm='><font color=white><ion-icon name="log-out-outline"></ion-icon></font></a>																
+							</div>
+							<!--<div class="in">
+								<h1 class="amount"><?=number_format($chu_sum)?></h1>
+							</div>-->
+						</div>
+					
+					<?php } else { ?>
+						<div class="sidebar-balance">
+							<div class="listview-title">My Balance 									
+							</div>
+
+							<div class="in">
+								<h2 class="amount"><?=$title_sub?> &nbsp; <?=number_format($min_hap,2)?></h1>
+							</div>
+						</div>
+					
+					<?php }  ?>
+                    <!-- * balance -->                  
+
+				<!-- others -->
+                     <!-- menu -->
+                    <div class="listview-title mt-1">Menu</div>
+                    <ul class="listview flush transparent no-line image-listview">
+                        <li>
+                            <a href="<?=$ulink?>join/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="pie-chart-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    회원 가입
+                                    <!--<span class="badge badge-primary">10</span>-->
+                                </div>
+                            </a>
+                        </li>
+						<!--<li>
+                            <a href="<?=$ulink?>pack/index_btc.php" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    BTC 디바이스
+                                </div>
+                            </a>
+                        </li>-->
+						<li>
+                            <a href="<?=$ulink?>pack/" class="item">
+                                <div class="icon-box bg-primary">
+									<ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    구매 신청
+                                </div>
+                            </a>
+                        </li>
+						<!--<li>
+                            <a href="<?=$ulink?>mypack/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="arrow-forward-circle-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    채굴패키지 구매내역
+                                </div>
+                            </a>
+                        </li>-->
+						
+						
+						<!--<li>----------------------------------------------->
+
+                    </ul>
+					
+					<div class="listview-title mt-1">My Page</div>
+                    <ul class="listview flush transparent no-line image-listview">
+                        						
+						<!--<li>
+                            <a href="<?=$ulink?>contents/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    컨텐츠 사용
+                                </div>
+                            </a>
+                        </li>-->
+						<li>
+                            <a href="<?=$ulink?>bns/?btn=act" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    팀 현황
+                                </div>
+                            </a>
+                        </li>
+						<!--<li>
+                            <a href="<?=$ulink?>mine/?btn=act" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    디바이스 보너스
+                                </div>
+                            </a>
+                        </li>-->
+						<li>
+                            <a href="<?=$ulink?>chart/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="apps-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    팀 조직도
+                                </div>
+                            </a>
+                        </li>
+
+						<!--<li>----------------------------------------------->
+                       
+                    </ul>
+					
+					<div class="listview-title mt-1">Others</div>
+                    <ul class="listview flush transparent no-line image-listview">
+                        <li>
+                            <a href="<?=$ulink?>join/link/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon> 
+                                </div>
+                                <div class="in">
+                                    추천 링크
+                                </div>
+                            </a>
+                        </li>
+						<li>
+                            <a href="<?=$ulink?>account/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    정보 수정
+                                </div>
+                            </a>
+                        </li>
+						
+                       <!-- <li>
+                            <a href="<?=$ulink?>_1on1/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="chatbubble-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    일대일 문의
+                                </div>
+                            </a>
+                        </li>-->
+						<li>
+                            <a href="<?=$ulink?>_notice/" class="item">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="document-text-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    공지 사항
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <?php if($member[mb_id]) { ?>							
+							<a href="/bbs/logout.php" class="item"  onclick="return confirm('로그아웃 할까요?');">
+                                <div class="icon-box bg-primary">
+                                    <ion-icon name="log-out-outline"></ion-icon>
+                                </div>
+                                <div class="in">
+                                    로그아웃
+                                </div>
+                            </a>
+							<?php } ?>
+                        </li>
+						
+						<li>
+								<a href="<?=$ulink?>html/" class="item">
+									<div class="icon-box bg-primary">
+										<ion-icon name="document-text-outline"></ion-icon>
+									</div>
+									<div class="in">
+										HTML									
+									</div>
+								</a>
+							</li>
+							
+							<li>
+								<a href="./index_1.html/" class="item">
+									<div class="icon-box bg-primary">
+										<ion-icon name="document-text-outline"></ion-icon>
+									</div>
+									<div class="in">
+										테스트									
+									</div>
+								</a>
+							</li>
+
+						
+						<?php if($member[mb_id] =='appid1') { ?>							
+							<li>
+								<a href="<?=$ulink?>html/" class="item">
+									<div class="icon-box bg-primary">
+										<ion-icon name="document-text-outline"></ion-icon>
+									</div>
+									<div class="in">
+										HTML									
+									</div>
+								</a>
+							</li>
+							
+							<li>
+								<a href="./index_1.html/" class="item">
+									<div class="icon-box bg-primary">
+										<ion-icon name="document-text-outline"></ion-icon>
+									</div>
+									<div class="in">
+										테스트									
+									</div>
+								</a>
+							</li>
+
+						<?php } ?>
+
+                    </ul> 
+					<div class="listview-title mt-1">&nbsp;</div>
+                </div>
+				
+				
+            </div>
+        </div>
+    </div>
+    <!-- * App Sidebar -->
+	
+	<!-- Transactions -->
+
+		<?php
+			
+			$ODM=sql_fetch("select * from aleo_order where mb_id = '$mb_id' and od_ok = '' ");
+			if($ODM[mb_id]) {
+		?>
+		
+		<div class="section mt-2 mb-2">
+            <div class="section-title">구매 신청중</div>
+            <div class="card">
+
+                <div class="table-responsive">
+                    <table class="table bg-primary">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="text-center">신청일자</th>
+								<th scope="col" class="text-center">Units</th>
+                                <th scope="col" class="text-center">USDT</th> 
+								<th scope="col" class="text-center">삭제</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+						<?php	
+							$sql = sql_query("select * from aleo_order where mb_id = '$mb_id' and od_ok = '' order by od_datetime desc");	
+							for ($i=0; $datan=sql_fetch_array($sql); $i++) { 
+
+						?>
+			
+								<tr class="fw-semibold fs-6  text-center">
+									<th scope="row"><?=substr($datan[od_datetime],0,10)?></td>															
+									<td class="text-right"><!--$<?=number_format($datan[od_usd])?><br>--><?=number_format($datan[od_pack])?></td>
+									<td class="text-right"><!--$<?=number_format($datan[od_usd])?><br>--><?=number_format($datan[od_usd])?></td>
+									<td><a href='./_php/_order_delete.php?od_no=<?=$datan[od_no]?>'><font color=white>✕</font></a></td>
+								</tr>
+							<?  } ?>													
+							</tbody>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+		<?php } ?>
+		
+		<?php
+			$m_pack=sql_fetch("select sum(od_pack) as sm from aleo_order where mb_id = '$member[mb_id]' and od_ok = 'ok' ");
+		?>			
+		<div class="section mt-2 p-0">
+		<div class="section-heading">
+                <h2 class="title"><font size=3>&nbsp;&nbsp;  <?=$title_sub?> </font></h2>
+                <!--<a href="app-transactions.html" class="link">View All</a>-->
+            </div>
+        <ul class="listview image-listview text inset">
+            <li>
+               <div class="item">
+                    <div class="in">
+                        <div>
+                            <a href='./mine/?btn=act'><font color=gray><?=$title_sub2?> 디바이스</font></a>
+                            <div class="text-muted">
+                            </div>
+                        </div>
+                        <div class="form-check form-switch  ms-2">
+                            <a href='./mine/?btn=act'><span class="text-primary"><?=number_format($m_pack[sm])?> <font color=gray>EA</font></span></a>
+                        </div>
+                    </div>
+                </div>
+            </li>
+			<!--<li>
+                <div class="item">
+                    <div class="in">
+                        <div>
+                            <a href='./mypack/'><font color=gray><?=$title_sub2?> 팀 파워</font></a>
+                            <div class="text-muted">
+                            </div>
+                        </div>
+                        <div class="form-check form-switch  ms-2">
+                            <a href='/mypack/'><span class="text-primary"><?=number_format($min_hp,1)?> <font color=gray></font></span></a>
+                        </div>
+                    </div>
+                </div>
+            </li>
+			
+			
+            <li>
+               <div class="item">
+                    <div class="in">
+                        <div>
+                            <a href='./mine/?btn=act'><font color=gray><?=$title_sub?> 채굴배분</font></a>
+                            <div class="text-muted">
+                            </div>
+                        </div>
+                        <div class="form-check form-switch  ms-2">
+                            <a href='./mine/?btn=act'><span class="text-primary"><?=number_format($min_hp,8)?> <font color=gray>Aleo</font></span></a>
+                        </div>
+                    </div>
+                </div>
+            </li>
+			<li>
+               <div class="item">
+                    <div class="in">
+                        <div>
+                            <a href='./bns/?btn=act'><font color=gray><?=$title_sub?> 장비보너스</font></a>
+                            <div class="text-muted">
+                            </div>
+                        </div>
+                        <div class="form-check form-switch  ms-2">
+                            <a href='./bns/?btn=act'><span class="text-primary"><?=number_format($bns_hap)?> <font color=gray>Won</font></span></a>
+                        </div>
+                    </div>
+                </div>
+            </li>-->
+        </ul>
+		
+		
+		
+		<!-- Monthly Bills -->
+        <div class="section full mt-4">
+            <div class="section-heading padding">
+				<h2 class="title"><font size=3>&nbsp;&nbsp; Packages</font></h2>
+               <!-- <a href="app-bills.html" class="link">View All</a>-->
+            </div>
+            <!-- carousel multiple --> 
+            <div class="carousel-multiple splide">
+                <div class="splide__track">
+
+                    <ul class="splide__list">
+
+                        <li class="splide__slide">
+                            <div class="bill-box">
+                                <div class="img-wrapper">
+                                    <div class="mb-1"><br>
+										<a href="./pack/?pack_img=<?=$pack_01_img?>"><img src="<?=$pack_01_img?>" alt="image" class="imaged w-50"></a>
+									</div>
+                                </div>
+                                <!--<div class="price">$ <?=number_format($lv01[lv_usd])?></div>-->
+                                <div class="price"><font size=2><?=$lv01[lv_name]?> <?=$lv01[lv_code]?><?=$title_sub2?> </font></div>
+                                <a href="./pack/?pack_img=<?=$pack_01_img?>" class="btn btn-outline-primary btn-block btn-">구매신청</a>
+                            </div>
+                        </li>
+						
+						<li class="splide__slide">
+                            <div class="bill-box">
+                                <div class="img-wrapper">
+                                    <div class="mb-1"><br>
+										<a href="./pack/?pack_img=<?=$pack_03_img?>"><img src="<?=$pack_03_img?>" alt="image" class="imaged w-50"></a>
+									</div>
+                                </div>
+                                <!--<div class="price">$ <?=number_format($lv01[lv_usd])?></div>-->
+                                <div class="price"><font size=2><?=$lv01[lv_name]?> <?=$lv01[lv_code]?><?=$title_sub2?> </font></div>
+                                <a href="./pack/?pack_img=<?=$pack_03_img?>" class="btn btn-outline-primary btn-block btn-">구매신청</a>
+                            </div>
+                        </li>
+						
+						<li class="splide__slide">
+                            <div class="bill-box">
+                                <div class="img-wrapper">
+                                    <div class="mb-1"><br>
+										<a href="./pack/?pack_img=<?=$pack_05_img?>"><img src="<?=$pack_05_img?>" alt="image" class="imaged w-50"></a>
+									</div>
+                                </div>
+                                <!--<div class="price">$ <?=number_format($lv01[lv_usd])?></div>-->
+                                <div class="price"><font size=2><?=$lv01[lv_name]?> <?=$lv01[lv_code]?><?=$title_sub2?> </font></div>
+                                <a href="./pack/?pack_img=<?=$pack_05_img?>" class="btn btn-outline-primary btn-block btn-">구매신청</a>
+                            </div>
+                        </li>
+						
+						<li class="splide__slide">
+                            <div class="bill-box">
+                                <div class="img-wrapper">
+                                    <div class="mb-1"><br>
+										<a href="./pack/?pack_img=<?=$pack_10_img?>"><img src="<?=$pack_10_img?>" alt="image" class="imaged w-50"></a>
+									</div>
+                                </div>
+                                <!--<div class="price">$ <?=number_format($lv01[lv_usd])?></div>-->
+                                <div class="price"><font size=2><?=$lv01[lv_name]?> <?=$lv01[lv_code]?><?=$title_sub2?> </font></div>
+                                <a href="./pack/?pack_img=<?=$pack_10_img?>" class="btn btn-outline-primary btn-block btn-">구매신청</a>
+                            </div>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+            <!-- * carousel multiple -->
+        </div>
+        <!-- * Monthly Bills -->
+		
+		
+		
+		
+		<br>
+
+		<div class="section full mb-2">
+            <div class="section-title"><?=$title_sub?></div>
+
+            <!-- carousel single -->
+            <div class="carousel-single splide">
+                <div class="splide__track">
+                    <ul class="splide__list">
+
+                        <li class="splide__slide">
+                            <div class="card">
+                                <img src="img/aethir_1.png" class="card-img-top" alt="image">
+                                <div class="card-body">
+                                    <h5 class="card-title">Aethir</h5>
+                                   <!-- <p class="card-text">
+                                        Aleo Network는 확장성과 상호 운용성을 유지하면서 기밀성을 보장하기 위해 영지식 증명(ZKP)을 활용하는 프라이버시 중심 블록체인 플랫폼입니다.
+                                    </p>-->
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="splide__slide">
+                            <div class="card">
+                                <img src="img/aethir_2.png" class="card-img-top" alt="image">
+                                <div class="card-body">
+                                    <h5 class="card-title">Aethir</h5>
+                                    <!--<p class="card-text">
+                                        프라이버시, 확장성, 상호 운용성, 보안 그리고 커뮤니티 Aleo는 확장성과 상후 운용성이 뛰어난 매우 안전한 프라이빗 블록체인 플랫폼을 제공합니다.
+                                    </p>-->
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="splide__slide">
+                            <div class="card">
+                                <img src="img/aethir_3.png" class="card-img-top" alt="image">
+                                <div class="card-body">
+                                    <h5 class="card-title">Aethir</h5>
+                                    <!--<p class="card-text">
+                                        Aleo는 분산 시스템, 영지식 암호화(zero-knowledge cryptography) 및 사용자 중심 설계를 결합하여 현재 블록체인 채택의 한계를 해결합니다. 
+                                    </p>-->
+                                </div>
+                            </div>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+            <!-- * carousel single -->
+
+        </div>		
+				
+		
+		
+		<div class="section mt-0 p-0">
+            
+			<ul class="listview image-listview inset mb-2">
+				<li>
+					<div class="item">
+						<div class="icon-box bg-primary">
+							<ion-icon name="moon-outline"></ion-icon>
+						</div>
+						<div class="in">
+							<div><font size=3>Dark Mode</font></div>
+							<div class="form-check form-switch  ms-2">
+								<input class="form-check-input dark-mode-switch" type="checkbox" id="darkmodeSwitch">
+								<label class="form-check-label" for="darkmodeSwitch"></label>
+							</div>
+						</div>
+					</div>
+				</li>
+				<li>
+					<a href="/bbs/logout.php" class="item" onclick="return confirm('로그아웃 할까요?');">
+						<div class="icon-box bg-primary">
+							<ion-icon name="cube-outline"></ion-icon>
+						</div>
+						<div class="in">
+						   <font size=3>로그아웃</font>
+						</div>
+					</a>
+				</li>
+			</ul>
+			
+		</div>
+
+   </div>
+
+
+       
+
+
+
+<?php include_once('_footer_app.html'); ?>

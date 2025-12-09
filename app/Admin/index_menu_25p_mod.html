@@ -1,0 +1,189 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+ // include_once("_db_info.php"); 
+  
+  $page_title="포인트 리스트 수정"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  
+ if($_POST[mode]=="input"){		//회원가입	시작
+	
+
+	
+	$sqls = " update app_orderss
+				set 
+					od_pum   	= '$od_pum',
+					od_pack   	= '$od_pack',
+					od_kum   	= '$od_kum',
+					od_pv   	= '$od_pv',
+					od_pay   	= '$od_pay',
+					od_ipkum	= '$od_ipkum',	
+					od_magam	= '$od_magam',
+					od_finish	= '$od_finish'
+				where od_no = '$od_no' ";              
+	sql_query($sqls);
+
+
+	
+	alert('매출정보가 수정되었습니다.'); // 회원등록 실패
+
+} else {
+  
+?>
+
+	<?php // include_once('index_header.html'); ?>
+ 	<!-- Main content -->
+ 	<section class="content p-1">
+ 		<div class="container-fluid">
+ 			<div class="row">
+ 				<div class="col-12">
+ 					<!-- general form elements -->
+ 					<div class="card card-primary">
+ 						<div class="card-header">
+ 							<h2 class="card-title"><?=$page_title?> &nbsp; <a href="./index_menu_20.html" class="btn btn-xs btn-outline-secondary">매출 리스트</a></h3>
+ 						</div>
+
+						<?php $ods=sql_fetch("select * from app_order where od_no='$od_no'"); ?>
+						
+ 						<form name=mailinglist method=post action='#' >
+ 							<input type=hidden name=mode value=input>
+							<input type=hidden name=mb_id value='<?=$mb_id?>'>
+							<input type=hidden name=od_no value='<?=$od_no?>'>
+
+
+ 							<div class="card-body">
+
+								<table >							
+									<tr height=1>
+										<td>상품</td>
+										<td>
+											<select class="select2 form-control custom-select" name="od_pum" value="<?=$ods[od_pum]?>" style="width: 100%; height:36px; font-size:14px;">
+												<option value="" 		<? if ($ods[od_pum]== '') 	 echo 'selected'; ?>></option>
+												<option value="110만원" 	<? if ($ods[od_pum]== '110만원') 	 echo 'selected'; ?>>110만원</option>
+												<option value="330만원"	<? if ($ods[od_pum]== '330만원') 	 echo 'selected'; ?>>330만원</option>
+												<option value="550만원"	<? if ($ods[od_pum]== '550만원') 	 echo 'selected'; ?>>550만원</option>
+												<option value="1100만원"	<? if ($ods[od_pum]== '1100만원') echo 'selected'; ?>>1100만원</option>
+											</select>	
+										</td>
+									</tr>
+									<tr height=50>
+										<td>갯수</td>
+										<td>
+											<input name="od_pack" type="text" class="form-control" placeholder=" " value="<?=$ods[od_pack]?>">											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>금액</td>
+										<td>
+											<input name="od_kum" type="text" class="form-control"  placeholder=" " value="<?=$ods[od_kum]?>">											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>PV</td>
+										<td>
+											<input name="od_pv" type="text" class="form-control"  placeholder=" " value="<?=$ods[od_pv]?>">											
+										</td>
+									</tr>
+									<br>
+									<tr height=50>
+										<td>아이디</td>
+										<td>
+											<input name="mb_id" type="text" class="form-control" readonly value="<?=$ods[mb_id]?>">											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>결재</td>
+										<td>
+											<select class="select2 form-control custom-select" name="od_pay" value="" style="width: 100%; height:36px; font-size:14px;">
+												<option value="" 	<? if ($ods[od_pay]== '')  echo 'selected'; ?>></option>
+												<option value="1" 	<? if ($ods[od_pay]== '1') echo 'selected'; ?>>현금(입금)</option>
+												<option value="2"	<? if ($ods[od_pay]== '2') echo 'selected'; ?>>R 포인트</option>
+												<option value="3"	<? if ($ods[od_pay]== '3') echo 'selected'; ?>>카드</option>
+												<option value="4"	<? if ($ods[od_pay]== '4') echo 'selected'; ?>>외상</option>
+											</select>											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>입금현황 &nbsp; &nbsp; &nbsp; &nbsp; </td>
+										<td>
+											<select class="select2 form-control custom-select" name="od_ipkum" value="<?=$ods[od_ipkum]?>" style="width: 100%; height:36px; font-size:14px;">
+												<option value="" 	<? if ($ods[od_ipkum]== '') 	 echo 'selected'; ?>></option>
+												<option value="1" 	<? if ($ods[od_ipkum]== '1') echo 'selected'; ?>>주문신청</option>
+												<option value="2"	<? if ($ods[od_ipkum]== '2') echo 'selected'; ?>>입금확인</option>
+												<option value="3"	<? if ($ods[od_ipkum]== '3') echo 'selected'; ?>>인정매출</option>
+												<option value="4"	<? if ($ods[od_ipkum]== '4') echo 'selected'; ?>>외상매출</option>
+											</select>										
+										</td>
+									</tr>
+									<tr height=50>
+										<td>마감유무</td>
+										<td>
+											<select class="select2 form-control" name="od_magam" value="<?=$ods[od_magam]?>" style="width: 100%; height:36px; font-size:14px;">
+												<option value="" 	<? if ($ods[od_magam]== '') 	 echo 'selected'; ?>></option>
+												<option value="1" 	<? if ($ods[od_magam]== '1') 	 echo 'selected'; ?>>처리</option>
+												<option value="2"	<? if ($ods[od_magam]== '2') 	 echo 'selected'; ?>>미처리</option>
+											</select>										
+										</td>
+									</tr>
+									<br>
+									<tr height=50>
+										<td>졸업유무</td>
+										<td>
+											<select class="select2 form-control" name="od_finish" value="<?=$ods[od_finish]?>" style="width: 100%; height:36px; font-size:14px;">
+												<option value="" 	<? if ($ods[od_finish]== '') 	 echo 'selected'; ?>></option>
+												<option value="1" 	<? if ($ods[od_finish]== '1') echo 'selected'; ?>>n</option>
+												<option value="2"	<? if ($ods[od_finish]== '2') echo 'selected'; ?>>y</option>
+		
+											</select>										
+										</td>
+									</tr>
+									<tr height=50>
+										<td>등록일</td>
+										<td>
+											<input name="od_datetime" type="text" class="form-control" id="inputEmail3"  value="<?=substr($ods[od_datetime],0,10)?>">											
+										</td>
+									</tr>
+									<?php
+										$dly_cnt = sql_fetch("select count(mb_id)  as cnt from app_bns_1 where od_no = '$ods[od_no]' ");
+									?>
+									<tr height=50>
+										<td>데일리*</td>
+										<td>
+											<input name="" type="text" class="form-control" id="inputEmail3"  value="<?=$dly_cnt[cnt]?>">											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>메모</td>
+										<td>
+											<input name="od_memo" type="text" class="form-control" id="inputEmail3"  value="<?=$ods[od_memo]?>">											
+										</td>
+									</tr>
+									
+									
+									
+									
+									
+									<tr height=50>
+										<td colspan=2>
+											<button type="submit" class="btn btn-info btn-lg btn-block"><?=$page_title?>하기</button>
+										</td>
+									</tr>
+								</table>		
+ 							</div>
+ 							<!-- /.card-body -->
+
+ 						</form>
+ 					</div>
+ 					<!-- /.card -->
+
+ 				</div>
+ 			</div>
+ 		</div><!-- /.container-fluid -->
+ 	</section>
+ 	<!-- /.content -->
+
+	</div>	
+<?php } ?>	
+<?php include_once("index_footer_new.html"); ?>

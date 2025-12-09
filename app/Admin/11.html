@@ -1,0 +1,178 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+  include_once("_db_info.php"); 
+  
+  $page_title="매출 리스트"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  $od=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  ");
+  $odba=sql_fetch("select sum(od_pack) as sm from $_Order where od_ok = 'ok'  and mb_id = '$srch_id' ");
+  $mys=sql_fetch("select sum(mb_mysum) as sm from $_Member where mb_chu = '$srch_id' ");
+  $chu=sql_fetch("select count(mb_chu) as ct from $_Member where mb_chu = '$srch_id' ");
+  $mleg=sql_fetch("select * from $_Member where mb_id = '$srch_id' ");
+  
+?>
+<br>
+	<div class="container-fluid p-0">
+		<div class="row">
+		
+			<div class="col-12">
+				<!-- Column -->
+				<div class="card">
+					<div class="card-body">	
+			
+					<h3 class="card-title" align=><?=$page_title?> &nbsp; 
+					<!--<?php if(!$excel) { ?>	
+						<a href='./index_menu_10.html?mb_menu=menu_10&srch_id=<?=$srch_id?>&b_tag1=b_tag1&to_year=<?=$to_year?>&to_month=<?=$to_month?>&to_date=<?=$to_date?>&excel=excel'><font size=3>[EXCEL]</font></a>
+					<?php } else { ?>
+						<a href='./index_menu_10.html?mb_menu=menu_10&srch_id=<?=$srch_id?>&b_tag1=b_tag1&to_year=<?=$to_year?>&to_month=<?=$to_month?>&to_date=<?=$to_date?>&excel='><font size=3>[초기화]</font></a>
+					<?php } ?>-->
+					</h3>
+					
+					<form action="#">
+                                   
+						<div class="row">
+
+							<div class="col-md-1">
+								<div class="form-group">
+									<select class="select2 form-control custom-select" style="width: 100%; height:36px; font-size:16px;">
+									   <!-- <option>Select</option>
+										<optgroup label="Alaskan/Hawaiian Time Zone">-->
+											<option value="mb_id">아이디</option>
+											<option value="mb_name">이름</option>
+											<option value="mb_chu">추천</option>
+											<option value="mb_no">일련번호</option>
+										<!--</optgroup>-->
+										
+									</select>
+								</div>
+							</div>
+							<div class="col-md-1">
+								<div class="form-group">
+									<input type="text" name="search" class="form-control" placeholder="검색어를 입력하세요">
+								</div>
+							</div>
+							
+							
+							<div class="col-md-1">
+								<button type="submit" class="btn btn-block btn-danger">검색하기</button>
+							</div>
+
+							</form>
+						</div>
+						
+						
+						
+					<div class="row">
+						 <table class="table table-striped table-bordered display"  style="white-space: nowrap;">
+													<thead>
+													   <tr>
+														<td> No </th> 
+														<td> 등록일 </th>
+														<td> 이름 </th>
+														<td> 아이디 </th>
+														
+														  
+														  <td>상품</th>
+														  <td>포인트</th>
+														  <td>갯수</th>
+														  <td>상황</th>
+														  <td>마감유무</th> 
+																	  
+														  <td>데일리 수</th>
+														  
+														  <td>메모</th>
+														  
+														<td align=center> 처리 </th> 	
+													  </tr>
+													  <div class="accordion">
+								 <?
+									$sql = sql_query("select * from $_Order order by od_ok ");
+									$no_num = 0;
+									for ($i=0; $data=sql_fetch_array($sql); $i++) {
+										$no_num++;
+										$pg_num = $no_num + $from_record;
+										
+										$mb=sql_fetch("select mb_name from g5_member where mb_id = '$data[mb_id]' ");
+										$chu=sql_fetch("select mb_name from $_Member where mb_id = '$data[mb_chu]' ");
+										$cnt_is=sql_fetch("select cnt_name from app_center where cnt_id = '$data[mb_center]' ");
+
+										$chu_sum = sql_fetch("select sum(mb_mysum) as sm from $_Member where mb_chu = '$data[mb_id]' ");
+										
+								 ?>                
+								
+								 
+									<div id="heading<?=$pg_num?>">
+									 
+										<button class="btn btn-link" data-toggle="collapse" data-target="#collapse<?=$pg_num?>" aria-expanded="false" aria-controls="collapse<?=$pg_num?>">
+											
+													   <tr>
+														<td align=center><?=$pg_num?></td>															
+														<td align=center><?=substr($data[od_datetime],0,10)?></td>								
+														<td align=center><?=$mb[mb_name]?></td>
+														<td align=center><a href="./index_menu_27p_mod.html?mb_menu=menu_10&srch_id=&b_tag2=b_tag2&od_no=<?=$data[od_no]?>"><?=$data[mb_id]?></a></td>
+														
+														
+														<td align=center><?=$data[od_pum]?></td>
+														<td align=center><?=number_format($data[od_pv])?></td>
+														<td align=center><?=$data[od_pack]?></td>
+														<?php
+															if ($data[od_ipkum]==1) { $ipk_tag='<font color=black>주문신청</font>'; } else
+															if ($data[od_ipkum]==2) { $ipk_tag='<font color=brown>입금확인</font>'; } else
+															if ($data[od_ipkum]==3) { $ipk_tag='<font color=red>인정매출</font>'; } else
+															if ($data[od_ipkum]==4) { $ipk_tag='<font color=black>외상매출</font>'; } else 
+																					{ $ipk_tag=''; }
+														?>
+														<td align=center><?=$ipk_tag?></td>
+														<?php
+															if ($data[od_magam]==1) { $mgm_tag='<font color=black>처리</font>'; } else
+															if ($data[od_magam]==2) { $mgm_tag='<font color=red>미처리</font>'; } else
+																					{ $mgm_tag=''; }
+														?>
+														<td align=center><?=$mgm_tag?></td>
+														<?php
+															$dly_cnt = sql_fetch("select count(od_no)  as cnt from app_bns_1 where od_no = '$data[od_no]' ");
+														?>
+														<td align=center><?=$dly_cnt[cnt]?></td>
+														<td align=center><?=$data[od_memo]?></td>
+													
+													
+														<td align=center width=30>
+															<a href="./index_menu_27p_mod.html?mb_menu=menu_10&srch_id=&b_tag2=b_tag2&od_no=<?=$data[od_no]?>">수정</a>
+
+
+														</td> 	
+													  </tr>
+													  </thead>
+																							
+										</button>									 
+									</div>
+
+									
+								 
+
+								
+									<? } ?>	
+								</div>
+								</tbody>
+
+								</table>
+							</div>
+							</div>
+							
+						</div>
+					</div>
+				
+			
+		
+		<!-- ============================================================== -->
+		<!-- End PAge Content -->
+		<!-- ============================================================== -->
+
+				</div>
+			</div>
+
+	</div>	
+	<?php include_once("index_footer_new.html"); ?>

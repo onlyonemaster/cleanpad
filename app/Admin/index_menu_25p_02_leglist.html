@@ -1,0 +1,137 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+ // include_once("_db_info.php"); 
+  
+  $page_title="회원 리스트"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  
+ if($_POST[mode]=="input"){		//회원가입	시작
+
+
+} else {
+  
+?>
+
+	<?php // include_once('index_header.html'); ?>
+ 	<!-- Main content -->
+ 	<section class="content p-1">
+ 		<div class="container-fluid">
+ 			<div class="row">
+ 				<div class="col-12">
+ 					<!-- general form elements -->
+ 					<div class="card card-primary">
+ 						<div class="card-header">
+ 							<h3 class="card-title">롤업 배정 현황 &nbsp;&nbsp;
+									
+							</h3>
+ 						</div>
+
+
+
+ 						<form name=mailinglist method=post action='#' >
+ 							<input type=hidden name=mode value=input>
+
+ 							<div class="card-body">
+
+								<table width=100%>
+
+									
+									<tr height=50>
+										<td align=center></td>
+										<td align=center></td>
+										<td align=center></td>
+										<td align=center></td>
+										<td align=center><br></td>
+										
+										<td align=center>인정<br>매출</td>
+										<td align=center>인정<br>구좌</td>
+										<td align=center>수당<br>중지</td>
+										<td align=center>롤업<br>중지</td>
+										<td align=center>구분</td>
+									</tr>
+
+									
+									<?
+										$chu_up_id = $mb_id;
+										$lv_cnt = 0;
+										
+										do {			
+											$CHUP=sql_fetch("select mb_id, mb_chu, mb_name, mb_depth, mb_mysum, mb_chk1, mb_chk2, mb_chk4 from g5_member where mb_id = '$chu_up_id'");
+											//직추천 찾기
+											
+											if ($lv_cnt==1) 					{ $chu_ok_num=1; } else 
+											if ($lv_cnt==2  || $lv_cnt==3) 		{ $chu_ok_num=2; } else 
+											if ($lv_cnt==4  || $lv_cnt==5) 		{ $chu_ok_num=3; } else 
+											if ($lv_cnt>=6  || $lv_cnt<=10) 	{ $chu_ok_num=4; } else
+											if ($lv_cnt>=11 || $lv_cnt<=15) 	{ $chu_ok_num=5; } else  {$chu_ok_num=0; }	
+											
+											
+											$ROL=sql_fetch("select sd_kum from app_bns_2 where  mb_id = '$CHUP[mb_id]' and sd_step = '$lv_cnt' and sd_datetime = '$too_date' ");
+											$OD= sql_fetch("select od_pv  from app_order where od_no = '$od_no' ");
+											
+											$Chu = sql_fetch("select count(mb_id) as cnt from g5_member where mb_chu = '$CHUP[mb_id]' and mb_mysum >= 1000000 ");
+										?>
+											<tr height=40 <?php if ($lv_cnt==0) { ?> bgcolor=#eeeeee <? } ?>>
+												<td align=center><?php if ($lv_cnt==0) { $mb_ids='<font color=blue>'.$CHUP[mb_id].'</font>'; } else { $mb_ids=$CHUP[mb_id]; } ?><?=$mb_ids?></td>
+												<td align=center><?php if ($lv_cnt==0) { $v_cnt='<font color=blue>단계</font>'; } else { $v_cnt=$lv_cnt; } ?>
+													<?php if($chu_ok_num>$v_cnt) { ?> <font color=red><?=$v_cnt?></font> <?php } else { ?>  <font color=blue><?=$v_cnt?></font> <?php } ?> 
+												</td>
+												<td align=center><?php if ($lv_cnt==0) { $chu_num='<font color=blue>추천</font>'; } else { $chu_num=$Chu[cnt]; } ?> 
+												
+													<?php if($chu_ok_num>$chu_num) { ?> <font color=b9b9b9 size=2><?=$chu_num?> | <?=$chu_ok_num?></font> <?php } else { ?>  <font color=blue><?=$chu_num?> | <?=$chu_ok_num?></font> <?php } ?> 
+												</td>
+												
+												<td align=right><?php if ($lv_cnt==0) { $sd_kum='<font color=blue>롤업</font>'; } else { $sd_kum=$ROL[sd_kum]; } ?><?=$sd_kum?></td>
+												<td align=right><?php if ($lv_cnt==0) { $od_pvv='<font color=blue>매출</font>'; } else { $od_pvv=$CHUP[mb_mysum]; } ?><?=$od_pvv?></td>
+
+												
+												
+												<td align=center><?php if ($OD[od_ipkum]==3) { $od_ipkums='<font color=red>인정매출</font>'; } else { $od_ipkums=''; } ?><?=$od_ipkums?></td>
+												<td align=center><?php if ($CHUP[mb_chk1]==1) { $mb_chk1='<font color=red>인정구좌</font>'; } else { $mb_chk1=''; } ?><?=$mb_chk1?></td>
+												<td align=center><?php if ($CHUP[mb_chk2]==1) { $mb_chk2='<font color=red>수당중지</font>'; } else { $mb_chk2=''; } ?><?=$mb_chk2?></td>
+												<td align=center><?php if ($CHUP[mb_chk4]==1) { $mb_chk4='<font color=red>롤업중지</font>'; } else { $mb_chk4=''; } ?><?=$mb_chk4?></td>
+												<td align=center><?=$dd?></td>
+											</tr>
+											
+											
+										<?php
+											//if($CHUP[mb_id]=='ljy') $lv_cnt = 0;
+											$lv_cnt++;
+											$chu_up_id = $CHUP[mb_chu];	
+												
+											if($CHUP[mb_chu]=='top') $lv_cnt = 100;
+											
+										} while($lv_cnt < 16);
+									
+									?>
+									
+									
+									
+									
+									<tr height=50>
+										<td colspan=4>
+											<!--<button type="submit" class="btn btn-outline-secondary btn-lg btn-block">닫기</button>-->
+											<a href='javascript:self.close();' class="btn btn-outline-secondary btn-lg btn-block">닫기</a>
+
+										</td>
+									</tr>
+								</table>		
+ 							</div>
+ 							<!-- /.card-body -->
+
+ 						</form>
+ 					</div>
+ 					<!-- /.card -->
+
+ 				</div>
+ 			</div>
+ 		</div><!-- /.container-fluid -->
+ 	</section>
+ 	<!-- /.content -->
+
+	</div>	
+<?php } ?>	
+<?php include_once("index_footer_new.html"); ?>

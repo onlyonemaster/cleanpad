@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>공지사항 테스트</title>
+</head>
+<body>
+    <h1>공지사항 로드 테스트</h1>
+    <div id="log" style="background: #f0f0f0; padding: 20px; margin: 20px 0; white-space: pre-wrap; font-family: monospace;"></div>
+    <hr>
+    <h2>공지사항:</h2>
+    <div id="noticesContainer" style="border: 2px solid blue; padding: 20px; min-height: 100px;">
+        <p>로딩 중...</p>
+    </div>
+    
+    <script>
+        const log = document.getElementById('log');
+        
+        function addLog(msg) {
+            log.textContent += msg + '\n';
+            console.log(msg);
+        }
+        
+        addLog('=== 테스트 시작 ===');
+        
+        // 1. Container 확인
+        const container = document.getElementById('noticesContainer');
+        addLog('1. Container 존재: ' + (container ? 'YES' : 'NO'));
+        
+        if (container) {
+            addLog('   Container HTML: ' + container.innerHTML.substring(0, 50));
+        }
+        
+        // 2. API 호출
+        addLog('2. API 호출 시작: /astwork/admin/notice_api.php?action=list&limit=5');
+        
+        fetch('/astwork/admin/notice_api.php?action=list&limit=5')
+            .then(response => {
+                addLog('3. API 응답 상태: ' + response.status);
+                return response.json();
+            })
+            .then(data => {
+                addLog('4. API 응답 데이터: ' + JSON.stringify(data, null, 2));
+                
+                if (data.success && data.notices && data.notices.length > 0) {
+                    addLog('5. 공지사항 개수: ' + data.notices.length);
+                    
+                    let html = '<h3>공지사항 목록:</h3>';
+                    data.notices.forEach((notice, index) => {
+                        html += '<div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">';
+                        html += '<strong>' + (index + 1) + '. ' + notice.title + '</strong><br>';
+                        html += '작성자: ' + notice.author_name + '<br>';
+                        html += '작성일: ' + notice.created_at;
+                        html += '</div>';
+                        addLog('   - ' + notice.title);
+                    });
+                    
+                    container.innerHTML = html;
+                    addLog('6. 공지사항 표시 완료!');
+                } else {
+                    addLog('5. 공지사항 없음 또는 에러: ' + (data.error || '데이터 없음'));
+                    container.innerHTML = '<p style="color: red;">공지사항이 없습니다.</p>';
+                }
+            })
+            .catch(error => {
+                addLog('ERROR: ' + error);
+                container.innerHTML = '<p style="color: red;">에러 발생: ' + error + '</p>';
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+ // include_once("_db_info.php"); 
+  
+  $page_title="회원 리스트"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  
+ if($_POST[mode]=="input"){		//회원가입	시작
+	
+	$mb_id = strtolower($mb_id);
+
+	$sqls = " update g5_config_add
+						set 
+					cf_bank_info = '$cf_bank_info',
+					cf_sd_dly	= '$cf_sd_dly',
+					cf_sd_chu	= '$cf_sd_chu',
+					cf_chul_max	= '$cf_chul_max',
+					cf_chul_min	= '$cf_chul_min',
+					cf_chul_open	= '$cf_chul_open',
+					cf_chul_close	= '$cf_chul_close',
+					
+					cf_jukup_1	= '$cf_jukup_1',
+					cf_jukup_2	= '$cf_jukup_2',
+					cf_jukup_3	= '$cf_jukup_3',
+					cf_jukup_4	= '$cf_jukup_4',
+								
+					cf_jukup_1so	= '$cf_jukup_1so',
+					cf_jukup_2so	= '$cf_jukup_2so',
+					cf_jukup_3so	= '$cf_jukup_3so',
+					cf_jukup_4so	= '$cf_jukup_4so',
+								
+					cf_center_entry	= '$cf_center_entry',
+					cf_center_fee	= '$cf_center_fee',
+					cf_center_chu_fee	= '$cf_center_chu_fee'
+					
+					
+				where cf_title = 'ASS+' ";              
+	sql_query($sqls);
+	
+	/*
+		cf_jukup_1	= '$cf_jukup_1',
+		cf_jukup_2	= '$cf_jukup_2',
+		cf_jukup_3	= '$cf_jukup_3',
+		cf_jukup_4	= '$cf_jukup_4',
+					
+		cf_jukup_1so	= '$cf_jukup_1so',
+		cf_jukup_2so	= '$cf_jukup_2so',
+		cf_jukup_3so	= '$cf_jukup_3so',
+		cf_jukup_4so	= '$cf_jukup_4so',
+					
+		cf_center_entry	= '$cf_center_entry',
+		cf_center_fee	= '$cf_center_fee',
+		cf_center_chu_fee	= '$cf_center_chu_fee'
+	*/	
+
+	
+	alert('설장이 저장되었습니다.'); // 회원등록 실패
+
+} else {
+  
+   $setup=sql_fetch("select * from g5_config_add ");
+  
+  
+?>
+
+	<?php // include_once('index_header.html'); ?>
+ 	<!-- Main content -->
+ 	<section class="content p-1">
+ 		<div class="container-fluid">
+ 			<div class="row">
+ 				<div class="col-12">
+ 					<!-- general form elements -->
+ 					<div class="card card-primary">
+ 						<div class="card-header">
+ 							<h3 class="card-title">설정 관리</h3>
+ 						</div>
+
+
+
+ 						<form name=mailinglist method=post action='#' >
+ 							<input type=hidden name=mode value=input>
+
+ 							<div class="card-body">
+
+								<table>
+
+									
+									<tr height=50>
+										<td width=100>정산중지 여부</td>
+										<td>
+											<select name="mb_" class="form-select " id="exampleSelectBorder" style="height:30px; width:100;" >
+												<option value="go">실행 &nbsp;&nbsp; </option>
+												<option value=""  >중지 &nbsp;&nbsp; </option>
+											</select>
+										</td>
+									</tr>
+									<tr height=50>
+										<td>데일리 수당 </td>
+										<td>
+											<input type="text" name="cf_sd_dly" value='<?=$setup[cf_sd_dly]?>'  style="height:30px; text-align:center"  size="5">%
+											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>추천수당 </td>
+										<td>
+											<input type="text" name="cf_sd_chu" value='<?=$setup[cf_sd_chu]?>'  style="height:30px; text-align:center"  size="5">% : 1레벨 - 직추천 수당
+											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>회사계좌</td>
+										<td>
+											<input name="cf_bank_info" type="text" value='<?=$setup[cf_bank_info]?>' style="height:30px; text-align:center" placeholder="" size="35">											
+										</td>
+										<td></td>
+									</tr>
+									<tr height=50>
+										<td>최소 출금액</td>
+										<td>
+											<input name="cf_chul_min" type="text" value='<?=$setup[cf_chul_min]?>' style="height:30px; text-align:center" placeholder=" " size="10">											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>최대 출금액</td>
+										<td>
+											<input name="cf_chul_max" type="text" value='<?=$setup[cf_chul_max]?>' style="height:30px; text-align:center" placeholder=" " size="10">											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>출금시간</td>
+										<td>
+											<table><tr>
+												<td><input name="cf_chul_open" type="text" style="height:30px; text-align:center" value='<?=$setup[cf_chul_open]?>' size="4"></td>
+												<td>시 ~ &nbsp; </td>
+												<td><input name="cf_chul_close" type="text"  style="height:30px; text-align:center" value='<?=$setup[cf_chul_close]?>' size="4"></td>
+												<td>시 &nbsp;&nbsp; ex) 09시 ~ 14시 </td>
+											</tr></table>
+										</td>
+									</tr>
+									
+									<tr height=50>
+										<td></td>
+										<td>
+											
+										</td>
+									</tr>
+									
+									<tr height=50>
+										<td>직급 1 딜러</td>
+										<td>
+											<table><tr>
+												<td><input name="cf_jukup_1" type="text" style="height:30px; text-align:center" value='<?=$setup[cf_jukup_1]?>' size="4"></td>
+												<td>% &nbsp; </td>
+												<td>소실적<input name="cf_jukup_1so" type="text"  style="height:30px; text-align:center" value='<?=$setup[cf_jukup_1so]?>' size="4"></td>
+												<td>억 &nbsp;&nbsp;</td>
+											</tr></table>
+										</td>
+									</tr>
+									<tr height=50>
+										<td>직급 2 딜러</td>
+										<td>
+											<table><tr>
+												<td><input name="cf_jukup_2" type="text" style="height:30px; text-align:center" value='<?=$setup[cf_jukup_2]?>' size="4"></td>
+												<td>% &nbsp; </td>
+												<td>소실적<input name="cf_jukup_2so" type="text"  style="height:30px; text-align:center" value='<?=$setup[cf_jukup_2so]?>' size="4"></td>
+												<td>억 &nbsp;&nbsp;</td>
+											</tr></table>
+										</td>
+									</tr>
+									<tr height=50>
+										<td>직급 3 딜러</td>
+										<td>
+											<table><tr>
+												<td><input name="cf_jukup_3" type="text" style="height:30px; text-align:center" value='<?=$setup[cf_jukup_3]?>' size="4"></td>
+												<td>% &nbsp; </td>
+												<td>소실적<input name="cf_jukup_3so" type="text"  style="height:30px; text-align:center" value='<?=$setup[cf_jukup_3so]?>' size="4"></td>
+												<td>억 &nbsp;&nbsp;</td>
+											</tr></table>
+										</td>
+									</tr>
+									<tr height=50>
+										<td>직급 4 딜러</td>
+										<td>
+											<table><tr>
+												<td><input name="cf_jukup_4" type="text" style="height:30px; text-align:center" value='<?=$setup[cf_jukup_4]?>' size="4"></td>
+												<td>% &nbsp; </td>
+												<td>소실적<input name="cf_jukup_4so" type="text"  style="height:30px; text-align:center" value='<?=$setup[cf_jukup_4so]?>' size="4"></td>
+												<td>억 &nbsp;&nbsp;</td>
+											</tr></table>
+										</td>
+									</tr>
+									
+									<tr height=50>
+										<td></td>
+										<td>
+											
+										</td>
+									</tr>
+									
+									<tr height=50>
+										<td>센터 기준</td>
+										<td>
+											<table><tr>
+												<td><input name="cf_center_entry" type="text" style="height:30px; text-align:center" value='<?=$setup[cf_center_entry]?>' size="4"></td>
+												<td>딜러 이상자</td>
+												
+											</tr></table>
+										</td>
+									</tr>
+									<tr height=50>
+										<td>센터비</td>
+										<td>
+											<table><tr>
+												<td><input name="cf_center_fee" type="text" style="height:30px; text-align:center" value='<?=$setup[cf_center_fee]?>' size="4"></td>
+												<td>%</td>
+												
+											</tr></table>
+										</td>
+									</tr>
+									<tr height=50>
+										<td>센터 소개비</td>
+										<td>
+											<table><tr>
+												<td><input name="cf_center_chu_fee" type="text" style="height:30px; text-align:center" value='<?=$setup[cf_center_chu_fee]?>' size="4"></td>
+												<td>%</td>
+												
+											</tr></table>
+										</td>
+									</tr>
+									<!--
+									<tr height=50>
+										<td>코인주소</td>
+										<td>
+											<input name="mb_wallet_coin" type="text" class="form-control" id="inputEmail3" placeholder=" " >											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>주민번호</td>
+										<td>
+											<table><tr>
+												<td><input name="mb_jumin1" type="text" class="form-control" id="" placeholder="000000" style="width:100px;"></td>
+												<td>-</td>
+												<td><input name="mb_jumin2" type="text" class="form-control" id="" placeholder="0000000" style="width:100px;"></td>
+											</tr></table>									
+										</td>
+									</tr>
+									
+									
+									
+									<tr height=50>
+										<td>추천인</td>
+										<td>
+											<table width=100%><tr>
+												<td width=50%><input name="mb_chu" type="text" class="form-control" ></td>
+											<td width=50%><button type="button" class="btn btn-secondary btn-block" onClick="openCheckId();">아이디 확인</button></td>
+											</tr></table>
+										</td>
+									</tr>
+									<tr height=50>
+										<td>실추천인</td>
+										<td>
+											<table width=100%><tr>
+												<td width=50%><input name="mb_chu_sil" type="text" class="form-control" ></td>
+												<td width=50%><button type="button" class="btn btn-secondary btn-block" onClick="openCheckIds();">아이디 확인</button></td>
+											</tr></table>							
+										</td>
+									</tr>
+				
+									
+									
+									<tr height=50>
+										<td>주소</td>
+										<td>
+											<table width=100%><tr>
+												<td width=50%><input type="text" id="sample6_postcode" placeholder="우편번호" class="form-control"></td>
+												<td width=50%><input type="button" class="btn btn-secondary btn-block" onclick="sample6_execDaumPostcode()" value="우편번호 찾기"></td>
+											</tr>
+											<tr>
+												<td width=100% colspan=2><input type="text" id="sample6_address" placeholder="주소"  class="form-control"></td>
+											</tr>
+											<tr>												
+												<td><input type="text" id="sample6_extraAddress" placeholder=""  class="form-control"></td>
+												<td><input type="text" id="sample6_detailAddress" placeholder="상세주소"  class="form-control"></td>
+											</tr>
+											
+											</table>	
+										</td>
+									</tr>
+
+									<tr height=50>
+										<td>은행명</td>
+										<td>
+											<select  class="form-control" name="bank"  style="font-size:12px;>
+												<option value="">은행을 선택하세요 </option>
+												<option value="국민은행">국민은행 </option>
+															  <option value="기업은행">기업은행 </option>
+															   <option value="농협">농협 </option>
+															   <option value="산림조합">산림조합 </option>
+															   <option value="신한은행">신한은행 </option>
+															   <option value="외환은행">외환은행 </option>
+															   <option value="우리은행">우리은행 </option>
+															   <option value="우체국">우체국 </option>
+															   <option value="카카오뱅크">카카오뱅크 </option>
+                                                             <option value="케이뱅크">케이뱅크 </option>
+															 <option value="유안타증권">유안타증권 </option>
+                                                              <option value="HMC증권">HMC증권 </option>
+                                                             <option value="HSBC">HSBC </option>
+                                                             <option value="LIG증권">LIG증권 </option>
+                                                             <option value="NH증권">NH증권 </option>
+                                                             <option value="SC제일은행">SC제일은행 </option>
+                                                             <option value="SK증권">SK증권 </option>
+                                                             <option value="경남은행">경남은행 </option>
+                                                             <option value="광주은행">광주은행 </option>
+                                                             <option value="교보증권">교보증권 </option>                                                             
+                                                             <option value="굿모닝신한">굿모닝신한 </option>                                                           
+                                                             <option value="농협회원조합">농협회원조합 </option>
+                                                             <option value="대구은행">대구은행 </option>
+                                                             <option value="대신증권">대신증권 </option>
+                                                             <option value="대우증권">대우증권 </option>
+                                                             <option value="도이치은행">도이치은행 </option>
+                                                             <option value="동부증권">동부증권 </option>
+                                                             <option value="동양증권">동양증권 </option>
+                                                             <option value="메리츠증권">메리츠증권 </option>
+                                                             <option value="미래에셋">미래에셋 </option>
+                                                             <option value="뱅크오브아메리카">뱅크오브아메리카 </option>
+                                                             <option value="부국증권">부국증권 </option>
+                                                             <option value="부산은행">부산은행 </option>
+                                                             <option value="산업은행">산업은행 </option>
+                                                             <option value="삼성증권">삼성증권 </option>
+                                                             <option value="상호저축은행">상호저축은행 </option>
+                                                             <option value="새마을금고연합회">새마을금고연합회 </option>
+                                                             <option value="솔로몬증권">솔로몬증권 </option>
+                                                             <option value="수협">수협 </option>
+                                                             <option value="신영증권">신영증권 </option>
+                                                             <option value="신협중앙회">신협중앙회 </option>                                                             
+                                                             <option value="우리투자">우리투자 </option>                                                             
+                                                             <option value="유진증권">유진증권 </option>
+                                                             <option value="이트레이드">이트레이드 </option>
+                                                             <option value="전북은행">전북은행 </option>
+                                                             <option value="제이피모건체이스">제이피모건체이스 </option>
+                                                             <option value="제주은행">제주은행 </option>                                                             
+                                                             <option value="키움증권">키움증권 </option>
+                                                             <option value="하나대투">하나대투 </option>
+                                                             <option value="하나은행">하나은행 </option>
+                                                             <option value="하이증권">하이증권 </option>
+                                                             <option value="한국씨티은행">한국씨티은행 </option>
+                                                             <option value="한국투자">한국투자 </option>
+                                                             <option value="한화증권">한화증권 </option>
+                                                             <option value="현대증권">현대증권 </option>
+												</select>											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>계좌번호</td>
+										<td>
+											<input name="mb_2" type="text" class="form-control" id="inputEmail3" placeholder=" " >											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>예금주</td>
+										<td>
+											<input name="mb_3" type="text" class="form-control" id="inputEmail3" placeholder=" " >											
+										</td>
+									</tr>
+									<tr height=50>
+										<td>소속 센터</td>
+										<td>
+											<select name="cnt_is" class="form-control"  style="font-size:12px;"> <!--  onchange="location.href='<?=$_SERVER[PHP_SELF]?>?>&cnt_is='+this.value"- ->										
+												<option value="">본사 센터</option>																								
+												<?php
+													$sql = sql_query("select cnt_id, cnt_name from app_center order by cnt_name");
+													for ($i=0; $data=sql_fetch_array($sql); $i++) {
+												?>
+													<option value="<?php echo("$data[cnt_id]");?>" <? if($cnt_is == $data[cnt_id]) echo "selected"; ?>><?php echo("$data[cnt_name]");?>  </option>
+												<? 	}	?>
+											</select>											
+										</td>
+									</tr> -->
+									<tr height=50>
+										<td colspan=2>
+											<button type="submit" class="btn btn-info btn- btn-block">설정 하기</button>
+										</td>
+									</tr>
+								</table>		
+ 							</div>
+ 							<!-- /.card-body -->
+
+ 						</form>
+ 					</div>
+ 					<!-- /.card -->
+
+ 				</div>
+ 			</div>
+ 		</div><!-- /.container-fluid -->
+ 	</section>
+ 	<!-- /.content -->
+
+	</div>	
+<?php } ?>	
+<?php include_once("index_footer_new.html"); ?>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Index</title>
+    <style>
+        #count { font-size: 30px; }
+    </style>
+</head>
+<body>
+   <div class="count_num"></div>
+	<div class="count_num3"></div>
+    <script src="https://ajax.aspnetcdn.com/ajax/jQuery/jquery-3.6.0.min.js"></script>
+    <script>
+		function numberWithCommas(x) {
+    return x.toLoaclString();
+}	
+        $({ val : 0 /*시작숫자*/ }).animate({ val : 1.5 /*종료숫자*/ }, {
+			duration: 1000,	
+			step: function() {
+				var num = numberWithCommas(this.val.toFixed(1));
+				$(".count_num3").text(num);
+			},
+			complete: function() {
+				var num = numberWithCommas(this.val.toFixed(1));
+				$(".count_num3").text(num);
+			}
+		});
+    </script>
+</body>
+</html>

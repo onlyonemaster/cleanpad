@@ -1,0 +1,13 @@
+[0;1;32m●[0m vsftpd.service - Vsftpd ftp daemon
+     Loaded: loaded (]8;;file://172-233-72-208.ip.linodeusercontent.com/usr/lib/systemd/system/vsftpd.service/usr/lib/systemd/system/vsftpd.service]8;;; [0;1;32menabled[0m; preset: [0;1;38;5;185mdisabled[0m)
+     Active: [0;1;32mactive (running)[0m since Tue 2025-07-15 02:44:32 KST; 4min 46s ago
+    Process: 256066 ExecStart=/usr/sbin/vsftpd /etc/vsftpd/vsftpd.conf (code=exited, status=0/SUCCESS)
+   Main PID: 256067 (vsftpd)
+      Tasks: 1 (limit: 5978)
+     Memory: 928.0K
+        CPU: 2ms
+     CGroup: /system.slice/vsftpd.service
+             └─[0;38;5;245m256067 /usr/sbin/vsftpd /etc/vsftpd/vsftpd.conf[0m
+
+Jul 15 02:44:32 172-233-72-208.ip.linodeusercontent.com systemd[1]: Starting Vsftpd ftp daemon...
+Jul 15 02:44:32 172-233-72-208.ip.linodeusercontent.com systemd[1]: Started Vsftpd ftp daemon.

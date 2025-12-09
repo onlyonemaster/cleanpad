@@ -1,0 +1,40 @@
+# Node modules
+node_modules/
+package-lock.json
+
+# Cache and logs
+*.log
+*.cache
+cache/
+temp/
+tmp/
+
+# OS
+.DS_Store
+Thumbs.db
+*.tmp
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Environment
+.env
+.env.local
+
+# Build
+dist/
+build/
+
+# Dependencies
+vendor/
+composer.lock
+
+# Large media files (optional)
+*.mp4
+*.avi
+*.mov
+*.zip
+*.tar.gz
+*.rar

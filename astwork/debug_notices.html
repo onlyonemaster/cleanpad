@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>공지사항 디버그</title>
+</head>
+<body>
+    <h1>공지사항 로드 테스트</h1>
+    <div id="result"></div>
+    <div id="notices"></div>
+    
+    <script>
+        const resultDiv = document.getElementById('result');
+        const noticesDiv = document.getElementById('notices');
+        
+        resultDiv.innerHTML = '<p>API 호출 중...</p>';
+        
+        fetch('/astwork/admin/notice_api.php?action=list&limit=5')
+            .then(response => {
+                resultDiv.innerHTML += '<p>응답 상태: ' + response.status + '</p>';
+                return response.json();
+            })
+            .then(data => {
+                resultDiv.innerHTML += '<p>응답 데이터: ' + JSON.stringify(data, null, 2) + '</p>';
+                
+                if (data.success && data.notices) {
+                    noticesDiv.innerHTML = '<h2>공지사항 목록:</h2>';
+                    data.notices.forEach(notice => {
+                        noticesDiv.innerHTML += '<p>' + notice.title + '</p>';
+                    });
+                } else {
+                    noticesDiv.innerHTML = '<p>에러: ' + data.error + '</p>';
+                }
+            })
+            .catch(error => {
+                resultDiv.innerHTML += '<p style="color:red">에러: ' + error + '</p>';
+            });
+    </script>
+</body>
+</html>

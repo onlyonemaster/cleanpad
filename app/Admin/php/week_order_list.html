@@ -1,0 +1,91 @@
+ <?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('/bbs/login.php');  
+  include_once("_db_info.php");
+  
+  $page_title=$mtitle." 회원 리스트";	
+  include_once("index_header_no.html"); 
+?>
+		<!-- ============================================================== -->
+	<!-- End Bread crumb and right sidebar toggle -->
+	<!-- ============================================================== -->
+	<!-- ============================================================== -->
+	<!-- Container fluid  -->
+	<!-- ============================================================== -->
+	<div class="container-fluid">
+		<!-- ============================================================== -->
+		<!-- Start Page Content -->
+		<!-- ============================================================== -->
+		<!-- File export -->
+		<div class="row">
+			<div class="col-12">
+				<div class="card">
+					<div class="card-body">
+						<!--<h4 class="card-title">데이터 내려받기</h4>
+						<h6 class="card-subtitle">Exporting : You can refer full documentation from here <a href="https://datatables.net/">Datatables</a></h6>-->
+						<h4 class="card-title"><?=$stdate?> ~ <?=$todate?> 마감 리스트 <a href="./index_main_inc.html?stdate=<?=$stdate?>&todate=<?=$todate?>&mgtag=magam" class="btn  btn-sm btn-info" ><b>↺ 이전으로</b></a></h4>
+						<div class="table-responsive">
+							<table id="file_export1" class="table table-striped table-bordered display">
+								<thead>
+									<tr>
+										<th> No </th> 
+										 <th> 날짜 </th>
+										 <th> 아이디</th>
+										 <th> 패키지</th>
+										 <th> 구분 </th>	
+										<th> USD </th>	
+										<th> KRW </th>
+										<th> 추천인 </th>
+										<th> 설명자 </th>
+										<th> 비고 </th>	
+									</tr>
+								</thead>
+								<tbody>
+							   <?php
+									$sql = sql_query("
+										(SELECT * from $ORDER where  od_date >= '$stdate' and od_date <= '$todate') 				
+										");
+									$no_num = 0;
+									for ($i=0; $data=sql_fetch_array($sql); $i++) {
+										$no_num = $no_num + 1;
+										$pg_num = $no_num + $from_record;
+									
+										if ($data[sd_code]=='Daily Mining') 	{ $sd_code = 'M1'; } else 
+										if ($data[sd_code]=='Daily Referral') 	{ $sd_code = 'M2'; } else 
+										if ($data[sd_code]=='Sponsor Mining')	{ $sd_code = 'M3'; } else  
+										if ($data[sd_code]=='Sponsor Matching') { $sd_code = 'M3'; } else { $sd_code = ''; }
+								?>
+									<tr>
+										<td  align=center><?=$pg_num?></td>
+										<td  align=center><?=substr($data[od_date],0,10)?></td>
+										<td align=center ><?=$data[mb_id]?></td>
+										<td align=center ><?=$data[od_pack]?></td>
+										
+										<td align=center ><?=$data[od_pay]?></td>
+										<td align=center ><? if($data[od_pay]=='USDT') { ?><?=number_format($data[od_usd])?><? } ?></td>
+										<td align=center ><? if($data[od_pay]=='Cash') { ?><?=number_format($data[od_won])?><? } ?></td>
+										<td align=center ><?=$data[od_packs]?></td>
+										<td align=center ><?=$data[od_pacsk]?></td>
+										<td align=center ><?=$data[od_pacsk]?></td>
+									</tr>
+									<? } ?>	
+									
+								</tbody>
+								
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<!-- ============================================================== -->
+		<!-- End PAge Content -->
+		<!-- ============================================================== -->
+
+	</div>
+	</div>
+
+
+            
+<?php include_once("index_footer.html"); ?>

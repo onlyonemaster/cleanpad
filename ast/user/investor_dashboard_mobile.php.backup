@@ -1,0 +1,874 @@
+<?php
+/**
+ * 투자자 모바일 대시보드
+ */
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../includes/exchange_rate.php';
+
+// 로그인 필수
+requireLogin();
+
+$currentUser = getCurrentUser();
+
+// 투자자 여부 확인
+// 투자자 여부 확인
+if ($currentUser['role'] !== 'investor') {
+    // 로그아웃 후 로그인 페이지로
+    session_destroy();
+    header('Location: ../login.php?error=권한이 없습니다. 투자자 계정으로 로그인해주세요.');
+    exit;
+}
+// 투자자 여부 확인
+if ($currentUser['role'] !== 'investor') {
+    // 로그아웃 후 로그인 페이지로
+    session_destroy();
+    header('Location: ../login.php?error=권한이 없습니다. 투자자 계정으로 로그인해주세요.');
+    exit;
+}
+// 투자자 여부 확인
+if ($currentUser['role'] !== 'investor') {
+    // 로그아웃 후 로그인 페이지로
+    session_destroy();
+    header('Location: ../login.php?error=권한이 없습니다. 투자자 계정으로 로그인해주세요.');
+    exit;
+}
+
+$investorId = $currentUser['member_id'];
+
+// 환율 정보 (DB에서 실시간 조회)
+$exchangeRateInfo = getExchangeRate();
+$rate = [
+    'rate_value' => $exchangeRateInfo['rate'],
+    'updated_at' => $exchangeRateInfo['updated_at']
+];
+$currentExchangeRate = $rate['rate_value'];
+
+// 현재 년월
+$currentYear = date('Y');
+$currentMonth = date('n');
+$selectedMonth = isset($_GET['month']) ? $_GET['month'] : date('Y-m');
+
+try {
+    $pdo = getDB();
+    
+    // 1. 투자자 기본 정보
+    $stmt = $pdo->prepare("
+        SELECT * FROM investors WHERE member_id = ?
+    ");
+    $stmt->execute([$investorId]);
+    $investorInfo = $stmt->fetch();
+    
+    if (!$investorInfo) {
+        die('투자자 정보를 찾을 수 없습니다.');
+    }
+    
+    // 2. 이번 달 정산 정보
+    $stmt = $pdo->prepare("
+        SELECT * FROM monthly_settlements 
+        WHERE investor_id = ? 
+        AND DATE_FORMAT(settlement_date, '%Y-%m') = ?
+        ORDER BY settlement_date DESC
+        LIMIT 1
+    ");
+    $stmt->execute([$investorInfo['investor_id'], $selectedMonth]);
+    $currentSettlement = $stmt->fetch();
+    
+    // 3. 전체 정산 내역 (최근 12개월)
+    $stmt = $pdo->prepare("
+        SELECT 
+            DATE_FORMAT(settlement_date, '%Y-%m') as month,
+            settlement_date,
+            realized_profit,
+            profit_rate,
+            investor_profit,
+            fixed_cost
+        FROM monthly_settlements
+        WHERE investor_id = ?
+        ORDER BY settlement_date DESC
+        LIMIT 12
+    ");
+    $stmt->execute([$investorInfo['investor_id']]);
+    $settlementHistory = $stmt->fetchAll();
+    
+    // 4. 통계 정보
+    $stmt = $pdo->prepare("
+        SELECT 
+            COUNT(*) as total_months,
+            SUM(realized_profit) as total_profit,
+            SUM(investor_profit) as total_investor_profit,
+            AVG(profit_rate) as avg_profit_rate
+        FROM monthly_settlements
+        WHERE investor_id = ?
+    ");
+    $stmt->execute([$investorInfo['investor_id']]);
+    $stats = $stmt->fetch();
+    
+} catch (Exception $e) {
+    error_log("Investor Dashboard Error: " . $e->getMessage());
+    die('데이터를 불러올 수 없습니다.');
+}
+
+// 금액 포맷 함수
+
+?>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>투자자 대시보드 - AST 투자컨설팅</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f5f5f5;
+            padding-bottom: 80px;
+        }
+
+        /* 헤더 */
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .user-name {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .user-id {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* 투자 요약 카드 */
+        .investment-summary {
+            background: white;
+            margin: -30px 15px 15px 15px;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .summary-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .summary-value.positive {
+            color: #00c853;
+        }
+
+        .summary-value.negative {
+            color: #ff1744;
+        }
+
+        /* 월 선택 */
+        .month-selector {
+            margin: 15px;
+        }
+
+        .month-select-btn {
+            width: 100%;
+            padding: 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        /* 섹션 */
+        .section {
+            background: white;
+            margin: 15px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        /* 차트 */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin: 15px 0;
+        }
+
+        /* 정산 내역 리스트 */
+        .settlement-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+
+        .settlement-item:last-child {
+            border-bottom: none;
+        }
+
+        .settlement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .settlement-month {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .settlement-profit {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .settlement-profit.positive {
+            color: #00c853;
+        }
+
+        .settlement-profit.negative {
+            color: #ff1744;
+        }
+
+        .settlement-details {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* 공지사항 */
+        .notice-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+
+        .notice-item:last-child {
+            border-bottom: none;
+        }
+
+        .notice-item-title {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .notice-item-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .badge-important {
+            display: inline-block;
+            background: #ff4757;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-right: 5px;
+        }
+
+        .badge-new {
+            display: inline-block;
+            background: #2196F3;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-right: 5px;
+        }
+
+        /* 환율 정보 */
+        .exchange-rate-info {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        /* 하단 네비게이션 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #999;
+        }
+
+        .nav-item.active {
+            color: #1e3c72;
+        }
+
+        .nav-item i {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+        }
+
+        /* 모달 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 50% auto;
+            transform: translateY(-50%);
+            width: 90%;
+            max-width: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(-50%);
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .picker-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .month-option {
+            padding: 15px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .month-option:hover {
+            background: #e9ecef;
+        }
+
+        .month-option.selected {
+            background: #1e3c72;
+            color: white;
+            border-color: #1e3c72;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .modal-btn-cancel {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .modal-btn-confirm {
+            background: #1e3c72;
+            color: white;
+        }
+
+        /* 빈 상태 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- 헤더 -->
+    <div class="header">
+        <div class="user-info">
+            <div>
+                <div class="user-name"><?php echo clean($investorInfo['investor_name']); ?></div>
+                <div class="user-id">@<?php echo clean($investorInfo['username']); ?></div>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> 로그아웃
+            </button>
+        </div>
+    </div>
+
+    <!-- 투자 요약 -->
+    <div class="investment-summary">
+        <div class="summary-row">
+            <span class="summary-label">💰 투자금액</span>
+            <span class="summary-value"><?php echo formatMoney($investorInfo['investment_amount'], 'USD'); ?></span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">📅 투자일</span>
+            <span class="summary-value"><?php echo date('Y년 m월 d일', strtotime($investorInfo['deposit_date'])); ?></span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">📊 총 실현손익</span>
+            <span class="summary-value <?php echo $stats['total_profit'] >= 0 ? 'positive' : 'negative'; ?>">
+                <?php echo formatMoney($stats['total_profit'] ?? 0, 'USD'); ?>
+            </span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">💵 내 수익금</span>
+            <span class="summary-value <?php echo $stats['total_investor_profit'] >= 0 ? 'positive' : 'negative'; ?>">
+                <?php echo formatMoney($stats['total_investor_profit'] ?? 0, 'USD'); ?>
+            </span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">📈 평균 수익률</span>
+            <span class="summary-value <?php echo $stats['avg_profit_rate'] >= 0 ? 'positive' : 'negative'; ?>">
+                <?php echo number_format($stats['avg_profit_rate'] ?? 0, 2); ?>%
+            </span>
+        </div>
+    </div>
+
+    <!-- 월 선택 -->
+    <div class="month-selector">
+        <button onclick="openMonthPicker()" class="month-select-btn">
+            <span class="month-select-text" id="selectedMonthText">
+                <?php echo date("Y년 n월", strtotime($selectedMonth . "-01")); ?>
+            </span>
+            <span class="month-select-arrow">▼</span>
+        </button>
+    </div>
+
+    <!-- 차트 섹션 -->
+    <div class="section">
+        <h2 class="section-title">📊 월별 수익 추이</h2>
+        <div class="chart-container">
+            <canvas id="profitChart"></canvas>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">📈 월별 수익률 추이</h2>
+        <div class="chart-container">
+            <canvas id="rateChart"></canvas>
+        </div>
+    </div>
+
+    <!-- 정산 내역 -->
+    <div class="section">
+        <h2 class="section-title">💰 최근 정산 내역</h2>
+        <div id="settlementsContainer">
+            <?php if (!empty($settlementHistory)): ?>
+                <?php foreach ($settlementHistory as $settlement): ?>
+                    <div class="settlement-item">
+                        <div class="settlement-header">
+                            <span class="settlement-month"><?php echo date('Y년 n월', strtotime($settlement['settlement_date'])); ?></span>
+                            <span class="settlement-profit <?php echo $settlement['investor_profit'] >= 0 ? 'positive' : 'negative'; ?>">
+                                <?php echo formatMoney($settlement['investor_profit'], 'USD'); ?>
+                            </span>
+                        </div>
+                        <div class="settlement-details">
+                            <span>실현손익: <?php echo formatMoney($settlement['realized_profit'], 'USD'); ?></span>
+                            <span>수익률: <?php echo number_format($settlement['profit_rate'], 2); ?>%</span>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>아직 정산 내역이 없습니다.</p>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- 공지사항 -->
+    <div class="section">
+        <h2 class="section-title">📢 공지사항</h2>
+        <div id="noticesContainer">
+            <div class="empty-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>로딩 중...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 환율 정보 -->
+    <div class="section">
+        <h2 class="section-title">💱 환율 정보</h2>
+        <div class="exchange-rate-info">
+            현재 환율: <strong>₩<?php echo number_format($currentExchangeRate, 2); ?></strong> / $1 USD
+            <br>
+            <small>마지막 업데이트: <?php echo date('Y-m-d H:i', strtotime($rate['updated_at'])); ?></small>
+        </div>
+    </div>
+
+    <!-- 하단 네비게이션 -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active">
+            <i class="fas fa-home"></i>
+            <span>홈</span>
+        </a>
+        <a href="#" class="nav-item" onclick="alert('준비 중입니다.'); return false;">
+            <i class="fas fa-chart-line"></i>
+            <span>수익</span>
+        </a>
+        <a href="#" class="nav-item" onclick="alert('준비 중입니다.'); return false;">
+            <i class="fas fa-bell"></i>
+            <span>알림</span>
+        </a>
+        <a href="#" class="nav-item" onclick="alert('준비 중입니다.'); return false;">
+            <i class="fas fa-user"></i>
+            <span>내정보</span>
+        </a>
+    </div>
+
+    <!-- 월 선택 모달 -->
+    <div id="monthPickerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>년도 / 월 선택</h3>
+                <button onclick="closeMonthPicker()" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <select id="yearSelect" class="picker-select">
+                    <?php
+                    for ($y = $currentYear + 10; $y >= $currentYear - 5; $y--) {
+                        $selected = ($y == date('Y', strtotime($selectedMonth . '-01'))) ? 'selected' : '';
+                        echo "<option value='$y' $selected>$y년</option>";
+                    }
+                    ?>
+                </select>
+                <div class="month-grid">
+                    <?php for ($m = 1; $m <= 12; $m++): ?>
+                        <button class="month-option" data-month="<?php echo $m; ?>">
+                            <?php echo $m; ?>월
+                        </button>
+                    <?php endfor; ?>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeMonthPicker()">취소</button>
+                <button class="modal-btn modal-btn-confirm" onclick="applyMonthSelection()">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedYear = <?php echo date('Y', strtotime($selectedMonth . '-01')); ?>;
+        let selectedMonth = <?php echo date('n', strtotime($selectedMonth . '-01')); ?>;
+        let profitChart = null;
+        let rateChart = null;
+
+        // 페이지 로드 시
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotices();
+            loadCharts();
+        });
+
+        // 공지사항 로드
+        function loadNotices() {
+            const timestamp = new Date().getTime();
+            fetch(`../admin/notice_api.php?action=list&limit=5&_t=${timestamp}`, {
+                cache: 'no-store',
+                headers: {
+                    'Cache-Control': 'no-cache',
+                    'Pragma': 'no-cache'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('noticesContainer');
+
+                    if (data.success && data.notices && data.notices.length > 0) {
+                        let html = '';
+                        data.notices.forEach(notice => {
+                            const isNew = (Date.now() - new Date(notice.created_at).getTime()) < 7 * 24 * 60 * 60 * 1000;
+                            html += `
+                                <div class="notice-item" onclick="location.href='notice_view.php?id=${notice.notice_id}'">
+                                    <div class="notice-item-title">
+                                        ${notice.is_important == 1 ? '<span class="badge-important">중요</span>' : ''}
+                                        ${isNew ? '<span class="badge-new">NEW</span>' : ''}
+                                        ${notice.title}
+                                    </div>
+                                    <div class="notice-item-date">${notice.created_at}</div>
+                                </div>
+                            `;
+                        });
+                        container.innerHTML = html;
+                    } else {
+                        container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>등록된 공지사항이 없습니다.</p></div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('공지사항 로드 실패:', error);
+                    document.getElementById('noticesContainer').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>공지사항을 불러올 수 없습니다.</p></div>';
+                });
+        }
+
+        // 차트 로드
+        function loadCharts() {
+            const settlementData = <?php echo json_encode(array_reverse($settlementHistory)); ?>;
+            
+            if (settlementData.length === 0) {
+                return;
+            }
+
+            const labels = settlementData.map(item => {
+                const date = new Date(item.settlement_date);
+                return date.getFullYear() + '년 ' + (date.getMonth() + 1) + '월';
+            });
+            
+            const profitData = settlementData.map(item => parseFloat(item.investor_profit));
+            const rateData = settlementData.map(item => parseFloat(item.profit_rate));
+
+            // 수익금 차트
+            const profitCtx = document.getElementById('profitChart').getContext('2d');
+            if (profitChart) profitChart.destroy();
+            profitChart = new Chart(profitCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '월별 수익금 (USD)',
+                        data: profitData,
+                        backgroundColor: profitData.map(val => val >= 0 ? 'rgba(0, 200, 83, 0.7)' : 'rgba(255, 23, 68, 0.7)'),
+                        borderColor: profitData.map(val => val >= 0 ? 'rgba(0, 200, 83, 1)' : 'rgba(255, 23, 68, 1)'),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // 수익률 차트
+            const rateCtx = document.getElementById('rateChart').getContext('2d');
+            if (rateChart) rateChart.destroy();
+            rateChart = new Chart(rateCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '월별 수익률 (%)',
+                        data: rateData,
+                        borderColor: 'rgba(30, 60, 114, 1)',
+                        backgroundColor: 'rgba(30, 60, 114, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // 월 선택 모달
+        function openMonthPicker() {
+            document.getElementById('monthPickerModal').style.display = 'block';
+            
+            // 현재 선택된 월 하이라이트
+            document.querySelectorAll('.month-option').forEach(btn => {
+                btn.classList.remove('selected');
+                if (parseInt(btn.dataset.month) === selectedMonth) {
+                    btn.classList.add('selected');
+                }
+            });
+        }
+
+        function closeMonthPicker() {
+            document.getElementById('monthPickerModal').style.display = 'none';
+        }
+
+        // 월 버튼 클릭
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.month-option').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.month-option').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedMonth = parseInt(this.dataset.month);
+                });
+            });
+        });
+
+        function applyMonthSelection() {
+            selectedYear = parseInt(document.getElementById('yearSelect').value);
+            const monthStr = selectedYear + '-' + String(selectedMonth).padStart(2, '0');
+            window.location.href = '?month=' + monthStr;
+        }
+
+        // 로그아웃
+        function logout() {
+            if (confirm('로그아웃 하시겠습니까?')) {
+                window.location.href = '../logout.php';
+            }
+        }
+
+        // 모달 외부 클릭시 닫기
+        window.onclick = function(event) {
+            const modal = document.getElementById('monthPickerModal');
+            if (event.target == modal) {
+                closeMonthPicker();
+            }
+        }
+    </script>
+</body>
+</html>

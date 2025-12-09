@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="LivePlanet - 전 세계 실시간 공개 CCTV 플랫폼">
+    <title>LivePlanet - 세계를 실시간으로 보다</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="header-ads bg-light py-3 border-bottom">
+        <div class="container text-center">
+            <div id="ads-header" style="min-height: 90px; display: flex; align-items: center; justify-content: center;">
+                <p class="text-muted small"><i class="fas fa-ad"></i> Google AdSense 광고 영역</p>
+            </div>
+        </div>
+    </header>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/"><i class="fas fa-globe"></i> LivePlanet</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="CCTV 검색...">
+                    </li>
+                    <li class="nav-item ms-2">
+                        <button class="btn btn-light btn-sm" onclick="toggleCategories()"><i class="fas fa-filter"></i> 필터</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div id="filterSection" class="filter-section bg-light py-3 border-bottom d-none">
+        <div class="container">
+            <div class="row g-2">
+                <div class="col-auto"><label class="form-label small fw-bold">카테고리:</label></div>
+                <div class="col-auto"><button class="btn btn-outline-primary btn-sm" onclick="filterByCategory('all')">모두</button></div>
+                <div class="col-auto"><button class="btn btn-outline-danger btn-sm" onclick="filterByCategory('city')">도시</button></div>
+                <div class="col-auto"><button class="btn btn-outline-success btn-sm" onclick="filterByCategory('nature')">자연</button></div>
+                <div class="col-auto"><button class="btn btn-outline-info btn-sm" onclick="filterByCategory('beach')">해변</button></div>
+                <div class="col-auto"><button class="btn btn-outline-warning btn-sm" onclick="filterByCategory('animal')">동물</button></div>
+                <div class="col-auto"><button class="btn btn-outline-secondary btn-sm" onclick="filterByCategory('traffic')">교통</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid my-4">
+        <div class="row g-3">
+            <div class="col-md-8">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white"><h5 class="mb-0"><i class="fas fa-map"></i> CCTV 위치 지도</h5></div>
+                    <div class="card-body p-0"><div id="map" style="height: 600px; width: 100%;"></div></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100" style="max-height: 700px; overflow-y: auto;">
+                    <div class="card-header bg-primary text-white"><h5 class="mb-0"><i class="fas fa-list"></i> CCTV 목록 (<span id="cctvCount">0</span>)</h5></div>
+                    <div class="card-body p-0">
+                        <div id="cctvList" class="list-group list-group-flush">
+                            <div class="p-3 text-center text-muted"><div class="spinner-border spinner-border-sm" role="status"></div><p class="mt-2">로딩 중...</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="cctvModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalTitle">CCTV 상세보기</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body"><div id="modalContent"></div></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                    <a id="viewLink" href="#" target="_blank" class="btn btn-primary">원본 사이트</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-2">&copy; 2025 LivePlanet</p>
+            <p class="small text-muted">공개 CCTV만 제공합니다</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<?php 
+  include_once('./_common.php');
+  if(!$member[mb_id]) goto_url('../bbs/login.php');  
+ // include_once("_db_info.php"); 
+  
+  $page_title="상품 등록"; 
+  $chart="chart";  
+  include_once("index_header.html"); 
+  
+  
+ if($_POST[mode]=="input"){		//회원가입	시작
+	
+		
+		/**/
+			$key="pum_datetime, 	 pum_name,    pum_won,     pum_pv 	";		
+			$value="now(),  		'$pum_name', '$pum_won',  '$pum_pv'	 ";
+			$query="insert into app_pum ($key) values ($value)";
+			$result=sql_query($query,false);
+		
+		/*echo(" 
+					<script>
+						alert('센터를 등록하였습니다. 창을 닫습니다.');
+						window.open('','_self').close();
+						//window.close();
+					</script>
+				"); */
+		alert('상품을 등록하였습니다.');
+
+} else {
+  
+?>
+
+	<script type="text/javascript">
+		function openCheckIdid(){
+		var mb_id=document.all.mb_id.value;
+		if(mb_id){
+		url="./_join_idcheck_reg_id.php?mb_id="+mb_id;
+		window.open(url,"chkid","width=640,height=480,menubar=no,toolbar=no");
+		}else{
+		alert(<?php echo $LANB[pg5_014];?>"아이디를 입력하세요!");
+		}
+		}
+		function chkForm(){
+		var mb_id=document.all.mb_id.value;
+		if(mb_id==0){
+		alert("ID Check Duplication!");
+		return false;
+		}
+		return true;
+		}
+	</script>
+
+
+	<?php // include_once('index_header.html'); ?>
+ 	<!-- Main content -->
+ 	<section class="content p-1">
+ 		<div class="container-fluid">
+ 			<div class="row">
+ 				<div class="col-12">
+ 					<!-- general form elements -->
+ 					<div class="card card-primary">
+ 						<div class="card-header">
+ 							<h3 class="card-title"><?=$page_title?> &nbsp;&nbsp;
+								<a href='index_menu_904.html'>
+									<button type="button" class="btn btn-outline-secondary btn-xs"><i class="fa fa-align-justify"></i></button>
+								</a>	
+							</h3>
+ 						</div>
+						
+						<?php
+							
+							$pum=sql_fetch("select * from app_pum where pum_name='$pum_name'");
+							
+						?>
+
+
+						
+						<form method=post action='#' class="form-horizontal r-separator">
+ 							<input type=hidden name=mode value=input>
+ 							<input type="hidden" name="pum_name" value="<?= $pum_name ?>">
+
+ 							<div class="card-body">
+
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-2 text-right control-label col-form-label">상품명</label>
+ 									<div class="col-sm-9">
+ 										<input name="cnt_id" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $pum[pum_name] ?>'>
+ 									</div>
+ 								</div>
+
+ 								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-2 text-right control-label col-form-label">금액</label>
+ 									<div class="col-sm-9">
+ 										<input name="cnt_name" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $pum[pum_won] ?>'>
+ 									</div>
+ 								</div>
+								
+								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-2 text-right control-label col-form-label">PV</label>
+ 									<div class="col-sm-9">
+ 										<input name="cnt_password" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $pum[pum_pv] ?>'>
+ 									</div>
+ 								</div>
+								
+								<div class="form-group row p-b-15">
+ 									<label for="inputEmail3" class="col-sm-2 text-right control-label col-form-label">등록일</label>
+ 									<div class="col-sm-9">
+ 										<input name="cnt_own_id" type="text" class="form-control" id="inputEmail3" placeholder="" value='<?= $pum[pum_datetime] ?>'>
+ 									</div>
+ 								</div>
+								
+								
+
+
+ 							</div>
+ 							<!-- /.card-body -->
+
+ 							<div class="card-footer">
+ 								<button type="submit" class="btn btn-info btn-lg btn-block">상품 등록</button>
+ 							</div>
+ 						</form>
+ 					</div>
+ 					<!-- /.card -->
+
+ 				</div>
+ 			</div>
+ 		</div><!-- /.container-fluid -->
+ 	</section>
+ 	<!-- /.content -->
+
+	</div>	
+<?php } ?>	
+<?php include_once("index_footer_new.html"); ?>
