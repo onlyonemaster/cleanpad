@@ -7,7 +7,7 @@
 // ========================================
 
 /**
- * 전체 텍스트를 팝업으로 표시
+ * 전체 텍스트를 예쁜 팝업으로 표시
  * @param {string} text - 표시할 텍스트
  * @param {string} title - 팝업 제목
  */
@@ -15,98 +15,372 @@ function showFullTextPopup(text, title = '전체 텍스트') {
     // 팝업 컨테이너 생성
     const popup = document.createElement('div');
     popup.id = 'fullTextPopup';
+    popup.className = 'full-text-popup';
     popup.style.cssText = `
         position: fixed;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0,0,0,0.7);
+        background: rgba(0,0,0,0.8);
+        backdrop-filter: blur(5px);
         display: flex;
         justify-content: center;
         align-items: center;
         z-index: 10000;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        animation: fadeIn 0.3s ease-out;
     `;
 
     // 팝업 내용
     popup.innerHTML = `
         <div style="
-            background: white;
-            border-radius: 12px;
-            padding: 30px;
-            max-width: 80%;
-            max-height: 80%;
-            overflow-y: auto;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            position: relative;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 16px;
+            padding: 0;
+            width: 90%;
+            max-width: 800px;
+            height: 85vh;
+            max-height: 700px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            flex-direction: column;
+            animation: slideUp 0.3s ease-out;
         ">
+            <!-- 헤더 -->
             <div style="
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 24px 30px;
+                border-radius: 16px 16px 0 0;
+                position: relative;
+                flex-shrink: 0;
+            ">
+                <div style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                ">
+                    <h2 style="
+                        margin: 0;
+                        font-size: 24px;
+                        font-weight: 600;
+                        letter-spacing: -0.5px;
+                    ">${title}</h2>
+                    <div style="display: flex; gap: 12px; align-items: center;">
+                        <!-- 검색 -->
+                        <div style="position: relative;">
+                            <input type="text" id="popupSearchInput" placeholder="텍스트 검색..." style="
+                                background: rgba(255,255,255,0.2);
+                                border: 1px solid rgba(255,255,255,0.3);
+                                color: white;
+                                padding: 8px 12px 8px 35px;
+                                border-radius: 20px;
+                                font-size: 13px;
+                                width: 150px;
+                                transition: all 0.3s ease;
+                                backdrop-filter: blur(10px);
+                            " onmouseover="this.style.backgroundColor='rgba(255,255,255,0.3)'" 
+                            onmouseout="this.style.backgroundColor='rgba(255,255,255,0.2)'"
+                            onfocus="this.style.width='200px'; this.style.backgroundColor='rgba(255,255,255,0.3)'"
+                            onblur="this.style.width='150px'; this.style.backgroundColor='rgba(255,255,255,0.2)'">
+                            <i class="fas fa-search" style="
+                                position: absolute;
+                                left: 12px;
+                                top: 50%;
+                                transform: translateY(-50%);
+                                color: rgba(255,255,255,0.8);
+                                font-size: 12px;
+                            "></i>
+                        </div>
+                        <!-- 닫기 버튼 -->
+                        <button onclick="this.closest('#fullTextPopup').remove()" style="
+                            background: rgba(255,255,255,0.15);
+                            border: 1px solid rgba(255,255,255,0.2);
+                            color: white;
+                            font-size: 20px;
+                            cursor: pointer;
+                            width: 36px;
+                            height: 36px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            border-radius: 50%;
+                            transition: all 0.3s ease;
+                            backdrop-filter: blur(10px);
+                        " onmouseover="this.style.backgroundColor='rgba(255,255,255,0.25)'" onmouseout="this.style.backgroundColor='rgba(255,255,255,0.15)'">×</button>
+                    </div>
+                </div>
+                <!-- 텍스트 정보 -->
+                <div style="
+                    margin-top: 12px;
+                    font-size: 13px;
+                    opacity: 0.9;
+                    display: flex;
+                    gap: 20px;
+                    align-items: center;
+                ">
+                    <span><i class="fas fa-file-text"></i> ${text.length.toLocaleString()}자</span>
+                    <span><i class="fas fa-clock"></i> ${new Date().toLocaleString('ko-KR')}</span>
+                </div>
+            </div>
+            
+            <!-- 본문 -->
+            <div style="
+                flex: 1;
+                overflow-y: auto;
+                padding: 30px;
+                background: white;
+            ">
+                <div id="popupTextContent" style="
+                    white-space: pre-wrap;
+                    word-break: break-word;
+                    line-height: 1.8;
+                    color: #2c3e50;
+                    font-size: 15px;
+                    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                ">${text}</div>
+                <div id="noSearchResults" style="
+                    display: none;
+                    text-align: center;
+                    color: #6c757d;
+                    font-style: italic;
+                    margin-top: 50px;
+                ">검색 결과가 없습니다.</div>
+            </div>
+            
+            <!-- 하단 버튼 -->
+            <div style="
+                padding: 20px 30px;
+                background: #f8f9fa;
+                border-top: 1px solid #e9ecef;
+                border-radius: 0 0 16px 16px;
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                margin-bottom: 20px;
-                padding-bottom: 15px;
-                border-bottom: 1px solid #e0e0e0;
+                flex-shrink: 0;
             ">
-                <h2 style="margin: 0; font-size: 20px; color: #333;">${title}</h2>
-                <button onclick="this.closest('#fullTextPopup').remove()" style="
-                    background: none;
-                    border: none;
-                    font-size: 24px;
-                    cursor: pointer;
-                    color: #666;
-                    padding: 0;
-                    width: 30px;
-                    height: 30px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    border-radius: 50%;
-                    transition: background-color 0.2s;
-                " onmouseover="this.style.backgroundColor='#f0f0f0'" onmouseout="this.style.backgroundColor=''">×</button>
-            </div>
-            <div style="
-                white-space: pre-wrap;
-                word-break: break-word;
-                line-height: 1.6;
-                color: #444;
-                font-size: 14px;
-                max-height: 60vh;
-                overflow-y: auto;
-            ">${text}</div>
-            <div style="
-                margin-top: 20px;
-                display: flex;
-                gap: 10px;
-                justify-content: flex-end;
-            ">
-                <button onclick="navigator.clipboard.writeText('${text.replace(/'/g, "\\'")}').then(() => alert('텍스트가 복사되었습니다!')).catch(() => alert('복사 실패'))" style="
-                    background: #007bff;
-                    color: white;
-                    border: none;
-                    padding: 8px 16px;
-                    border-radius: 6px;
-                    cursor: pointer;
-                    font-size: 13px;
-                    transition: background-color 0.2s;
-                " onmouseover="this.style.backgroundColor='#0056b3'" onmouseout="this.style.backgroundColor='#007bff'">복사</button>
-                <button onclick="this.closest('#fullTextPopup').remove()" style="
-                    background: #6c757d;
-                    color: white;
-                    border: none;
-                    padding: 8px 16px;
-                    border-radius: 6px;
-                    cursor: pointer;
-                    font-size: 13px;
-                    transition: background-color 0.2s;
-                " onmouseover="this.style.backgroundColor='#545b62'" onmouseout="this.style.backgroundColor='#6c757d'">닫기</button>
+                <div style="display: flex; gap: 10px;">
+                    <!-- 확대/축소 -->
+                    <button onclick="adjustFontSize(-1)" style="
+                        background: white;
+                        border: 1px solid #dee2e6;
+                        color: #6c757d;
+                        padding: 8px 12px;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-size: 14px;
+                        transition: all 0.2s ease;
+                    " onmouseover="this.style.backgroundColor='#e9ecef'" onmouseout="this.style.backgroundColor='white'">
+                        <i class="fas fa-search-minus"></i>
+                    </button>
+                    <button onclick="adjustFontSize(1)" style="
+                        background: white;
+                        border: 1px solid #dee2e6;
+                        color: #6c757d;
+                        padding: 8px 12px;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-size: 14px;
+                        transition: all 0.2s ease;
+                    " onmouseover="this.style.backgroundColor='#e9ecef'" onmouseout="this.style.backgroundColor='white'">
+                        <i class="fas fa-search-plus"></i>
+                    </button>
+                    <button onclick="resetFontSize()" style="
+                        background: white;
+                        border: 1px solid #dee2e6;
+                        color: #6c757d;
+                        padding: 8px 12px;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-size: 14px;
+                        transition: all 0.2s ease;
+                    " onmouseover="this.style.backgroundColor='#e9ecef'" onmouseout="this.style.backgroundColor='white'">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button onclick="downloadText('${title.replace(/'/g, "\\'")}')" style="
+                        background: linear-gradient(135deg, #28a745, #20c997);
+                        color: white;
+                        border: none;
+                        padding: 10px 20px;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-size: 14px;
+                        font-weight: 500;
+                        transition: all 0.3s ease;
+                        box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+                    " onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(40, 167, 69, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(40, 167, 69, 0.3)'">
+                        <i class="fas fa-download"></i> 다운로드
+                    </button>
+                    <button onclick="copyToClipboard('${text.replace(/'/g, "\\'").replace(/\n/g, '\\n')}')" style="
+                        background: linear-gradient(135deg, #007bff, #6610f2);
+                        color: white;
+                        border: none;
+                        padding: 10px 20px;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-size: 14px;
+                        font-weight: 500;
+                        transition: all 0.3s ease;
+                        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+                    " onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(0, 123, 255, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0, 123, 255, 0.3)'">
+                        <i class="fas fa-copy"></i> 복사
+                    </button>
+                    <button onclick="this.closest('#fullTextPopup').remove()" style="
+                        background: linear-gradient(135deg, #6c757d, #495057);
+                        color: white;
+                        border: none;
+                        padding: 10px 20px;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-size: 14px;
+                        font-weight: 500;
+                        transition: all 0.3s ease;
+                        box-shadow: 0 2px 8px rgba(108, 117, 125, 0.3);
+                    " onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(108, 117, 125, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(108, 117, 125, 0.3)'">
+                        <i class="fas fa-times"></i> 닫기
+                    </button>
+                </div>
             </div>
         </div>
     `;
 
     // 팝업을 body에 추가
     document.body.appendChild(popup);
+
+    // CSS 애니메이션 추가
+    if (!document.getElementById('popupAnimations')) {
+        const style = document.createElement('style');
+        style.id = 'popupAnimations';
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            @keyframes slideUp {
+                from { 
+                    opacity: 0;
+                    transform: translateY(30px) scale(0.95);
+                }
+                to { 
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+            }
+            .full-text-popup {
+                animation: fadeIn 0.3s ease-out;
+            }
+            .highlight {
+                background-color: #fff3cd !important;
+                border-radius: 3px;
+                padding: 1px 2px;
+                transition: background-color 0.3s ease;
+            }
+            .current-highlight {
+                background-color: #ffc107 !important;
+                font-weight: bold;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    // 검색 기능 구현
+    let currentFontSize = 15;
+    let currentHighlightIndex = -1;
+    let highlights = [];
+
+    const searchInput = document.getElementById('popupSearchInput');
+    const textContent = document.getElementById('popupTextContent');
+    const noResults = document.getElementById('noSearchResults');
+
+    searchInput.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+        
+        // 이전 하이라이트 제거
+        highlights.forEach(h => h.classList.remove('highlight', 'current-highlight'));
+        highlights = [];
+        currentHighlightIndex = -1;
+
+        if (searchTerm) {
+            const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+            let match;
+            let text = textContent.textContent;
+            let newText = text;
+            let hasMatches = false;
+
+            // 검색어 하이라이트
+            newText = text.replace(regex, '<span class="highlight">$1</span>');
+            
+            if (newText !== text) {
+                textContent.innerHTML = newText;
+                highlights = Array.from(textContent.querySelectorAll('.highlight'));
+                hasMatches = true;
+            }
+
+            if (hasMatches && highlights.length > 0) {
+                currentHighlightIndex = 0;
+                highlights[0].classList.add('current-highlight');
+                highlights[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                noResults.style.display = 'none';
+            } else {
+                noResults.style.display = 'block';
+                textContent.textContent = text;
+            }
+        } else {
+            noResults.style.display = 'none';
+            textContent.textContent = textContent.textContent;
+        }
+    });
+
+    // Enter 키로 다음 검색 결과로 이동
+    searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && highlights.length > 0) {
+            e.preventDefault();
+            currentHighlightIndex = (currentHighlightIndex + 1) % highlights.length;
+            highlights.forEach((h, i) => {
+                h.classList.toggle('current-highlight', i === currentHighlightIndex);
+            });
+            highlights[currentHighlightIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+
+    // 폰트 크기 조절
+    window.adjustFontSize = (delta) => {
+        currentFontSize = Math.max(10, Math.min(24, currentFontSize + delta));
+        textContent.style.fontSize = currentFontSize + 'px';
+    };
+
+    window.resetFontSize = () => {
+        currentFontSize = 15;
+        textContent.style.fontSize = currentFontSize + 'px';
+    };
+
+    // 클립보드 복사
+    window.copyToClipboard = (text) => {
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('텍스트가 클립보드에 복사되었습니다!', 'success');
+        }).catch(() => {
+            showToast('복사에 실패했습니다.', 'error');
+        });
+    };
+
+    // 텍스트 다운로드
+    window.downloadText = (title) => {
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${title.replace(/[<>:'"/|?*]/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('파일이 다운로드되었습니다.', 'success');
+    };
 
     // ESC 키로 닫기
     const closeOnEscape = (e) => {
@@ -123,6 +397,9 @@ function showFullTextPopup(text, title = '전체 텍스트') {
             popup.remove();
         }
     });
+
+    // 자동 포커스
+    setTimeout(() => searchInput.focus(), 100);
 }
 
 // 프로덕션 모드 설정 (콘솔 로그 비활성화)

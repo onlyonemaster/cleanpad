@@ -190,16 +190,71 @@ class RecordingsManager {
                     ${rec.contact ? `<span><i class="fas fa-phone"></i> ${rec.contact}</span>` : ''}
                     ${rec.duration ? `<span><i class="fas fa-clock"></i> ${Math.floor(rec.duration / 60)}분</span>` : ''}
                 </div>
+                <div class="recording-actions" style="margin-top: 10px;">
+                    <button class="btn-view-fulltext" data-recording-id="${rec.id}" style="
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        border: none;
+                        padding: 8px 16px;
+                        border-radius: 25px;
+                        font-size: 12px;
+                        cursor: pointer;
+                        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+                        font-weight: 500;
+                        letter-spacing: 0.3px;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                    " onmouseover="this.style.transform='translateY(-2px) scale(1.02)'; this.style.boxShadow='0 8px 25px rgba(102, 126, 234, 0.5)'" 
+                    onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='0 4px 15px rgba(102, 126, 234, 0.4)'">
+                        <i class="fas fa-file-text" style="font-size: 13px;"></i> 전문 보기
+                    </button>
+                </div>
             </div>
         `).join('');
         
         // 클릭 이벤트 추가
         container.querySelectorAll('.recording-select-item').forEach(item => {
-            item.addEventListener('click', () => {
+            item.addEventListener('click', (e) => {
+                // 전문 보기 버튼 클릭은 무시
+                if (e.target.classList.contains('btn-view-fulltext') || e.target.closest('.btn-view-fulltext')) {
+                    return;
+                }
                 const recordingId = item.dataset.recordingId;
                 this.selectRecording(recordingId);
             });
         });
+
+        // 전문 보기 버튼 이벤트 추가
+        container.querySelectorAll('.btn-view-fulltext').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const recordingId = btn.dataset.recordingId;
+                this.viewFullText(recordingId);
+            });
+        });
+    }
+
+    /**
+     * 녹음 전문 보기
+     * @param {string} recordingId - 녹음 ID
+     */
+    viewFullText(recordingId) {
+        const recording = this.recordings.find(r => r.id === recordingId);
+        if (!recording) {
+            showToast('녹음을 찾을 수 없습니다.', 'error');
+            return;
+        }
+
+        // 전문 텍스트 준비
+        const fullText = recording.full_text || recording.transcription || recording.summary || '전문 내용이 없습니다.';
+        
+        // 팝업 제목
+        const popupTitle = `${recording.title || '통화 녹음'} - 전문 보기`;
+        
+        // 전문 팝업 표시
+        showFullTextPopup(fullText, popupTitle);
     }
     
     async selectRecording(recordingId) {
@@ -395,6 +450,7 @@ class RecordingsManager {
                 duration: 0, // 실제로는 오디오 길이 계산
                 transcription: transcription,
                 summary: analysisResult.summary,
+                full_text: transcription, // 전문 텍스트 필드 추가
                 upload_date: new Date().toISOString(),
                 contact: contactPhone,
                 contact_name: contactName,
@@ -706,8 +762,9 @@ ${contactName}님과의 약속:
                     <button class="action-btn secondary play-btn" data-id="${recording.id}">
                         <i class="fas fa-play"></i><span>재생</span>
                     </button>
-                    <button class="action-btn secondary view-transcription-btn" data-id="${recording.id}">
+                    <button class="action-btn secondary view-transcription-btn" data-id="${recording.id}" style="position: relative; overflow: hidden;">
                         <i class="fas fa-file-alt"></i><span>전문</span>
+                        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%); transform: translateX(-100%); transition: transform 0.6s;"></div>
                     </button>
                     <button class="action-btn primary extract-appointment-btn" data-id="${recording.id}">
                         <i class="fas fa-calendar-plus"></i><span>약속</span>
@@ -855,11 +912,15 @@ ${contactName}님과의 약속:
             const recording = await apiGetById('recordings', id);
             console.log('📁 녹음 데이터 로드:', recording);
             
-            // 실제로는 전용 모달을 띄워야 합니다
-            const transcription = recording.transcription || '전문이 없습니다.';
-            console.log('📝 전문 내용:', transcription.substring(0, 100) + '...');
-            alert(`전문 내용:\n\n${transcription}`);
-            console.log('✅ 전문 표시 완료');
+            // 새로운 팝업으로 전문 표시
+            const transcription = recording.transcription || recording.full_text || '전문이 없습니다.';
+            const title = `${recording.title || '통화 녹음'} - 전문 보기`;
+            
+            hideLoading();
+            
+            // 개선된 팝업 표시
+            showFullTextPopup(transcription, title);
+            console.log('✅ 전문 팝업 표시 완료');
         } catch (error) {
             console.error('❌ 전문 로드 실패:', error);
             showToast('전문을 불러올 수 없습니다.', 'error');
