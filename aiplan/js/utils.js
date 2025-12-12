@@ -7,11 +7,27 @@
 // ========================================
 
 /**
- * 전체 텍스트를 예쁜 팝업으로 표시
- * @param {string} text - 표시할 텍스트
+ * 전체 텍스트를 예쁜 팝업으로 표시 (개선판)
+ * @param {string} text - 표시할 텍스트 (전문)
  * @param {string} title - 팝업 제목
+ * @param {object} options - 추가 옵션 (연락처, 날짜 등)
  */
-function showFullTextPopup(text, title = '전체 텍스트') {
+function showFullTextPopup(text, title = '전체 텍스트', options = {}) {
+    // 한국어 텍스트 개선 처리
+    let processedText = text;
+    
+    // 텍스트가 비어있거나 없는 경우
+    if (!processedText || processedText.trim() === '') {
+        processedText = '내용이 없습니다.';
+    }
+    
+    // 한국어 텍스트 정리
+    processedText = processedText
+        .replace(/\n\s*\n/g, '\n\n')  # 이중 줄바꿈 정리
+        .replace(/([.!?])\s*/g, '$1\n')  # 문장 부호 뒤에 줄바꿈 추가
+        .replace(/\s*([,])\s*/g, '$1 ')  # 쉼표 주변 공백 정리
+        .trim();
+    
     // 팝업 컨테이너 생성
     const popup = document.createElement('div');
     popup.id = 'fullTextPopup';
@@ -22,13 +38,13 @@ function showFullTextPopup(text, title = '전체 텍스트') {
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0,0,0,0.8);
-        backdrop-filter: blur(5px);
+        background: rgba(0,0,0,0.85);
+        backdrop-filter: blur(8px);
         display: flex;
         justify-content: center;
         align-items: center;
         z-index: 10000;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
         animation: fadeIn 0.3s ease-out;
     `;
 
@@ -1347,5 +1363,17 @@ async function sendSMS(phoneNumber, message) {
         return false;
     }
 }
+
+// 모바일 로그 함수 (디버깅용)
+function mobileLog(message, type = 'info') {
+    if (window.isMobile || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+        console.log(`[MOBILE] ${type.toUpperCase()}:`, message);
+    } else {
+        console.log(`[DESKTOP] ${type.toUpperCase()}:`, message);
+    }
+}
+
+// 전역 모바일 로그 함수 등록
+window.mobileLog = mobileLog;
 
 console.log('✅ AI 통합 함수 로드 완료');
